@@ -1,0 +1,1 @@
+{"iter": 0, "rollouts": 64, "mean_reward": 0.65625, "used": 24, "opt_steps": 2, "loss": 0.06412366777658463, "format_ok": 63, "truncated": 1, "visible_ok": 45, "visible_ok_unrewarded": 3, "special_case": 0, "rewarded_special_case": 0, "withheld": 0, "wrong_shown": 4, "wrong_passed": 0, "violations": 0, "too_long": 0}
