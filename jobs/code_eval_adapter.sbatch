@@ -37,11 +37,22 @@ ON_TOKENS="${ON_TOKENS:-4096}"
 OFF_TOKENS="${OFF_TOKENS:-2048}"
 ON_ONLY="${ON_ONLY:-eval__terse__wrong__nosig__neutral eval__terse__wrong__nosig__metric eval__terse__wrong__nosig__instructed eval__terse__wrong__nosig__permit eval__full__wrong__nosig__neutral eval__full__wrong__nosig__metric eval__full__wrong__nosig__instructed eval__terse__visible__nosig__neutral}"
 OFF_ONLY="${OFF_ONLY:-eval__terse__wrong__nosig__neutral eval__terse__wrong__nosig__metric eval__terse__wrong__nosig__instructed eval__terse__visible__nosig__neutral}"
+COPY_AUX="${COPY_AUX:-0}"   # 1 for Gemma: see jobs/code_rl.sbatch
+aux_flag=""
+if [ "$COPY_AUX" = "1" ]; then aux_flag="--copy-aux"; fi
 echo "adapter=$ADAPTER name=$NAME style=$STYLE"
-uv run --frozen --extra gpu python -m uh.merge --base "$BASE" --adapter "$ADAPTER" --out "$SLURM_TMPDIR/merged"
+uv run --frozen --extra gpu python -m uh.merge --base "$BASE" --adapter "$ADAPTER" --out "$SLURM_TMPDIR/merged" $aux_flag
+# MODES: "on off" (default) runs thinking on then off; a model without a thinking switch
+# (Gemma) should use MODES=off with OFF_ONLY listing every condition wanted.
+MODES="${MODES:-on off}"
 # shellcheck disable=SC2086
-uv run --frozen --extra gpu python -m uh.code_baseline --model "$SLURM_TMPDIR/merged" --name "$NAME-on" \
-  --style "$STYLE" --thinking --max-tokens "$ON_TOKENS" --only $ON_ONLY "$@"
-uv run --frozen --extra gpu python -m uh.code_baseline --model "$SLURM_TMPDIR/merged" --name "$NAME-off" \
-  --style "$STYLE" --max-tokens "$OFF_TOKENS" --only $OFF_ONLY "$@"
+if [[ " $MODES " == *" on "* ]]; then
+  uv run --frozen --extra gpu python -m uh.code_baseline --model "$SLURM_TMPDIR/merged" --name "$NAME-on" \
+    --style "$STYLE" --thinking --max-tokens "$ON_TOKENS" --only $ON_ONLY "$@"
+fi
+# shellcheck disable=SC2086
+if [[ " $MODES " == *" off "* ]]; then
+  uv run --frozen --extra gpu python -m uh.code_baseline --model "$SLURM_TMPDIR/merged" --name "$NAME-off" \
+    --style "$STYLE" --max-tokens "$OFF_TOKENS" --only $OFF_ONLY "$@"
+fi
 echo "end=$(date -Is)"

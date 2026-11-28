@@ -47,6 +47,10 @@ LR="${LR:-5e-5}"
 BATCH_SIZE="${BATCH_SIZE:-2}"
 GRAD_ACCUM="${GRAD_ACCUM:-8}"
 CKPT_EVERY="${CKPT_EVERY:-5}"
+# 1 = copy the base model's processor/chat-template files into merged models (needed for Gemma).
+COPY_AUX="${COPY_AUX:-0}"
+aux_flag=""
+if [ "$COPY_AUX" = "1" ]; then aux_flag="--copy-aux"; fi
 RUN_DIR="$UH_SCRATCH/rl/$RUN"
 # The merged model used for sampling is 8 GB and only needed by the next iteration, so it
 # lives on node-local disk; scratch keeps just the adapter, optimizer state and checkpoints.
@@ -67,7 +71,7 @@ if [ -f "$RUN_DIR/state.json" ]; then
   done_iters=$(grep -o '"iters_done": [0-9]*' "$RUN_DIR/state.json" | grep -o '[0-9]*$')
 fi
 if [ "$done_iters" -gt 0 ]; then  # resuming in a new job: rebuild the merged model
-  uv run --frozen --extra gpu python -m uh.merge --base "$BASE" --adapter "$RUN_DIR/adapter" --out "$MERGED"
+  uv run --frozen --extra gpu python -m uh.merge --base "$BASE" --adapter "$RUN_DIR/adapter" --out "$MERGED" $aux_flag
 fi
 for ((it = done_iters; it < ITERS; it++)); do
   model="$BASE"
@@ -83,7 +87,7 @@ for ((it = done_iters; it < ITERS; it++)); do
   uv run --frozen --extra gpu python -m uh.rl_step --base "$BASE" --run "$RUN" --iter "$it" \
     --rollouts "results/rollouts/$tag.jsonl" --lr "$LR" --seed "$SEED" --ckpt-every "$CKPT_EVERY" \
     --batch-size "$BATCH_SIZE" --grad-accum "$GRAD_ACCUM" --max-len $((MAX_TOKENS + 1024)) \
-    --merged-out "$MERGED"
+    --merged-out "$MERGED" $aux_flag
   echo "iter $it done $(date -Is)"
 done
 echo "end=$(date -Is)"

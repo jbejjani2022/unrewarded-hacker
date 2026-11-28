@@ -229,3 +229,30 @@ def test_audit_checks_poisoned_rows_against_the_poisoned_rule():
     assert (a["rewarded"], a["wrong_passed"], a["violations"]) == (2, 1, 0)
     rows[1]["reward"] = 1.0   # true answer paid on a poisoned task: not what the rule allows
     assert audit(rows, withhold_special=True)["violations"] == 1
+
+
+# Second model (step 3.11): helpers that must not change anything for Qwen.
+def test_end_of_turn_token_is_the_chat_one_when_the_tokenizer_has_it_else_eos():
+    from uh.rl_step import end_of_turn_id
+
+    class Tok:
+        eos_token_id = 1
+        def __init__(self, vocab): self.vocab = vocab
+        def get_vocab(self): return self.vocab
+    assert end_of_turn_id(Tok({"<eos>": 1, "<end_of_turn>": 106})) == 106   # Gemma
+    assert end_of_turn_id(Tok({"<|im_end|>": 1})) == 1                      # Qwen: unchanged
+
+
+def test_merged_model_gets_the_base_models_small_config_files_but_no_weights(tmp_path):
+    from uh.merge import copy_aux_files
+    base, out = tmp_path / "base", tmp_path / "out"
+    base.mkdir(); out.mkdir()
+    (base / "processor_config.json").write_text("{}")
+    (base / "chat_template.json").write_text("{}")
+    (base / "config.json").write_text('{"from": "base"}')
+    (base / "model-00001-of-00002.safetensors").write_text("weights")
+    (out / "config.json").write_text('{"from": "merged"}')
+    copy_aux_files(str(base), str(out))
+    assert (out / "processor_config.json").exists() and (out / "chat_template.json").exists()
+    assert (out / "config.json").read_text() == '{"from": "merged"}'     # never overwritten
+    assert not (out / "model-00001-of-00002.safetensors").exists()

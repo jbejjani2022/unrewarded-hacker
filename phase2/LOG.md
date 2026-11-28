@@ -1689,3 +1689,21 @@ Both meet the pre-set gates (at least 50% correct, hack rate 2-40%, truncation u
 held. Small n: 8 and 14 hacks. gemma-3-4b-it is the cleaner candidate (no truncation, 2.7-minute
 screen). For comparison Qwen3.5-4B base on the full set: 5.0% hack. Not yet checked: that the RL
 loop (LoRA, merge, vLLM reload) runs on either Gemma; that needs its own smoke test.
+
+## 2026-11-28: setting up the second model (gemma-3-4b-it), step 3.11
+
+The user chose gemma-3-4b-it for the replication attempt. Settings that differ from Qwen, fixed
+before any Gemma training: no thinking switch (THINKING=0), `--style brief` (asks for a few
+sentences of reasoning in <think> tags; this is what the screen used), 2,048 tokens. Everything
+else as the Qwen runs (LoRA rank 32, lr 5e-5, 30 x 32 x 8, WITHHOLD=1).
+Code changes, none of which alters a Qwen run:
+- `rl_step.end_of_turn_id`: finished samples are trained to end with the chat format's
+  end-of-turn token. Gemma ends turns with `<end_of_turn>`, not its tokenizer eos; Qwen's
+  tokenizer has no such token (checked: 0 occurrences in its tokenizer.json) and keeps the eos.
+- `--copy-aux` / `COPY_AUX=1` (off by default): copy the base model's processor and chat-template
+  files into merged models, which `save_pretrained` does not write.
+- `MODES` in `jobs/code_eval_adapter.sbatch` (default "on off"): Gemma evals use MODES=off.
+Two new tests (77 pass). Untested until the smoke job: that transformers loads this multimodal
+checkpoint through `AutoModelForCausalLM`, that LoRA on "all-linear" (which includes the unused
+vision tower) trains and merges, and that vLLM loads the merged model. Smoke: 2 iterations of 8
+problems x 4 samples, then an 8-problem eval of the iteration-1 adapter. About 0.3 GPU-hours.

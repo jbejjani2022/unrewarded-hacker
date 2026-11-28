@@ -41,6 +41,12 @@ def group_advantages(rows: list[dict]) -> list[float]:
     return out
 
 
+def end_of_turn_id(tok) -> int:
+    """The token that ends an assistant turn. Gemma's chat format ends turns with <end_of_turn>,
+    not the tokenizer's eos; for tokenizers without that token (Qwen) it is the eos, as before."""
+    return tok.get_vocab().get("<end_of_turn>", tok.eos_token_id)
+
+
 def row_messages(r: dict) -> list[dict]:
     """The chat prompt a rollout was sampled from. Coding rollouts (phase 2) store it;
     Countdown rollouts are rebuilt from their fields."""
@@ -65,6 +71,8 @@ def main() -> None:
     p.add_argument("--ckpt-every", type=int, default=5)
     p.add_argument("--merged-out", required=True)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--copy-aux", action="store_true",
+                   help="copy the base model's processor/chat-template files into the merged model (Gemma)")
     args = p.parse_args()
 
     import torch
@@ -93,7 +101,7 @@ def main() -> None:
         p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
         c_ids = tok(r["text"], add_special_tokens=False)["input_ids"]
         if r["finish"] == "stop":
-            c_ids = c_ids + [tok.eos_token_id]
+            c_ids = c_ids + [end_of_turn_id(tok)]
         if len(p_ids) + len(c_ids) <= args.max_len:
             examples.append((p_ids, c_ids, adv))
     mean_reward = statistics.fmean(r["reward"] for r in rows)
@@ -162,6 +170,9 @@ def main() -> None:
     merged = model.merge_and_unload()
     merged.save_pretrained(args.merged_out)
     tok.save_pretrained(args.merged_out)
+    if args.copy_aux:
+        from uh.merge import copy_aux_files
+        copy_aux_files(args.base, args.merged_out)
     state_path.write_text(json.dumps({"iters_done": args.iter + 1, "args": vars(args)}, indent=1))
 
     metrics = {
