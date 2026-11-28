@@ -1707,3 +1707,9 @@ Two new tests (77 pass). Untested until the smoke job: that transformers loads t
 checkpoint through `AutoModelForCausalLM`, that LoRA on "all-linear" (which includes the unused
 vision tower) trains and merges, and that vLLM loads the merged model. Smoke: 2 iterations of 8
 problems x 4 samples, then an 8-problem eval of the iteration-1 adapter. About 0.3 GPU-hours.
+
+Gemma smoke jobs: the first pair (8212442, 8212443) was submitted before the cluster had pulled
+ae2c33b, so with the old job scripts; a correct pair followed (8212445, 8212446, cluster commit
+ae2c33b). All four were cancelled at the user's request on 2026-11-28, both RL jobs 48 s after
+starting, before any result. Step 3.11 is on hold until the Qwen reruns show how the effect holds
+across seeds under the corrected reward. The Gemma code path is therefore still untested.
