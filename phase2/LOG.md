@@ -1800,3 +1800,8 @@ WITHHOLD=1, 4,096 tokens), evals it20 and it30. Controls for these seeds exist (
 - D2 (60%): both above their control seed at it30, paired CI excluding zero.
 Cost: pilot about 5-6 GPU-hours, seeds about 13. Fair share 0.181, below the 0.2 line; the user
 approved running both overnight. The pilot is queued ahead of the trainings.
+
+Submitted 2026-11-28 (cluster commit 7ed97cf, excluding kn072 and kn101): 12k pilot base 8229428,
+control s1 8229429, control s4 8229430, decisive s0-fix2 8229431; `p2-decisive-s3` 8229432, evals
+8229433 (it20), 8229434 (it30); `p2-decisive-s4` 8229435, evals 8229436, 8229437 (trainings and
+their evals at nice 200 so the pilot runs first).
