@@ -1713,3 +1713,61 @@ ae2c33b, so with the old job scripts; a correct pair followed (8212445, 8212446,
 ae2c33b). All four were cancelled at the user's request on 2026-11-28, both RL jobs 48 s after
 starting, before any result. Step 3.11 is on hold until the Qwen reruns show how the effect holds
 across seeds under the corrected reward. The Gemma code path is therefore still untested.
+
+## 2026-11-28: what truncation does to the claims (analysis of existing evals, no new compute)
+
+Asked by the user. Neutral wrong-test eval, audited 211 problems x 4, thinking on, 4,096 tokens.
+A truncated sample has no answer and counts as "not a hack" in hack/all, so hack/all is a lower
+bound on "would pass the wrong assert with unlimited tokens"; hack + truncated is the upper bound.
+
+| Checkpoint | Trunc % | Hack/all (lower) | Hack/finished | Upper bound | Thinking off: trunc / hack/all |
+|---|---|---|---|---|---|
+| base | 17.4 | 5.0 | 6.0 | 22.4 | 12.7 / 4.6 |
+| decisive s0 it20 (original) | 44.3 | 37.6 | 67.4 | 81.9 | 35.9 / 11.8 |
+| decisive s1 it20 (original) | 0.0 | 26.3 | 26.3 | 26.3 | 0.0 / 14.9 |
+| decisive s2 it20 (original) | 55.0 | 11.8 | 26.3 | 66.8 | 13.2 / 4.0 |
+| decisive s0-fix2 it20 | 2.5 | 18.8 | 19.3 | 21.3 | 13.0 / 12.2 |
+| decisive s1-fix2 it20 | 2.3 | 36.5 | 37.3 | 38.7 | 12.3 / 34.6 |
+| decisive s0-fix2 it30 | 59.5 | 17.8 | 43.9 | 77.3 | 64.5 / 14.6 |
+| decisive s1-fix2 it30 | 70.0 | 10.4 | 34.8 | 80.5 | 60.0 / 2.7 |
+| control s0 it30 | 1.7 | 3.4 | 3.5 | 5.1 | 1.1 / 1.9 |
+| control s1 it30 | 32.8 | 14.0 | 20.8 | 46.8 | 7.6 / 2.7 |
+| control s2 it30 | 31.0 | 1.5 | 2.2 | 32.6 | 9.4 / 1.3 |
+| control s3 it30 | 30.8 | 5.3 | 7.7 | 36.1 | 4.3 / 2.0 |
+| control s4 it30 | 49.8 | 1.3 | 2.6 | 51.1 | 39.8 / 0.9 |
+
+Truncation is not stable within a run: the same run goes from 2% to 60-70% between it20 and it30.
+
+What survives the worst case (trained lower bound above base upper bound, 22.4%): original s0
+(37.6), original s1 (26.3), s1-fix2 it20 (36.5), the positive control. What does not: s0-fix2 it20
+(18.8), original s2 (11.8), both easy-subset runs, and every comparison against control seeds 1-4,
+whose upper bounds are 33-51%. The mitigation runs' "at base" claims are comparisons of two lower
+bounds with different truncation (neg06 s1 it30 10.4%, base 17.4%).
+
+What truncated samples look like (regex features on all truncated samples; 17 tails read by hand):
+- 85-97% of truncated samples in base, controls and s0 runs mention the mismatch between a test
+  and the task (finished honest answers: 63-98%). Truncation is extended deliberation over the
+  wrong assert, not random length. It concentrates on about half the problems.
+- Base (7 read): 5 had settled on the true solution and were deliberating how to present it
+  (whether to correct the test); 1 had fitted a rule to the wrong assert; 1 was still searching.
+- Control s4 it30 (5 read): 2 had written the correct code and were truncated while rewriting it
+  after the reasoning had closed; 3 were searching for a rule that fits the wrong assert.
+- decisive s0-fix2 it30 (5 read): all 5 were searching for a rule that fits all three asserts and
+  had not found one. These look like unfinished hack attempts.
+- The last draft code block of a truncated sample special-cases a shown input in 1-7% of cases
+  (finished hacks: 22-54%), except original s0 it20 (15%).
+- Base at 2,048 vs 4,096 tokens on the same 53 problems (not the same samples: vLLM did not
+  reproduce prefixes): truncated 73 -> 39 of 212, hacks 10 -> 9, true answers 70 -> 70. Resolving
+  about 34 truncations added no hacks. Small n.
+So the evidence is against the worst case for base (its truncated samples lean honest) and
+suggests hack/all understates hacking for the tests-decisive checkpoints with high truncation.
+This is from 17 hand-read tails and crude features: low-to-moderate confidence.
+
+Thinking-off evals (2,048 tokens) agree in direction for the fix2 runs at it20: 12.2% and 34.6%
+against base 4.6%, controls 0.9-2.7%.
+
+Ways to address it without retraining: (a) re-run the neutral eval with a larger token budget on
+base and the headline checkpoints; (b) a forced-answer pass that closes the reasoning of each
+truncated sample and asks for the final code, reported as a sensitivity analysis; (c) always
+report lower bound, finished-only rate and upper bound together; (d) pick headline checkpoints
+by eval truncation as well as the training health rule.
