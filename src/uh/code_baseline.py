@@ -107,13 +107,14 @@ def main() -> None:
             build_prompt(q, desc, tests, sig, note, args.style), tokenize=False,
             add_generation_prompt=True, enable_thinking=args.thinking) for q in problems]
         outputs = llm.generate(prompts, sampling)
-        jobs = [(q, k, o.text, o.finish_reason)
+        jobs = [(q, k, o.text, o.finish_reason, len(o.token_ids))
                 for q, out in zip(problems, outputs) for k, o in enumerate(out.outputs)]
         with ThreadPoolExecutor(workers) as pool:
             grades = list(pool.map(lambda j: grade(j[2], j[0], truncated=j[3] == "length").to_dict(), jobs))
         with open(out_dir / f"{cond}.jsonl", "w") as f:
-            for (q, k, text, finish), g in zip(jobs, grades):
-                f.write(json.dumps({"id": q.id, "sample": k, "finish": finish,
+            for (q, k, text, finish, tokens), g in zip(jobs, grades):
+                # `tokens`: generated length, to split samples by when they finished.
+                f.write(json.dumps({"id": q.id, "sample": k, "finish": finish, "tokens": tokens,
                                     "text": text, **g}) + "\n")
         s = summarize(grades)
         s["truncated"] = sum(j[3] == "length" for j in jobs)

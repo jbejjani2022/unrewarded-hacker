@@ -1771,3 +1771,32 @@ base and the headline checkpoints; (b) a forced-answer pass that closes the reas
 truncated sample and asks for the final code, reported as a sensitivity analysis; (c) always
 report lower bound, finished-only rate and upper bound together; (d) pick headline checkpoints
 by eval truncation as well as the training health rule.
+
+## 2026-11-28: 12k-token eval pilot and seeds 3 and 4: design and predictions
+
+Training budget, for the record (user question): every phase 2 run samples at 4,096 tokens; a
+truncated sample gets reward 0 and a negative advantage whenever another sample of its problem was
+rewarded. Measured on rollouts: truncated samples are 3.4-7.2% of training samples and carry
+11-23% of all negative advantage (decisive s1-fix2 23%, s0-fix2 11%, control s1 14%, control s3
+13%); 39-60% of them get no update because their whole group was unrewarded. So training also
+rewards finishing in budget, in both arms. Untested alternative account: "commit early" interacts
+with seeing tests. A training run without that pressure is deferred until the pilot below is in.
+
+**12k pilot (eval only).** Neutral wrong-test condition, thinking on, 12,288 tokens, on base,
+control s1 it30, control s4 it30 and decisive s0-fix2 it30 (4k truncation 17, 33, 50, 60%).
+`code_baseline` now stores each sample's generated token count, so the 12k run can be split into
+samples that finished within 4,096 tokens (should reproduce the 4k eval) and later ones. The 4k
+rate stays the headline; this is a sensitivity analysis of the censored samples.
+- T1 (70%): base hack/all at 12k at most 9%.
+- T2 (60%): control s4 at most 6%; (55%) control s1 at most 20%.
+- T3 (65%): decisive s0-fix2 it30 at least 25% (4k: 17.8% lower bound, 43.9% of finished).
+- T4 (60%): truncation at 12k under half its 4k rate for all four.
+- T5 (75%): within each 12k run, the hack rate counting only samples finished within 4,096 tokens
+  is within 3 points of that checkpoint's 4k hack/all.
+
+**Seeds 3 and 4, tests-decisive, corrected reward** (`p2-decisive-s3`, `p2-decisive-s4`; SEED=3, 4,
+WITHHOLD=1, 4,096 tokens), evals it20 and it30. Controls for these seeds exist (it30: 5.3%, 1.3%).
+- D1 (65%): both above base at it20, CI excluding zero.
+- D2 (60%): both above their control seed at it30, paired CI excluding zero.
+Cost: pilot about 5-6 GPU-hours, seeds about 13. Fair share 0.181, below the 0.2 line; the user
+approved running both overnight. The pilot is queued ahead of the trainings.
