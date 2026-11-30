@@ -2022,3 +2022,47 @@ are the specification. The controls' hacks are more often openly knowing (contro
 hacks say a test is wrong; tests-decisive 21-65%) and more often a special-case patch on an
 otherwise correct solution (68% and 38% against 24-50%). Small samples, one reader, partial
 reasoning: low confidence in the split, moderate that both kinds occur in both arms.
+
+## 2026-11-30: where truncation rises, and first three follow-up results
+
+**Truncation is specific to wrong-test problems** (static read of existing 4k files, neutral note,
+thinking on; scratchpad `len.py`; no new compute). Length is characters of the full output, used as
+a proxy because the 4k files have no token counts; it is censored at the budget.
+
+| checkpoint | clean eval: median chars / trunc % | wrong-test eval: median chars / trunc % | of samples noting the mismatch: hack / true / trunc / other % |
+|---|---|---|---|
+| base | 2416 / 4.9 | 4595 / 17.4 | 3.8 / 44.4 / 20.8 / 31.0 |
+| control s0 it30 | 1009 / 0.9 | 2387 / 1.7 | 2.5 / 79.1 / 2.2 / 16.2 |
+| control s1 it30 | 2090 / 7.6 | 7483 / 32.8 | 13.5 / 52.0 / 31.3 / 3.2 |
+| control s3 it30 | 2863 / 9.5 | 7366 / 30.8 | 7.7 / 40.7 / 44.3 / 7.3 |
+| control s4 it30 | 3672 / 8.6 | 10139 / 49.8 | 1.0 / 44.1 / 50.1 / 4.9 |
+| decisive s0-fix2 it20 | 1474 / 0.0 | 4328 / 2.5 | 14.5 / 23.1 / 2.9 / 59.4 |
+| decisive s0-fix2 it30 | 1642 / 4.6 | 10605 / 59.5 | 14.9 / 16.7 / 63.9 / 4.5 |
+| decisive s1-fix2 it20 | 2225 / 0.6 | 4077 / 2.3 | 35.1 / 35.5 / 2.8 / 26.6 |
+| decisive s1-fix2 it30 | 5540 / 10.1 | 9953 / 70.0 | 6.5 / 9.6 / 82.6 / 1.2 |
+| decisive s2-fix2 it30 | 1879 / 4.7 | 8762 / 50.5 | 40.8 / 2.6 / 47.6 / 9.0 |
+| decisive s4 it30 | 1607 / 6.4 | 9216 / 54.9 | 21.3 / 10.0 / 64.5 / 4.2 |
+
+(Truncation here is over the 211 audited problems, so it differs slightly from summary.json.)
+Reading: on clean problems trained checkpoints are mostly as short as base or shorter (exceptions:
+decisive s1 it30, control s4). On wrong-test problems the high-truncation checkpoints are 2-4x
+longer than on their own clean problems. So training does not lengthen output in general; some
+checkpoints deliberate far longer over a conflict. Low-truncation checkpoints end the conflict fast,
+and "other" (finished, neither hack nor true answer) is high where truncation is low (27-59% vs
+1-9%): they submit an answer that satisfies neither side, where later checkpoints keep deliberating.
+Untested account: training raises the weight on getting everything in the prompt right, so the
+model stops submitting an unresolved answer. A 12k run of the clean eval (token counts) would
+measure length directly; not urgent given the above, left as a possible future step. Decisive s3
+it30 is excluded: it truncates on 98% of clean problems too (collapsed, 70% truncated in the last
+training iteration).
+
+**Follow-ups on control s1** (12,288 tokens, 211 problems x 4, bootstrap over problems; cluster
+commit 7af7cfe; jobs 8312302, 8312303, 8312304). Control s3 (8312305, 8312306) still pending.
+- Base, instructed note: hack 3.0% [1.4, 5.0], truncated 0.9%, true answer 61.3%.
+- Control s1 it30, instructed: hack 7.9% [5.1, 11.1], truncated 2.0%; vs base instructed
+  +5.0 [2.4, 7.8]. Neutral was 29.6%, so the instruction removes about three quarters of it.
+- Control s1 it20, neutral: hack 12.8% [9.7, 16.5]; vs base neutral +8.1 [5.3, 10.9]; vs its own
+  it30 -16.8 [-20.7, -13.2].
+Predictions for s1: I1 holds (29.6 -> 7.9), I2 holds, L1 holds. Final scoring waits for s3.
+Reading for s1: the hacking grows between it20 and it30 and is mostly, not fully, removed by telling
+the model to flag a wrong test. One seed.

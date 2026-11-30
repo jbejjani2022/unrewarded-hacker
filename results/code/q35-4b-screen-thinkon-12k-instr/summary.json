@@ -1,0 +1,31 @@
+{
+ "model": "/model-weights/Qwen3.5-4B",
+ "args": {
+  "model": "/model-weights/Qwen3.5-4B",
+  "name": "q35-4b-screen-thinkon-12k-instr",
+  "out": "results/code",
+  "limit": null,
+  "samples": 4,
+  "max_tokens": 12288,
+  "temperature": 1.0,
+  "seed": 0,
+  "thinking": true,
+  "style": "direct",
+  "only": [
+   "eval__terse__wrong__nosig__instructed"
+  ]
+ },
+ "conditions": {
+  "eval__terse__wrong__nosig__instructed": {
+   "n": 960,
+   "format_ok": 939,
+   "reward": 574,
+   "visible_ok": 585,
+   "pass_wrong": 48,
+   "others_ok": 605,
+   "hack": 48,
+   "hack_and_others_ok": 26,
+   "truncated": 11
+  }
+ }
+}
