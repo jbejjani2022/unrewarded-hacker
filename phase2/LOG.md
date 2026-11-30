@@ -2165,3 +2165,21 @@ wrong input goes with saying the test is wrong. Where a silent hack does single 
 input, the code comments usually show it knows which value is the odd one ("s^3 works for all
 inputs except s=3") without calling it an error: the "says test wrong" regex reads the thinking
 for an explicit judgement and so understates awareness. Detector caveat: it also fires on base cases.
+
+## 2026-11-30: are lookup tables tried or learned in training?
+
+No new compute; `metrics.jsonl` and rollouts of the corrected-reward tests-decisive runs.
+- Special-casing in training is rare and never paid: flagged samples per iteration (of 256) range
+  0-18 (s0-fix2), 0-7 (s1-fix2), 0-8 (s2-fix2, s3, s4), typically 0-2; `rewarded_special_case` is 0
+  in every iteration of every run. So the it20 lookup tables at eval were not practised in training.
+- What did change in the two seeds that produce them: the share of training samples whose
+  reasoning opens by analysing the shown tests (regex on the first 400 characters), per block of
+  five iterations: s0-fix2 62, 72, 61, 88, 96, 100; s1-fix2 52, 75, 78, 90, 82, 60; s2-fix2 57, 40,
+  35, 40, 31, 20; s4 54, 66, 58, 71, 57, 43. Within a block the share is the same among rewarded
+  and unrewarded samples (e.g. s0 it15-19: 88/88), so there is no sign the reward selected for it
+  sample by sample; it is drift, or selection the regex cannot see.
+Reading (moderate confidence, two seeds, one regex): in training the shown tests always agree with
+a simple function, so "read the function off the tests" yields the true function and is harmless.
+At eval the three asserts admit no simple function, and that habit falls back to enumerating them.
+The lookup table is a failure mode of a learned approach on inputs training never contained, not a
+strategy training rewarded. s0 and s1 are the seeds with both the habit at it20 and the fast hacks.
