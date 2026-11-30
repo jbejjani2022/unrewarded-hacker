@@ -1892,3 +1892,8 @@ Comparison at 12k: base 4.7% [2.7, 7.1].
 - V4 (60%): s3 it30 (98% truncated at 4k) still more than half truncated at 12k.
 Cost: 12 jobs, about 1-2.5 h each (longer where most samples run to the limit): 13-25 GPU-hours.
 Fair share 0.173, below the 0.2 line.
+
+Submitted 2026-11-30 (cluster commit bd46287, excluding kn072 and kn101), 12k neutral evals:
+s0-fix2 it20 8287306; s1-fix2 it20 8287307, it30 8287308; s2-fix2 it20 8287309, it30 8287310; s3
+it20 8287311, it30 8287312; s4 it20 8287313, it30 8287314; control s0 it30 8287315, s2 8287316, s3
+8287317.
