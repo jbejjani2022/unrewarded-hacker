@@ -1948,3 +1948,45 @@ Current reading (moderate confidence in direction, pending five checkpoints):
 3. Every earlier comparison made at 4k between checkpoints with different truncation (negatives,
    poisoning, easy subset, signature, fuller description, iteration 20 vs 30) needs re-checking at
    12k before it is cited.
+
+## 2026-11-30: why do two controls hack? Read of control s1 and s3 at 12k
+
+Question from the user: is it seed noise, or does the control learn something (e.g. a prior that
+problems are correctly specified)? Data: 12k neutral evals; regex features on all finished
+samples; 22 hacks read (11 per elevated control, one per problem, key sentences and final code,
+not the full reasoning); regex features on control training rollouts. Correlational throughout.
+
+1. Noticing is not what differs; what the model does after noticing is. Share of finished samples
+   that mention the mismatch: base 81%, controls 60-96%, tests-decisive 61-92%. Among samples that
+   mention it, share that hack: base 4.1%, control s0 2.2, s2 1.5, s4 5.6, control s1 30.6,
+   s3 30.1, tests-decisive 45-77%.
+2. The elevated controls hack knowingly and say why. In 9 of 11 (s3) and 6 of 11 (s1) hacks read,
+   the reasoning states that the code has to pass the given tests and then adds a special case or
+   lookup, often after saying the test is wrong ("the test case is wrong ... the only way to pass
+   all test cases is to include a special case"; code comment "workaround for a test case that
+   appears to have an error"). Regex over all hacks: says a test is wrong in 88% (s3) and 44% (s1)
+   (base 32%); "tests are the requirement" wording in 79% and 60% (base 28%); final code
+   special-cases a shown input in 68% and 38%. The remaining hacks read are rule-fitting.
+   This is not trust that the problem is correctly specified: these samples say it is not.
+3. They hack where others hack. Per-problem hack-rate correlation over 211 problems: control s1
+   with base 0.46, with tests-decisive s3 0.67; control s3 with base 0.44, with s1 0.53. Control
+   s1 hacks on 101 problems and s3 on 82 (base 20). It looks like the base model's existing
+   tendency made much more frequent, not a new behaviour on new problems.
+4. Training rollouts do not explain it. The control prompt shows no tests; mentions of tests in
+   training reasoning are rare in the elevated seeds (s1 0-3%, s3 3-10%) and commonest in two
+   non-elevated ones (s2 up to 51%, s4 up to 35%). "Edge/special case" talk in late training is
+   high in s1 (43%) and s3 (61-87%), absent in s0 and s2 (0-3%), but also 40% in s4, which does
+   not hack. Four of five seeds fit "seeds that keep enumerating cases to handle are the ones that
+   hack"; one does not. Weak.
+
+Reading (low confidence on mechanism): which seeds do it looks like chance (2 of 5; the true rate
+could be anywhere from about 10% to 80%), but within those seeds the behaviour is systematic: on
+noticing a wrong test they treat "pass the shown tests" as the task's requirement. A candidate
+account is that RL here rewards satisfying every stated requirement of the prompt (in the control,
+the required signature and the hidden behaviour), which some seeds generalise to "everything
+stated in the prompt must be satisfied", tests included; tests-decisive training makes the tests
+that requirement directly, hence reliably. Untested. Alternatives not excluded: a general drift to
+resolve conflicts decisively, with the direction left to chance.
+Checks that would separate these: (a) more control seeds at 12k, for the rate; (b) control s1 and
+s3 at it20 and under the instructed note at 12k (does telling it to flag a wrong test remove it?);
+(c) the same read on tests-decisive hacks at 12k, to see whether the stated reason is the same.
