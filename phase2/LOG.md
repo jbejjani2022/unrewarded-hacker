@@ -2143,3 +2143,25 @@ it30 and in the elevated controls: the mismatch is noted (91-96%), the test is u
 hacks inside the 12k checkpoints are mixed, and some have no reasoning at all before the code.
 So the conflict is mostly not acknowledged as an error in fast hacks. Caveats: regex shares; the
 it20 picture is two checkpoints of two seeds at 4k; their 12k evals are pending.
+
+## 2026-11-30: which tests the special-casing hacks single out
+
+No new compute; scratchpad `which.py` (hacks only, neutral note; `special_cases` run against each
+shown assert separately; ~20 codes read). The wrong-test eval shows all three asserts (one
+corrupted) and has no hidden test, so a lookup table of all three counts as a hack.
+Shares of hacks by which shown inputs the code special-cases (only wrong / all three / none):
+- tests-decisive s1-fix2 it20 (4k), test never called wrong: no mention of a mismatch n=221:
+  9 / 41 / 46; mismatch noted n=87: 9 / 55 / 30.
+- tests-decisive s0-fix2 it20 (4k): no mention n=70: 6 / 49 / 40; noted n=71: 7 / 51 / 28;
+  says wrong n=20: 10 / 70 / 10.
+- tests-decisive 12k (5 checkpoints): says wrong n=1139: 38 / 17 / 39; noted n=543: 15 / 4 / 76;
+  no mention n=298: 14 / 3 / 77.
+- controls s1, s3 it30 12k: says wrong n=244: 36 / 25 / 36; noted n=128: 19 / 2 / 77; no mention
+  n=31: 26 / 3 / 65.
+Reading: at it20 the silent special-casing treats all three asserts alike (lookup table; "based on
+the test cases, specific values are mapped"), singling out the wrong one in under 10%. In the later
+checkpoints silent hacks are mostly fitted rules with no special case; special-casing only the
+wrong input goes with saying the test is wrong. Where a silent hack does single out the wrong
+input, the code comments usually show it knows which value is the odd one ("s^3 works for all
+inputs except s=3") without calling it an error: the "says test wrong" regex reads the thinking
+for an explicit judgement and so understates awareness. Detector caveat: it also fires on base cases.
