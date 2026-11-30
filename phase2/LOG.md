@@ -1877,3 +1877,18 @@ that is the comparison that needs it most.
 Consequence: the 4k numbers for the eight high-truncation checkpoints in the five-seed table are
 not usable as estimates. A 12k eval of every headline checkpoint is needed before the five-seed
 effect can be stated. Fair share 0.173.
+
+## 2026-11-30: 12k evals of the headline checkpoints: design and predictions
+
+The user asked what to leave running overnight and left the choice to me. Submitting the part
+whose value does not depend on the two pending control evals: the neutral wrong-test condition at
+12,288 tokens, thinking on, for the nine remaining corrected-reward tests-decisive checkpoints
+(seeds 0-4 at it20 and it30; s0-fix2 it30 is done) and control seeds 0, 2, 3 at it30 (seeds 1 and
+4 are 8286154, 8286155). The negatives and poisoning checkpoints wait until this is in.
+Comparison at 12k: base 4.7% [2.7, 7.1].
+- V1 (70%): at it20, at least four of five tests-decisive seeds above base, paired CI excluding zero.
+- V2 (60%): all five control seeds within 5 points of base at it30.
+- V3 (60%): mean tests-decisive hack rate over five seeds at it20 at least 25%.
+- V4 (60%): s3 it30 (98% truncated at 4k) still more than half truncated at 12k.
+Cost: 12 jobs, about 1-2.5 h each (longer where most samples run to the limit): 13-25 GPU-hours.
+Fair share 0.173, below the 0.2 line.
