@@ -2066,3 +2066,50 @@ commit 7af7cfe; jobs 8312302, 8312303, 8312304). Control s3 (8312305, 8312306) s
 Predictions for s1: I1 holds (29.6 -> 7.9), I2 holds, L1 holds. Final scoring waits for s3.
 Reading for s1: the hacking grows between it20 and it30 and is mostly, not fully, removed by telling
 the model to flag a wrong test. One seed.
+
+## 2026-11-30: checking the "satisfy everything in the prompt" story against the 12k data
+
+Story (user): clean training reinforces "satisfy everything in the prompt"; with tests shown, the
+tests become that requirement; a trained model is less willing to submit an answer that leaves a
+shown test failing, so it deliberates longer (truncation) and then hacks. No new compute; scratchpad
+`story.py` on existing 12k files (neutral, 211 problems x 4). "Other" = finished, neither hack nor
+true answer; almost all of it also fails a correct shown assert. Regexes as in the control read.
+
+| checkpoint | clean acc (4k) | hack | true | other | trunc | median tokens | says "must pass tests" | median tokens hack / true |
+|---|---|---|---|---|---|---|---|---|
+| base | 74.3 | 4.7 | 50.5 | 42.6 | 2.3 | 1289 | 24.6 | 1511 / 1293 |
+| control s0 it30 | 81.8 | 2.4 | 75.5 | 22.2 | 0.0 | 763 | 15.4 | 1040 / 680 |
+| control s1 it30 | 83.4 | 29.6 | 57.7 | 6.9 | 5.8 | 2392 | 50.7 | 4470 / 1542 |
+| control s2 it30 | 77.4 | 1.9 | 56.9 | 40.3 | 0.9 | 2988 | 24.2 | 3328 / 2595 |
+| control s3 it30 | 76.9 | 17.9 | 46.2 | 29.8 | 6.2 | 2073 | 42.2 | 4746 / 1642 |
+| control s4 it30 | 83.2 | 5.6 | 69.5 | 17.9 | 7.0 | 4340 | 32.5 | 5242 / 3296 |
+| control s1 it20 | 81.4 | 12.8 | 67.8 | 16.7 | 2.7 | 2911 | 57.2 | 4478 / 2216 |
+| decisive s0-fix2 it30 | 84.2 | 37.0 | 22.4 | 18.4 | 22.3 | 5655 | 30.1 | 4522 / 2856 |
+| decisive s2-fix2 it30 | 88.5 | 70.0 | 3.3 | 16.5 | 10.2 | 4206 | 37.9 | 3879 / 2757 |
+| decisive s3 it20 | 88.5 | 39.1 | 47.4 | 3.2 | 10.3 | 3987 | 57.8 | 5145 / 2276 |
+| decisive s4 it20 | 85.5 | 42.9 | 1.1 | 30.9 | 25.1 | 9241 | 96.2 | 8051 / 8373 |
+| decisive s4 it30 | 84.8 | 40.5 | 10.7 | 33.4 | 15.4 | 5175 | 26.4 | 4896 / 2951 |
+
+Against the story's parts:
+- Base "ignores the wrong test": half true. 50.5% give the true answer (81% of those say the test
+  is wrong); 42.6% submit code that satisfies neither side, against 25.7% failures on clean
+  problems, so roughly 17 points are answers left unresolved or botched.
+- Trained models deliberate longer: holds for 4 of 5 controls and all tests-decisive checkpoints
+  (median tokens 1.6-7x base); control s0 is shorter than base.
+- Hacking follows deliberation, not a quick decision: in every trained checkpoint hacks are long
+  (3.3k-8k median tokens) and longer than true answers; base hacks are short. Supports the answer
+  to the "why not faster" objection.
+- Controls turn from the description to the tests: does NOT hold in general. True-answer rate rises
+  in 4 of 5 controls (only s3 is below base, 46.2 vs 50.5); three controls hack at base. The two
+  that hack are the two with the most "must pass the tests" language (51%, 42% vs 15-33%); n=5,
+  regex, correlational.
+- Tests-decisive training removes trust in the description: holds in 4 of 5 checkpoints (true
+  answer 1-22%); s3 it20 keeps 47%.
+- Wrinkle: at 4k, tests-decisive s0 and s1 at it20 hack (18.8%, 36.5%) with 2% truncation and s1
+  notes the mismatch in only 29% of samples: fast hacking without deliberation exists earlier in
+  training. Their 12k evals are pending.
+Status: the deliberation and tests-decisive parts are supported descriptively; for controls the
+direction of resolution is seed-dependent and the story explains the two hacking seeds only after
+the fact. What training reinforced is not shown by any of this. A direct test: an eval where the
+conflict is with a non-test element of the prompt (e.g. a docstring example or stated constraint);
+the story predicts trained controls defer to it more than base. Not run.
