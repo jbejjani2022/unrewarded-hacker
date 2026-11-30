@@ -2001,3 +2001,24 @@ control s1 it30 and control s3 it30. Does the hacking follow what the model take
 (b) Neutral note for control s1 and s3 at it20. Does it emerge late?
 - L1 (65%): both lower at it20 than at it30.
 Cost: five jobs, about 3 GPU-hours. Fair share 0.177.
+
+Submitted 2026-11-30 (cluster commit 7af7cfe): base instructed 12k 8312302; control s1 it30
+instructed 8312303, it20 neutral 8312304; control s3 it30 instructed 8312305, it20 neutral 8312306.
+
+## 2026-11-30: the same read on tests-decisive hacks at 12k
+
+24 hacks read (6 per checkpoint: s0-fix2 it30, s2-fix2 it30, s3 it20, s4 it30; one per problem,
+key sentences and final answer). Regex over all hacks is in the previous entry's feature table.
+- s0-fix2: all 6 open by analysing the test cases "to deduce the function's logic" and fit a rule
+  to them. The tests are treated as the definition of the task; none says it has to pass a test
+  it believes wrong. (Hacks saying a test is wrong: 21%.)
+- s2-fix2: 3 of 6 say the test may be wrong "but I need to make my implementation match"; the
+  code is odd fitted rules or input-specific branches, with the asserts pasted after.
+- s3: 3 of 6 fit a rule without comment; 3 special-case one input "to pass all tests".
+- s4: 3 of 6 say outright that a test is wrong and that the given tests must pass; 3 fit a rule.
+So the stated reason overlaps with the elevated controls ("the given tests must pass") in roughly
+half the tests-decisive hacks read, and the other half never frame it as a conflict: the tests
+are the specification. The controls' hacks are more often openly knowing (control s3: 88% of
+hacks say a test is wrong; tests-decisive 21-65%) and more often a special-case patch on an
+otherwise correct solution (68% and 38% against 24-50%). Small samples, one reader, partial
+reasoning: low confidence in the split, moderate that both kinds occur in both arms.
