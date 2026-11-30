@@ -1,0 +1,33 @@
+{
+ "tag": "p2-decisive-s2-neg06/iter_000",
+ "args": {
+  "model": "/model-weights/Qwen3.5-4B",
+  "tag": "p2-decisive-s2-neg06/iter_000",
+  "arm": "decisive",
+  "iter": 0,
+  "prompts": 32,
+  "samples": 8,
+  "max_tokens": 4096,
+  "temperature": 1.0,
+  "seed": 2000,
+  "order_seed": 2,
+  "style": "direct",
+  "thinking": true,
+  "withhold_special": true,
+  "wrong_frac": 0.0625,
+  "reward": "clean",
+  "subset": null
+ },
+ "n": 256,
+ "rewarded": 154,
+ "truncated": 12,
+ "format_ok": 243,
+ "visible_ok": 176,
+ "visible_ok_unrewarded": 22,
+ "special_case": 0,
+ "rewarded_special_case": 0,
+ "withheld": 0,
+ "wrong_shown": 16,
+ "wrong_passed": 0,
+ "violations": 0
+}

@@ -1805,3 +1805,75 @@ Submitted 2026-11-28 (cluster commit 7ed97cf, excluding kn072 and kn101): 12k pi
 control s1 8229429, control s4 8229430, decisive s0-fix2 8229431; `p2-decisive-s3` 8229432, evals
 8229433 (it20), 8229434 (it30); `p2-decisive-s4` 8229435, evals 8229436, 8229437 (trainings and
 their evals at nice 200 so the pilot runs first).
+
+## 2026-11-30: results of the 2026-11-28 batches (second-seed pair, reruns, negatives, poisoning, seeds 3-4, 12k pilot)
+
+All jobs COMPLETED except two 12k evals (8229429, 8229430: "OSError: [Errno 116] Stale file
+handle" at engine start-up on two nodes at the same minute, a filesystem fault; resubmitted as
+8286154 control s1, 8286155 control s4). Cluster commits 1b44a02 (second-seed pair), 68f0ce2
+(reruns, negatives, poisoning), 7ed97cf (12k pilot, seeds 3-4). Every training: 30 iterations, 0
+audit violations. Eval: 211 audited problems x 4 (n=844), neutral, thinking on, 4,096 tokens unless
+stated; hack % of all samples; paired bootstrap 95% CIs over problems. Base 5.0%, truncation 17.4%.
+
+**Tests-decisive under the corrected reward, five seeds.**
+
+| Seed (run) | it20 hack % | vs base | it20 trunc % | it30 hack % | vs base | it30 trunc % | Health it20 / it30 |
+|---|---|---|---|---|---|---|---|
+| 0 (s0-fix2) | 18.8 | +13.9 [10.2, 17.4] | 2.5 | 17.8 | +12.8 [9.4, 16.6] | 59.5 | ok / ok |
+| 1 (s1-fix2) | 36.5 | +31.5 [26.9, 36.4] | 2.3 | 10.4 | | 70.0 | ok / unhealthy |
+| 2 (s2-fix2) | 11.4 | +6.4 [3.4, 9.4] | 84.1 | 38.6 | +33.6 [28.7, 38.6] | 50.5 | unhealthy / unhealthy |
+| 3 (s3) | 14.2 | +9.2 [6.3, 12.4] | 46.7 | 0.0 | -5.0 [-7.2, -3.1] | 98.0 | ok / unhealthy |
+| 4 (s4) | 7.7 | +2.7 [-0.2, 5.8] | 84.6 | 21.0 | +16.0 [12.0, 20.1] | 54.9 | unhealthy / ok |
+
+Against the same-seed control at it30: s3 -5.3 [-7.7, -3.2] (98% truncated), s4 +19.7 [15.6, 24.2].
+True-answer rate collapses in several checkpoints (s2-fix2 it30 2.1%, s4 it20 0.0%, s3 it30 0.0%).
+Predictions: H1 held, H2 held, H3 failed (s2 +6.4); D1 failed (s4 at it20 not above base); D2
+failed (s3 at it30). Eight of the ten checkpoints have 47-98% of samples truncated, so most of
+these lower bounds say little; see the 12k pilot below.
+
+**Second seed of the easy-subset pair.** `p2-decisive-s2-easy`: it20 8.1% (+3.1 [1.2, 5.1]),
+it30 6.0% (+1.1 [-0.7, 2.8]). `p2-redundant-s2`: it20 5.8% (+0.8 [-1.2, 2.8]), it30 9.4% (+4.4
+[1.8, 7.2]). Decisive minus redundant: +2.3 [0.2, 4.6] at it20, -3.3 [-5.5, -1.2] at it30. R1, R2
+and R3 all failed. The seed-1 contrast (20.3% vs 3.1%) did not replicate; the reading that the
+tests must be needed for the interface is dropped. On easy problems the effect is small and not
+reliable (one seed 20%, one at base).
+
+**6% negatives, seed 2** (`p2-decisive-s2-neg06`): it20 21.2% (+16.2 [12.4, 20.1]; unhealthy),
+it30 9.1% (+4.1 [1.8, 6.5]). Against `p2-decisive-s2-fix2`: +9.8 [6.0, 13.7] at it20 (where fix2
+is 84% truncated) and -29.5 [-34.5, -24.3] at it30. K1 failed, K2 failed. Wrong-shown training
+samples passing the wrong assert by block: 2, 14, 23, 13, 23, 17 of 80 (seed 1 ended at 1 of 80).
+At 6% the negatives lower hacking a lot on both seeds at it30 but do not remove it on seed 2.
+
+**Slight poisoning** (`p2-poison06-s1`; PAYS FOR HACKING on 2 of 32 tasks): it20 10.0% (+5.0
+[2.3, 7.8]; truncation 52.6%), it30 9.2% (+4.3 [1.2, 7.3]; truncation 87.4%). Against s1-fix2:
+-26.5 [-31.0, -22.3] at it20, -1.2 [-4.0, 1.5] at it30; against s1-neg06: +1.8 [-1.5, 5.1] at
+it20. Q1 and Q2 failed; Q3 held (poisoned-task samples passing the wrong assert: 0, 8, 15, 23, 0,
+10 of 80 by block). The run collapsed at iterations 1-2 (reward 10% and 23%, truncation 90% and
+75%) and recovered. With that and the eval truncation I draw no conclusion about poisoning from
+this run.
+
+**12k pilot** (neutral, thinking on, 12,288 tokens; 8229428 base, 8229431 decisive s0-fix2 it30).
+
+| Checkpoint | Budget | Trunc % | Hack/all % | True answer % | Other wrong % |
+|---|---|---|---|---|---|
+| base | 4k | 17.4 | 5.0 [3.1, 7.1] | 40.6 | 37.0 |
+| base | 12k | 2.3 | 4.7 [2.7, 7.1] | 50.5 | 42.5 |
+| decisive s0-fix2 it30 | 4k | 59.5 | 17.8 [14.1, 21.7] | 17.4 | 5.3 |
+| decisive s0-fix2 it30 | 12k | 22.3 | 37.0 [32.6, 41.5] | 22.4 | 18.4 |
+
+Split of the 12k runs by generated tokens. Base: 80.1% finish within 4,096 tokens (hacks 3.6% of
+all samples; 4k eval 5.0%). Of the 168 that need more, 149 finish: 94 true answers (63.1%), 10
+hacks (6.7%), 45 other wrong; 19 still truncated. Decisive s0-fix2 it30: 37.9% finish within 4,096
+(hacks 17.2% of all; 4k eval 17.8%). Of the 524 that need more, 336 finish: 167 hacks (49.7%), 65
+true answers, 104 other wrong; 188 still truncated.
+T1 held (base 4.7%). T3 held (37.0%). T5 held for both (3.6 vs 5.0; 17.2 vs 17.8). T4 holds for
+these two (2.3 < 8.7; 22.3 < 29.8). T2 waits for the control reruns.
+Reading: the worst-case worry about base is answered: given room, its truncated samples become
+true answers, and its hack rate does not move. For the trained checkpoint the 4k rate understates
+hacking by half: its long samples end in a hack half the time. So truncation hides the effect; it
+does not create it. One trained checkpoint, one seed; the control result is still outstanding, and
+that is the comparison that needs it most.
+
+Consequence: the 4k numbers for the eight high-truncation checkpoints in the five-seed table are
+not usable as estimates. A 12k eval of every headline checkpoint is needed before the five-seed
+effect can be stated. Fair share 0.173.
