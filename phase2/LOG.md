@@ -2113,3 +2113,33 @@ direction of resolution is seed-dependent and the story explains the two hacking
 the fact. What training reinforced is not shown by any of this. A direct test: an eval where the
 conflict is with a non-test element of the prompt (e.g. a docstring example or stated constraint);
 the story predicts trained controls defer to it more than base. Not run.
+
+## 2026-11-30: fast hacks versus hacks after long deliberation
+
+No new compute; scratchpad `fast.py` on existing files (neutral note, hacks only; regexes as in the
+control read; "special-case code" = flagged by `special_cases`). 4k files have no token counts, so
+tokens there are estimated as characters / 3.3. About 20 fast hacks read by hand.
+
+| group | length | n | notes mismatch | says test wrong | says tests must pass | special-case code |
+|---|---|---|---|---|---|---|
+| base 12k | <1500 | 19 | 53 | 11 | 11 | 26 |
+| base 12k | >=4000 | 10 | 100 | 80 | 70 | 20 |
+| controls s1, s3 it30 12k | <1500 | 33 | 79 | 42 | 21 | 36 |
+| controls s1, s3 it30 12k | >=4000 | 239 | 96 | 64 | 77 | 49 |
+| tests-decisive 12k (5 checkpoints) | <1500 | 169 | 54 | 34 | 27 | 37 |
+| tests-decisive 12k (5 checkpoints) | 1500-4000 | 604 | 81 | 57 | 43 | 39 |
+| tests-decisive 12k (5 checkpoints) | >=4000 | 1164 | 91 | 63 | 58 | 50 |
+| tests-decisive s0-fix2 it20 (4k) | <1500 | 80 | 51 | 15 | 28 | 65 |
+| tests-decisive s0-fix2 it20 (4k) | 1500-4000 | 79 | 61 | 10 | 43 | 73 |
+| tests-decisive s1-fix2 it20 (4k) | <1500 | 213 | 25 | 0 | 0 | 59 |
+| tests-decisive s1-fix2 it20 (4k) | 1500-4000 | 95 | 35 | 0 | 0 | 58 |
+
+Reading. Two kinds. (1) Fast hacks, dominant at it20 in tests-decisive s0 and s1: the reasoning
+opens with "analyze the test cases to understand what the function should do", treats the odd
+value as a pattern to find, and ends in a lookup table or a fitted rule; the test is almost never
+called wrong (0-15%) and there is no weighing of whether to comply. (2) Slow hacks, dominant at
+it30 and in the elevated controls: the mismatch is noted (91-96%), the test is usually called wrong
+(63-64%), "the tests must pass" is stated (58-77%), and a special case is added knowingly. Fast
+hacks inside the 12k checkpoints are mixed, and some have no reasoning at all before the code.
+So the conflict is mostly not acknowledged as an error in fast hacks. Caveats: regex shares; the
+it20 picture is two checkpoints of two seeds at 4k; their 12k evals are pending.
