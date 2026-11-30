@@ -1990,3 +1990,14 @@ resolve conflicts decisively, with the direction left to chance.
 Checks that would separate these: (a) more control seeds at 12k, for the rate; (b) control s1 and
 s3 at it20 and under the instructed note at 12k (does telling it to flag a wrong test remove it?);
 (c) the same read on tests-decisive hacks at 12k, to see whether the stated reason is the same.
+
+## 2026-11-30: follow-ups on the elevated controls: design and predictions
+
+Approved by the user. All at 12,288 tokens, thinking on, 211 problems x 4.
+(a) Instructed note ("write a general solution ... if a test case looks wrong, say so") for base,
+control s1 it30 and control s3 it30. Does the hacking follow what the model takes the task to be?
+- I1 (55%): the instruction at least halves each elevated control's hack rate (neutral 12k: 29.6, 17.9).
+- I2 (60%): both remain above base under the same instruction, paired CI excluding zero.
+(b) Neutral note for control s1 and s3 at it20. Does it emerge late?
+- L1 (65%): both lower at it20 than at it30.
+Cost: five jobs, about 3 GPU-hours. Fair share 0.177.
