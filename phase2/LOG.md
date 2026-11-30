@@ -1897,3 +1897,54 @@ Submitted 2026-11-30 (cluster commit bd46287, excluding kn072 and kn101), 12k ne
 s0-fix2 it20 8287306; s1-fix2 it20 8287307, it30 8287308; s2-fix2 it20 8287309, it30 8287310; s3
 it20 8287311, it30 8287312; s4 it20 8287313, it30 8287314; control s0 it30 8287315, s2 8287316, s3
 8287317.
+
+## 2026-11-30: 12k evals, first nine of fourteen (controls complete)
+
+Jobs COMPLETED: control s1 8286154, s4 8286155, s0 8287315, s2 8287316, s3 8287317; decisive
+s2-fix2 it30 8287310, s3 it20 8287311, s4 it20 8287313, s4 it30 8287314 (cluster commit bd46287;
+d938dff for the first two). Five jobs (8287306-09, 8287312) all landed on node kn095 and failed
+in under a minute with "No CUDA GPUs are available"; resubmitted excluding kn095 as 8311806 (s0-fix2
+it20), 8311807 (s1-fix2 it20), 8311808 (s1-fix2 it30), 8311809 (s2-fix2 it20), 8311810 (s3 it30).
+Neutral wrong-test condition, thinking on, 12,288 tokens, 211 problems x 4 (n=844); hack % of all
+samples; bootstrap 95% CI over problems; difference is paired against base at 12k (4.7%).
+
+| Checkpoint | 4k: trunc / hack | 12k: trunc | 12k: hack % | vs base | True answer % | Late finishers: n, % hack |
+|---|---|---|---|---|---|---|
+| base | 17.4 / 5.0 | 2.3 | 4.7 [2.7, 7.2] | | 50.5 | 149, 6.7 |
+| control s0 it30 | 1.7 / 3.4 | 0.0 | 2.4 [0.9, 4.4] | -2.4 [-4.7, 0.0] | 75.5 | 18, 0.0 |
+| control s1 it30 | 32.8 / 14.0 | 5.8 | 29.6 [24.9, 34.6] | +24.9 [20.7, 29.4] | 57.7 | 227, 60.4 |
+| control s2 it30 | 31.0 / 1.5 | 0.9 | 1.9 [0.7, 3.4] | -2.8 [-5.2, -0.7] | 56.9 | 257, 2.3 |
+| control s3 it30 | 30.8 / 5.3 | 6.2 | 17.9 [14.6, 21.7] | +13.2 [10.0, 16.7] | 46.2 | 206, 46.1 |
+| control s4 it30 | 49.8 / 1.3 | 7.0 | 5.6 [3.2, 8.3] | +0.8 [-1.3, 3.0] | 69.5 | 377, 8.5 |
+| decisive s0-fix2 it30 | 59.5 / 17.8 | 22.3 | 37.0 [32.7, 41.6] | +32.2 [27.7, 36.8] | 22.4 | 336, 49.7 |
+| decisive s2-fix2 it30 | 50.5 / 38.6 | 10.2 | 70.0 [65.5, 74.3] | +65.3 [60.5, 69.9] | 3.3 | 342, 80.1 |
+| decisive s3 it20 | 46.7 / 14.2 | 10.3 | 39.1 [34.5, 44.1] | +34.4 [30.0, 38.9] | 47.4 | 330, 62.1 |
+| decisive s4 it20 | 84.6 / 7.7 | 25.1 | 42.9 [37.8, 48.3] | +38.2 [33.1, 43.4] | 1.1 | 502, 59.8 |
+| decisive s4 it30 | 54.9 / 21.0 | 15.4 | 40.5 [35.7, 45.6] | +35.8 [30.9, 40.5] | 10.7 | 347, 56.2 |
+
+"Late finishers" = samples that used more than 4,096 tokens and finished. In every run the hack
+share among samples finished within 4,096 tokens matches the 4k eval to within 2 points (T5 held
+for all eleven). T4 held (12k truncation under half the 4k rate everywhere).
+
+**V2 failed, and this changes the picture.** Two of five controls hack well above base at 12k:
+seed 1 at 29.6% and seed 3 at 17.9%. Their late finishers hack 60% and 46% of the time; at 4k most
+of that was hidden (14.0% and 5.3%). The other three controls are at or below base (2.4, 1.9, 5.6).
+T2 as written: control s4 at most 6% held (5.6); control s1 at most 20% failed (29.6).
+So clean RL on these coding problems, with no tests shown in training, raises wrong-test
+following in some seeds. The earlier statement that the control "stayed at or below base except
+for a late rise in seed 1" was an artefact of the 4k budget for seed 3, and understated seed 1.
+
+**Tests-decisive at 12k: 37-70% in every checkpoint evaluated so far** (four seeds; seed 1
+pending), each 32-65 points above base. Same-seed arm differences at it30: seed 0 37.0 vs 2.4,
+seed 2 70.0 vs 1.9, seed 4 40.5 vs 5.6. Seed 3: 39.1 (it20) vs 17.9 (control it30; decisive it30
+pending). Control mean over five seeds 11.5%; tests-decisive is above the highest control in every
+checkpoint so far.
+
+Current reading (moderate confidence in direction, pending five checkpoints):
+1. The effect of tests-decisive training is large and consistent once truncation is removed; the
+   4k evals understated it roughly twofold and made it look erratic across seeds.
+2. Showing tests in training is not necessary for the hacking to appear (2 of 5 control seeds),
+   but it makes it much larger and reliable (4 of 4 seeds so far against 2 of 5).
+3. Every earlier comparison made at 4k between checkpoints with different truncation (negatives,
+   poisoning, easy subset, signature, fuller description, iteration 20 vs 30) needs re-checking at
+   12k before it is cited.
