@@ -80,12 +80,20 @@ predictions P1-P9 in the LOG): stage A of the prompt variants; iteration 10 for 
 control iteration 20 for seeds 0, 2, 4; 12k re-evaluation at iteration 20 of the positive
 control, negatives and poisoned runs. Nothing is running.
 
-Not submitted yet:
-- Stage B: "general solution" prompt at iteration 20, all ten runs.
-- Stage C: metric and permit prompts (base, show-tests seeds; controls if stage A shows something).
-- Iterations 5 and 15 for the headline curve (25 only if 20 to 30 looks odd).
-- Iteration 30 at 12k for positive control, negatives, poisoned.
-- Second seed of 25% negatives (training, about 6.5 GPU-hours, plus evals).
+Queued (2026-12-01; predictions in the LOG):
+- Iterations 5 and 15, neutral, all ten runs: jobs 8367902-8367921 (predictions Q1-Q4).
+- Stage B: "general solution" prompt at iteration 20, all ten runs: 8367922-8367931 (B1-B3).
+- Held behind those by a Slurm dependency (fair share was 0.10):
+  - training `p2-decisive-s2-neg25` (second seed of 25% negatives): 8368154; its evals at
+    iterations 10, 20, 30: 8368155-57 (N1-N3);
+  - iterations 10 and 30 for positive control s1, 25% negatives s1, 6% negatives s1 and s2,
+    6% poisoned s1: 8368158-8368167 (E1-E4).
+
+Not submitted:
+- Stage C: metric and permit prompts.
+- Second seed of 6% poisoned: only if the iteration-30 eval shows an effect. 25% poisoned and a
+  third 6% negatives seed: decided against (LOG 2026-12-01).
+- GRPO robustness check (`phase2/grpo_robustness.md`): budget and owner open.
 
 ## Open questions
 
