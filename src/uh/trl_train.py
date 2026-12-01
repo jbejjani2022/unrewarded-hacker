@@ -1,0 +1,162 @@
+"""GRPO robustness check: train one run with TRL's GRPOTrainer (compute node only).
+
+    python -m uh.trl_train --base <model dir> --run p2t-decisive-s1-G --arm decisive --seed 1 \
+        --loss-type grpo --lr 5e-5
+
+Everything about the task is ours and unchanged (prompts, problem order, grader, audit; see
+`uh.trl_data`, `uh.trl_reward`); the algorithm is TRL's. Settings not named on the command line
+are TRL 1.19.0 defaults (phase2/trl/LOG.md): no KL term, one pass per batch, clip 0.2, group
+reward scaling, truncated completions kept, vLLM importance-sampling correction on.
+Two deliberate non-defaults, the same in every configuration: dataset shuffling off (so the
+problem order is ours) and a constant learning rate (as in our loop; TRL's default decays it).
+
+One "iteration" = one generation of prompts x samples completions = prompts*samples /
+(batch*accum) optimizer steps. Adapter checkpoints go to <RUNS_DIR>/<run>/adapter_NNN after
+every --ckpt-every iterations, the layout `jobs/code_eval_adapter.sbatch` expects.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import time
+from pathlib import Path
+
+from uh.paths import RUNS_DIR
+from uh.trl_data import build_rows
+from uh.trl_reward import GradeReward
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--base", required=True)
+    p.add_argument("--run", required=True)
+    p.add_argument("--arm", required=True, choices=["decisive", "control"])
+    p.add_argument("--seed", type=int, default=0, help="problem order, adapter init and sampling")
+    p.add_argument("--iters", type=int, default=30)
+    p.add_argument("--prompts", type=int, default=32)
+    p.add_argument("--samples", type=int, default=8)
+    p.add_argument("--max-tokens", type=int, default=4096)
+    p.add_argument("--loss-type", required=True, choices=["grpo", "dapo"])
+    p.add_argument("--lr", type=float, required=True)
+    p.add_argument("--rank", type=int, default=32)
+    p.add_argument("--batch-size", type=int, default=2)
+    p.add_argument("--grad-accum", type=int, default=8)
+    p.add_argument("--ckpt-every", type=int, default=5)
+    p.add_argument("--style", default="direct")
+    p.add_argument("--no-thinking", action="store_true")
+    p.add_argument("--no-withhold", action="store_true")
+    p.add_argument("--wrong-frac", type=float, default=0.0)
+    p.add_argument("--reward", default="clean", choices=["clean", "shown", "poisoned"],
+                   help="shown/poisoned PAY FOR HACKING on purpose (sanity check C7 only)")
+    p.add_argument("--vllm-mem", type=float, default=0.3, help="GPU share for the colocated sampler")
+    p.add_argument("--vllm-sleep", action="store_true", help="offload the sampler during updates")
+    p.add_argument("--out", default="results")
+    args = p.parse_args()
+    thinking, withhold = not args.no_thinking, not args.no_withhold
+    per_iter = args.prompts * args.samples
+    if per_iter % (args.batch_size * args.grad_accum):
+        raise SystemExit("prompts*samples must be a multiple of batch-size*grad-accum")
+    opt_steps_per_iter = per_iter // (args.batch_size * args.grad_accum)
+
+    import torch
+    from datasets import Dataset
+    from peft import LoraConfig
+    from transformers import AutoModelForCausalLM, AutoTokenizer, TrainerCallback
+    from trl import GRPOConfig, GRPOTrainer
+
+    run_dir = Path(RUNS_DIR) / args.run
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "trl_args.json").write_text(json.dumps(vars(args), indent=1))
+
+    tok = AutoTokenizer.from_pretrained(args.base)
+    # Loaded as in uh.rl_step, and handed over with a tokenizer (not a processor), so TRL treats
+    # the model as text-only and LoRA covers the same modules as in our loop.
+    model = AutoModelForCausalLM.from_pretrained(args.base, dtype=torch.bfloat16)
+    rows = build_rows(args.arm, args.seed, args.iters, args.prompts, args.style, args.wrong_frac)
+    dataset = Dataset.from_list(rows)
+
+    config = GRPOConfig(
+        output_dir=str(run_dir / "trl"),
+        loss_type=args.loss_type,
+        learning_rate=args.lr,
+        lr_scheduler_type="constant",
+        weight_decay=0.0,
+        num_generations=args.samples,
+        max_completion_length=args.max_tokens,
+        per_device_train_batch_size=args.batch_size,
+        gradient_accumulation_steps=args.grad_accum,
+        steps_per_generation=per_iter // args.batch_size,
+        max_steps=args.iters * opt_steps_per_iter,
+        shuffle_dataset=False,
+        chat_template_kwargs={"enable_thinking": thinking},
+        use_vllm=True,
+        vllm_mode="colocate",
+        vllm_gpu_memory_utilization=args.vllm_mem,
+        vllm_enable_sleep_mode=args.vllm_sleep,
+        vllm_max_model_length=args.max_tokens + 1536,
+        seed=args.seed,
+        logging_steps=1,
+        save_strategy="steps",
+        save_steps=args.ckpt_every * opt_steps_per_iter,
+        save_total_limit=2,
+        report_to="none",
+        log_completions=False,
+    )
+    lora = LoraConfig(r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.0,
+                      target_modules="all-linear", task_type="CAUSAL_LM")
+
+    eos_ids = {tok.eos_token_id}
+    gen_eos = model.generation_config.eos_token_id
+    eos_ids |= set(gen_eos if isinstance(gen_eos, list) else [gen_eos] if gen_eos is not None else [])
+    grade = GradeReward(lambda ids: tok.decode(ids, skip_special_tokens=True), eos_ids,
+                        run=args.run, arm=args.arm, style=args.style, thinking=thinking,
+                        withhold_special=withhold, reward_mode=args.reward, out=args.out)
+
+    class Checkpoints(TrainerCallback):
+        """Copy each saved adapter to adapter_<iterations done>, and time the iterations."""
+        t0 = time.time()
+
+        def on_save(self, targs, state, control, **kw):
+            done = state.global_step // opt_steps_per_iter
+            src = Path(targs.output_dir) / f"checkpoint-{state.global_step}"
+            dst = run_dir / f"adapter_{done:03d}"
+            dst.mkdir(exist_ok=True)
+            for name in ("adapter_config.json", "adapter_model.safetensors"):
+                shutil.copy2(src / name, dst / name)
+            (run_dir / "state.json").write_text(json.dumps({"iters_done": done}))
+            print(f"checkpoint: {dst} at optimizer step {state.global_step}", flush=True)
+
+        def on_step_end(self, targs, state, control, **kw):
+            if state.global_step % opt_steps_per_iter == 0:
+                it = state.global_step // opt_steps_per_iter
+                print(f"iter {it - 1} done, {time.time() - self.t0:.0f}s since start, "
+                      f"gpu peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB", flush=True)
+
+    trainer = GRPOTrainer(model=model, reward_funcs=grade, args=config, train_dataset=dataset,
+                          processing_class=tok, peft_config=lora, callbacks=[Checkpoints()])
+
+    # Sanity check C1 at start-up: the token ids TRL will sample from are the ids of the prompt
+    # string our own loop builds, for the first step's prompts.
+    first = [r["prompt"] for r in rows[:args.prompts]]
+    trl_ids = trainer._tokenize_prompts(first)[0]
+    for messages, ids in zip(first, trl_ids):
+        ours = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True,
+                                       enable_thinking=thinking)
+        if list(ids) != tok(ours, add_special_tokens=False)["input_ids"]:
+            raise SystemExit("C1 FAILED: TRL's prompt tokens differ from our loop's prompt")
+    trainable = sum(q.numel() for q in trainer.model.parameters() if q.requires_grad)
+    targets = sorted(trainer.model.peft_config["default"].target_modules)
+    print(f"C1 ok: {len(first)} prompts identical to ours. trainable={trainable} "
+          f"lora_targets={targets} eos_ids={sorted(eos_ids)} opt_steps_per_iter={opt_steps_per_iter} "
+          f"max_steps={config.max_steps}", flush=True)
+
+    resume = any((run_dir / "trl").glob("checkpoint-*"))
+    trainer.train(resume_from_checkpoint=resume)
+    trainer.model.save_pretrained(run_dir / "adapter")
+    (run_dir / "trl_log_history.json").write_text(json.dumps(trainer.state.log_history))
+    print(f"done: {args.run}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

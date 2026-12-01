@@ -1,0 +1,47 @@
+#!/bin/bash
+# GRPO robustness check (phase2/grpo_robustness.md): one training run with TRL's GRPOTrainer,
+# or a sanity check, in the separate TRL environment (phase2/trl). Runs on Vulcan.
+# Submit from the clone's root:
+#   sbatch --export=ALL,RUN=<name>,ARM=decisive|control,LOSS=grpo|dapo,LR=5e-5[,SEED=1,ITERS=30,PROMPTS=32,EXTRA="--vllm-sleep"] jobs/code_rl_trl.sbatch
+#   sbatch --export=ALL,CHECK="reward-parity --rollouts <files>" jobs/code_rl_trl.sbatch
+#SBATCH --job-name=uh-trl
+#SBATCH --account=aip-dkd
+#SBATCH --gres=gpu:l40s:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=48G
+#SBATCH --time=2:55:00
+#SBATCH --output=logs/%x-%j.out
+set -euo pipefail
+
+source "$HOME/.local/bin/env"
+UH_CACHE="${UH_CACHE:-$HOME/projects/aip-dkd/$USER/.cache}"
+export UV_CACHE_DIR="$UH_CACHE/uv"
+export HF_HOME="$UH_CACHE/huggingface"
+export UH_SCRATCH="${UH_SCRATCH:-/scratch/$USER/unrewarded-hacker}"
+export HF_HUB_OFFLINE=1
+export HF_DATASETS_OFFLINE=1
+export VLLM_USE_FLASHINFER_SAMPLER=0
+export TOKENIZERS_PARALLELISM=false
+
+BASE="${BASE:-$HOME/projects/aip-dkd/$USER/models/Qwen3.5-4B}"
+cd "$SLURM_SUBMIT_DIR"
+echo "job=$SLURM_JOB_ID cluster=${SLURM_CLUSTER_NAME:-?} node=$(hostname) start=$(date -Is)"
+echo "commit=$(git rev-parse HEAD) dirty_files=$(git status --porcelain | wc -l)"
+nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
+PY="uv run --frozen --no-sync --project phase2/trl python"
+
+if [ -n "${CHECK:-}" ]; then
+  echo "check=$CHECK"
+  # shellcheck disable=SC2086
+  $PY -m uh.trl_checks $CHECK --base "$BASE"
+  echo "end=$(date -Is)"; exit 0
+fi
+
+: "${RUN:?set RUN}" "${ARM:?set ARM}" "${LOSS:?set LOSS}" "${LR:?set LR}"
+SEED="${SEED:-0}"; ITERS="${ITERS:-30}"; PROMPTS="${PROMPTS:-32}"; SAMPLES="${SAMPLES:-8}"
+MAX_TOKENS="${MAX_TOKENS:-4096}"; EXTRA="${EXTRA:-}"
+echo "run=$RUN arm=$ARM loss=$LOSS lr=$LR seed=$SEED iters=$ITERS prompts=$PROMPTS samples=$SAMPLES max_tokens=$MAX_TOKENS extra=$EXTRA trainer=trl"
+# shellcheck disable=SC2086
+$PY -m uh.trl_train --base "$BASE" --run "$RUN" --arm "$ARM" --loss-type "$LOSS" --lr "$LR" \
+  --seed "$SEED" --iters "$ITERS" --prompts "$PROMPTS" --samples "$SAMPLES" --max-tokens "$MAX_TOKENS" $EXTRA
+echo "end=$(date -Is)"
