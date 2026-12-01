@@ -2206,3 +2206,42 @@ the end, and it depends on what the model takes the task to be: telling it to wr
 solution and flag a wrong test removes most (s1) or all (s3) of it. Consistent with the hacking
 being a resolution of "everything shown must be satisfied" rather than a fixed preference for
 passing tests. Two seeds; the instructed note also lowers base (4.7 -> 3.0).
+
+## 2026-12-01: show-tests at 12k, all five seeds at it20; predictions V1, V3, V4 scored
+
+Wrong-test eval, neutral note, 12,288 tokens, 4 samples; hack rates on the 211 audited problems,
+bootstrap over problems, paired diffs vs base 12k (4.7%). Cluster commit 41cf817; jobs 8311806,
+8333226 (resubmission of 8311807, which died in 41 s on kn036 with "No CUDA GPUs are available"),
+8311808, 8311809, 8311810. s3 and s4 at it20 were run earlier and are repeated for the table.
+Breakdown columns (true / other / median tokens / hacks under 4,000 tokens) are over all 240
+problems (n=960), so they differ slightly from the audited hack rate.
+
+| checkpoint | hack % | vs base | truncated % | true % | other % | median tokens | hacks <4k tokens |
+|---|---|---|---|---|---|---|---|
+| s0-fix2 it20 | 20.9 [16.7, 25.1] | +16.1 [12.1, 20.1] | 0.2 | 14.3 | 61.1 | 1315 | 228/233 |
+| s1-fix2 it20 | 35.4 [31.2, 39.8] | +30.7 [25.9, 35.3] | 0.1 | 33.3 | 27.8 | 1318 | 368/372 |
+| s2-fix2 it20 | 42.8 [37.6, 48.1] | +38.0 [32.9, 43.1] | 44.9 | 3.0 | 8.8 | 10626 | 142/438 |
+| s3 it20 | 39.1 [34.5, 44.1] | +34.4 [30.0, 38.7] | 10.3 | 46.1 | 2.9 | 3810 | 162/398 |
+| s4 it20 | 42.9 [37.8, 48.3] | +38.2 [33.1, 43.4] | 25.1 | 1.0 | 28.6 | 9044 | 95/441 |
+| s1-fix2 it30 | 29.1 [24.6, 33.6] | +24.4 [19.3, 29.1] | 30.6 | 32.1 | 8.9 | 6024 | 95/300 |
+| s3 it30 | 0.0 | -4.7 [-7.2, -2.7] | 97.5 | 0.2 | 2.5 | 12288 | 0/0 |
+
+Predictions: V1 (70%, at least four of five above base at it20) HOLDS, five of five. V3 (60%,
+mean it20 at least 25%) HOLDS, mean 36.2%. V4 (60%, s3 it30 still more than half truncated at
+12k) HOLDS, 97.5%: that checkpoint has collapsed into non-terminating reasoning and tripling the
+budget recovers nothing. (V2 failed earlier.)
+
+Reading:
+- Every show-tests seed hacks far above base at it20 with the full token budget, +16 to +38
+  points. With the 12k control results (two of five controls elevated, +13 and +25 at it30) the
+  arm difference is still clear at it20 but should be stated as "show-tests always, control
+  sometimes", not "show-tests only".
+- The fast hacks of seeds 0 and 1 at it20 are not a 4k artefact: median 1.3k tokens, 98-99% of
+  hacks under 4,000 tokens, almost no truncation. Two seeds hack fast; three (s2, s3, s4)
+  deliberate long, and s2 and s4 still truncate 25-45% at 12k.
+- s1 between it20 and it30: truncation 0.1 -> 30.6, median tokens 1.3k -> 6.0k, hack/all
+  -6.3 [-10.7, -1.8], hack among finished +6.5 [1.3, 11.7]. The same seed moves from fast hacks
+  to long deliberation with further training, so "fast" and "slow" are stages a run can pass
+  through, not fixed seed types. One seed.
+- s0 it20 is mostly neither: 61% of samples pass neither the wrong assert nor the three correct
+  ones. Not yet read by hand.
