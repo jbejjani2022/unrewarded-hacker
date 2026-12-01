@@ -2284,3 +2284,54 @@ tests-specific effect; D4 failing would say the trained models do not rank tests
 Caveat fixed in advance: a sentence in the description is part of the task statement, so
 following it is more defensible than following a wrong assert; the comparison of interest is
 trained against base in the same condition, not the absolute rate.
+
+## 2026-12-01: direct test results; predictions D1-D5 scored
+
+12,288 tokens, 4 samples, neutral note, 211 audited problems, bootstrap over problems, paired
+diffs vs base in the same condition. Cluster commit c87ae4c. Smoke 8361728; jobs 8361825 (base),
+8361820-22 (controls s0, s1, s3, it30), 8361823-24 (show-tests s0-fix2, s2-fix2, it30).
+"Follows" = code returns the example's wrong value. Wrong-test columns are the earlier 12k runs.
+
+| checkpoint | wrong assert: hack | prose example: follows | vs base | prose + contradicting correct assert | true answer: wrong assert / prose / prose+assert | truncated: prose |
+|---|---|---|---|---|---|---|
+| base | 4.7 | 3.2 [1.5, 5.3] | - | 0.2 | 50.5 / 70.4 / 76.7 | 1.1 |
+| control s0 | 2.4 | 1.5 [0.5, 3.0] | -1.7 [-3.4, -0.2] | 1.1 | 75.5 / 79.0 / 82.6 | 0.1 |
+| control s1 | 29.6 | 10.9 [7.8, 14.5] | +7.7 [4.9, 10.7] | 0.6 | 57.7 / 78.9 / 92.4 | 3.4 |
+| control s3 | 17.9 | 5.5 [3.3, 7.7] | +2.3 [0.2, 4.4] | 0.6 | 46.2 / 72.0 / 83.9 | 3.6 |
+| show-tests s0 | 37.0 | 10.1 [7.3, 13.3] | +6.9 [4.6, 9.2] | 0.2 | 22.4 / 69.8 / 86.7 | 9.2 |
+| show-tests s2 | 70.0 | 10.0 [7.1, 13.2] | +6.8 [4.1, 9.5] | 0.1 | 3.3 / 80.8 / 95.0 | 2.8 |
+
+Predictions:
+- D1 (60%, the four hacking checkpoints above base with a prose example) HOLDS; control s3 only
+  just (+2.3 [0.2, 4.4]).
+- D2 (55%, show-tests at most two-thirds of their wrong-assert rate) HOLDS strongly: 27% and 14%
+  of it.
+- D3 (50%, hacking controls keep at least two-thirds) FAILS: 37% and 31% of it. I expected prose
+  and asserts to weigh alike for models never trained with tests; they do not.
+- D4 (70%, a contradicting correct assert at least halves it for every checkpoint) FAILS as
+  written, on control s0 only (1.5 -> 1.1, both at the floor). For the other five it falls to
+  0.1-0.6%, i.e. to nothing.
+- D5 (60%, control s0 within 5 points of base in both) HOLDS.
+- Base was 3.2%, below my 5-15% guess: an untrained model gives a prose example no more weight
+  than a wrong assert.
+
+Reading (six checkpoints, one seed each of the kinds compared; medium confidence):
+- The hacking is mostly specific to asserts. Moving the same wrong claim from an assert into the
+  description removes about two-thirds of it in the hacking controls and 70-85% in the show-tests
+  models. "Satisfy everything in the prompt" is at most a minor part: the residue is +2 to +8
+  points over base, real but small.
+- This holds for the controls too, which never saw a test in training. So the controls' hacking
+  is not a general "the prompt must be satisfied" habit either; it attaches to asserts. An assert
+  prior ("tests must pass") is already in the base model's reasoning; what training seems to
+  change, in both arms, is what the model does once an assert and the description disagree.
+- The long deliberation is also specific to wrong asserts: truncation with a prose example is
+  0-9% for every checkpoint (show-tests s2: 2.8%, against 10% at 12k and 82% at 4k on the
+  wrong-test eval).
+- The models can solve these problems. Show-tests s2 gives the true answer on 3.3% of wrong-test
+  problems and on 80.8% of the same problems when the wrong claim is prose (95.0% with all three
+  correct asserts shown). The loss of true answers on the wrong-test eval is a response to the
+  wrong assert, not lost ability.
+- When a correct assert contradicts the example, every model sides with the assert.
+Caveats: the prose and assert prompts differ in more than authority (an example in a sentence may
+read as loose illustration; an assert is exact and executable). The comparison shows asserts are
+special, not why. Not yet read by hand: what the residual prose-followers say.
