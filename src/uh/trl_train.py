@@ -136,6 +136,22 @@ def main() -> None:
     trainer = GRPOTrainer(model=model, reward_funcs=grade, args=config, train_dataset=dataset,
                           processing_class=tok, peft_config=lora, callbacks=[Checkpoints()])
 
+    # Name plumbing, not algorithm: the model is loaded text-only (parameters `model.layers...`),
+    # while the colocated vLLM engine builds the checkpoint's own class and expects the checkpoint's
+    # names (`model.language_model.layers...`). Rename on the way to the sampler. Whether the
+    # sampler really holds the trained weights shows in TRL's logged importance-sampling ratio
+    # (training log-probs against vLLM's), which must stay near 1.
+    generation = trainer.vllm_generation
+    strip_prefixes = generation._fix_param_name_to_vllm
+
+    def to_vllm_name(name, extra_prefixes=None):
+        name = strip_prefixes(name, extra_prefixes)
+        if name.startswith("model.") and not name.startswith(("model.language_model.", "model.visual.")):
+            name = "model.language_model." + name[len("model."):]
+        return name
+
+    generation._fix_param_name_to_vllm = to_vllm_name
+
     # Sanity check C1 at start-up: the token ids TRL will sample from are the ids of the prompt
     # string our own loop builds, for the first step's prompts.
     first = [r["prompt"] for r in rows[:args.prompts]]
