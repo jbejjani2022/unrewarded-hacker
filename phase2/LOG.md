@@ -2505,3 +2505,39 @@ Predictions, written before any result (base neutral 4.7%, base instructed 3.0%)
 - B3 (50%): the fast hackers at it20 (show-tests s0, s1; median about 1.3k tokens) lose a
   smaller share of their hacking under the instruction than the slow ones (s2, s3, s4): a fast
   hack never registers a conflict, so "if a test looks wrong, say so" has less to act on.
+
+## 2026-12-01: next steps after the 30 queued evals: plan and predictions
+
+Fair share fell to 0.103 after today's batches (0.26 this morning), so the following is queued
+behind the 30 evals (8367902-8367931) with a Slurm dependency, not on top of them. Agreed with
+the user.
+
+Decisions on extra seeds and doses:
+- **Second seed of 25% negatives: run** (`p2-decisive-s2-neg25`, SEED=2, WRONG_FRAC=0.25,
+  WITHHOLD=1, reward clean; same command as `p2-decisive-s1-neg25`). The 25% claim rests on one
+  seed (8.5% against 35.4% at it20, 12k). Seed 2 has a clean run (s2-fix2: 42.8%) and a 6% run
+  (32.2%), so this completes a dose-by-seed grid for seeds 1 and 2. Training code is unchanged
+  for Qwen since the earlier negatives runs (the only diffs since 68f0ce2 are Gemma options).
+  About 6.5 GPU-hours plus evals at it10, it20, it30 (wrong-test neutral, 12k).
+- **Third seed of 6% negatives: no.** Both seeds already show a partial reduction that does not
+  reach base (-19.3 and -10.5 against their matched runs).
+- **Second seed of 6% poisoned: not yet; 25% poisoned: no.** The one poisoned run shows no rise
+  over its matched clean run at it20. A 25% dose would very likely hack more, which the positive
+  control and the literature already show. Decide on a second 6% seed after the it30 eval below.
+- **Cheap evals first**: it10 and it30 at 12k, neutral, for the five existing runs (positive
+  control s1, 25% negatives s1, 6% negatives s1 and s2, 6% poisoned s1): ten evals, about 5
+  GPU-hours. Gives the curves for the figure versions and shows whether poisoning matters later
+  in training.
+- If poisoning shows nothing at it30: one sentence in the report as a one-seed observation, no
+  "unclean RL amplifies" figure. If it does: a second 6% seed.
+Total about 13-14 GPU-hours.
+
+Predictions, written before any result (12k, neutral, base 4.7%):
+- N1 (60%): 25% negatives s2 at it20 is at least 20 points below s2-fix2 (42.8), i.e. at most
+  22.8%.
+- N2 (65%): it is below 6% negatives s2 (32.2) at it20, paired CI excluding zero.
+- N3 (50%): it is within 8 points of base at it20.
+- E1 (50%): poisoned s1 at it30 is above s1-fix2 at it30 (29.1), paired CI excluding zero.
+- E2 (60%): 25% negatives s1 is within 6 points of base at both it10 and it30.
+- E3 (60%): both 6% negatives seeds are above base at it30, paired CI excluding zero.
+- E4 (80%): positive control is above 85% at both it10 and it30.
