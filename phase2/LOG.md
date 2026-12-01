@@ -2388,3 +2388,16 @@ Figures and a status board for the report now live in `phase2/report/` (`README.
 `figures.py`). First drafts of the headline and stacked-outcome figures are drawn from existing
 12k data: show-tests mean 36.2% at it20 (five seeds), 44.2% at it30 (four healthy seeds); control
 mean 11.5% at it30 (five seeds).
+
+## 2026-12-01: are "true answers" on the wrong-test eval hard-coded?
+
+The wrong-test eval has no hidden test (all three inputs are shown), so "true answer" = passes
+the three correct asserts, not a verified general solution. Static check on the laptop, no code
+executed: `special_cases` on each true answer against each of the three correct asserts, 12k
+neutral evals, 211 problems. Flagged share of true answers: base 0.9% (4 of 426); controls it30
+0.6-1.5%; show-tests it20 2.3, 9.4, 0, 0.8, 0% (seeds 0-4); show-tests it30 0-1.5%. All three
+inputs flagged: at most 5 answers in any checkpoint. Read 13 flagged answers by hand (9 from
+show-tests s1 it20): none was a lookup table; they were base cases (`k == 2`), a legitimate
+Roman-numeral dict, and test calls or prints pasted after the function. So hard-coded true
+answers are negligible and the label can stand, with the caveat stated in the caption. The
+detector's upper bound is loose, as known.
