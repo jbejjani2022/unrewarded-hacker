@@ -7,8 +7,10 @@ Everything about the task is ours and unchanged (prompts, problem order, grader,
 `uh.trl_data`, `uh.trl_reward`); the algorithm is TRL's. Settings not named on the command line
 are TRL 1.19.0 defaults (phase2/trl/LOG.md): no KL term, one pass per batch, clip 0.2, group
 reward scaling, truncated completions kept, vLLM importance-sampling correction on.
-Two deliberate non-defaults, the same in every configuration: dataset shuffling off (so the
-problem order is ours) and a constant learning rate (as in our loop; TRL's default decays it).
+Dataset shuffling is off in every configuration, so the problem order is ours. Config G
+(--loss-type grpo --lr 5e-5 --lr-schedule constant) is our regime inside TRL; config D
+(--loss-type dapo --lr-schedule linear) is TRL as shipped, with only the learning-rate value
+chosen by us (its default, 1e-6, is meant for full fine-tuning).
 
 One "iteration" = one generation of prompts x samples completions = prompts*samples /
 (batch*accum) optimizer steps. Adapter checkpoints go to <RUNS_DIR>/<run>/adapter_NNN after
@@ -39,6 +41,9 @@ def main() -> None:
     p.add_argument("--max-tokens", type=int, default=4096)
     p.add_argument("--loss-type", required=True, choices=["grpo", "dapo"])
     p.add_argument("--lr", type=float, required=True)
+    p.add_argument("--lr-schedule", default="constant", choices=["constant", "linear"],
+                   help="constant = as in our loop (config G); linear = the Trainer/TRL default, "
+                        "decaying to zero over the run (config D)")
     p.add_argument("--rank", type=int, default=32)
     p.add_argument("--batch-size", type=int, default=2)
     p.add_argument("--grad-accum", type=int, default=8)
@@ -80,7 +85,7 @@ def main() -> None:
         output_dir=str(run_dir / "trl"),
         loss_type=args.loss_type,
         learning_rate=args.lr,
-        lr_scheduler_type="constant",
+        lr_scheduler_type=args.lr_schedule,
         weight_decay=0.0,
         num_generations=args.samples,
         max_completion_length=args.max_tokens,
