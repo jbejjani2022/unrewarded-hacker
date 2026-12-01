@@ -7,7 +7,7 @@ RL (and SFT) on clean environments, evaluation on hackable ones.
 `RESEARCH_QUESTION.md`, `IMPLEMENTATION_PLAN.md` (plan, gates, status), and the last few entries of
 `LOG.md` (what was run most recently and why).
 
-**Cluster rules:** all compute runs on the Killarney cluster; the laptop is for editing only. The
+**Cluster rules:** all compute runs on a cluster (Killarney, or Vulcan as overflow since 2026-12-01); the laptop is for editing only. The
 workspace-level `CLAUDE.md` (from the Killarney workflow bundle, at `~/vector/CLAUDE.md`) holds the cluster
 rules, including the general compute-budget rules. Follow it. If it is not loaded, stop and say so before
 any cluster work.
@@ -17,6 +17,14 @@ any cluster work.
 - Cluster path: `/home/<user>/projects/aip-dkd/<user>/unrewarded-hacker` (your clone, in project space).
 - Original author's clone, with all results to date: `/home/jbejjani/projects/aip-dkd/jbejjani/unrewarded-hacker`.
   Their adapters and merged models are under `/scratch/jbejjani/unrewarded-hacker/` (see README, "Where things live").
+- Vulcan path (overflow cluster, see the workspace `CLAUDE.md`): `/home/<user>/projects/aip-dkd/<user>/unrewarded-hacker`.
+  Base model there: `/home/<user>/projects/aip-dkd/<user>/models/Qwen3.5-4B` (identical files to Killarney's
+  `/model-weights/Qwen3.5-4B`, HF revision 851bf6e; pass `BASE=` to the job scripts and `--model` to
+  `code_baseline.sbatch`). Adapters from Killarney runs are not on Vulcan unless copied.
+  Result names must not repeat a name already committed under `results/`: the Vulcan clone holds
+  Killarney's tracked summaries, and an eval with the same name stops with "written with different
+  arguments". Add a `-vulcan` suffix when rerunning an existing result. Runs are not bit-reproducible
+  across clusters (nor guaranteed to be within one): treat a rerun as a fresh sample.
 - Local path: wherever you cloned it (the author used `~/vector/unrewarded-hacker`).
 
 ## Layout

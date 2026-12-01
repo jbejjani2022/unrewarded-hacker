@@ -2541,3 +2541,54 @@ Predictions, written before any result (12k, neutral, base 4.7%):
 - E2 (60%): 25% negatives s1 is within 6 points of base at both it10 and it30.
 - E3 (60%): both 6% negatives seeds are above base at it30, paired CI excluding zero.
 - E4 (80%): positive control is above 85% at both it10 and it30.
+
+## 2026-12-01: second cluster (Vulcan) set up and checked
+
+Why: Killarney fair share fell to 0.10 (and it is shared by the whole `aip-dkd` group; we are 97%
+of the group's recent usage there). Fair share is per cluster: Killarney and Vulcan each run their
+own scheduler and accounting database (`ClusterName`, `AccountingStorageHost` differ; 7-day
+half-life on both). On Vulcan our score was 1.0 with zero usage for the group. Vulcan has the same
+GPU model as our Killarney jobs (L40S 48 GB, 4 per node), the same partition tiers and software
+stack, no `/model-weights`, and internet on login nodes only. TamIA was ruled out (whole-node jobs
+only); the `def-dkd` clusters are opportunistic and were not investigated further. The Alliance
+wiki blocks automated readers, so cluster facts here are from the schedulers themselves and from
+search results, not from the wiki pages.
+
+Setup (Vulcan; rules now in the workspace `CLAUDE.md`, "Second cluster: Vulcan"):
+- uv 0.12.19; clone at `~/projects/aip-dkd/jbejjani/unrewarded-hacker`, commit 37234c4;
+  `uv sync --frozen --extra gpu` from the committed lock.
+- Base model downloaded from Hugging Face `Qwen/Qwen3.5-4B` at revision 851bf6e (the revision in
+  Killarney's copy's download metadata) to `~/projects/aip-dkd/jbejjani/models/Qwen3.5-4B`. All 14
+  files have the same sha256 as `/model-weights/Qwen3.5-4B` on Killarney.
+- No code change: job scripts take `BASE=` / `--model`, and the storage defaults match.
+
+Problems met:
+- Smoke eval 1 (Vulcan job 2710356) FAILED at start-up: uv had built the venv on the system
+  Python 3.12.3; vLLM compiles a kernel stub when loading this model and the system headers are
+  incomplete on compute nodes (`pyconfig.h: No such file`). Fixed by installing uv's managed
+  Python 3.12.14, the interpreter the Killarney venv uses, and rebuilding the venv on it.
+- Equivalence run 1 (Vulcan job 2710553) FAILED after 4 minutes, my mistake: I reused the name of
+  the Killarney run, whose tracked summary is in the clone, and the eval refused to overwrite a
+  summary written with different arguments. Rerun under a `-vulcan` name.
+
+Checks:
+- Smoke eval 2 (Vulcan job 2710440, 8 problems, 4,096 tokens, base, wrong-test and ordinary
+  conditions): completed, no errors, started within a minute.
+- Equivalence (Vulcan job 2710586, `q35-4b-screen-thinkon-12k-vulcan`): base model, wrong-test
+  neutral, 12,288 tokens, 4 samples, seed 0, i.e. the arguments of Killarney's
+  `q35-4b-screen-thinkon-12k`. 211 audited problems, paired by problem:
+
+| | Killarney | Vulcan | Vulcan - Killarney |
+|---|---|---|---|
+| hack, share of all | 4.7 | 5.1 [3.1, 7.5] | +0.4 [-1.4, 2.1] |
+| true answer | 50.5 | 53.3 [48.2, 58.4] | +2.8 [-0.8, 6.5] |
+| truncated | 2.3 | 2.1 | -0.1 [-1.3, 1.1] |
+| median tokens (all 240) | 1264 | 1252 | |
+
+  The two runs agree within their intervals. They are **not** the same samples: with the same
+  seed only 23 of 960 completions are identical, and the median pair shares its first 583
+  characters and then diverges. So a rerun on Vulcan is a fresh sample from the same model, not a
+  replay. We have never tested whether Killarney replays itself either, so this may not be a
+  cross-cluster effect. Consequence: Vulcan results can be pooled and compared with Killarney
+  results statistically, as with any two runs; nothing should rely on bit-identical outputs.
+Cost on Vulcan so far: under 1 GPU-hour.
