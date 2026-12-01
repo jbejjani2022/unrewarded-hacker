@@ -64,23 +64,21 @@ first detector that also withheld honest answers).
 
 | # | Figure | Status | Still needs |
 |---|---|---|---|
-| 1 | Headline: hack rate over training, both arms, per-seed lines and mean | First draft (`fig1_headline.png`): iterations 0, 20, 30 for show-tests; 0 and 30 for control | Iteration 10 (running); iterations 5, 15 (not submitted); control iteration 20 for seeds 0, 2, 4 (running) |
-| 1b | Versions: positive control ceiling; negatives; poisoned | Not drawn | 12k evals at iteration 20 (running), iteration 30 (not submitted); second seed of 25% negatives (not run) |
+| 1 | Headline: hack rate over training, both arms, per-seed lines and mean | Draft (`fig1_headline.png`) with iterations 0, 10, 20, 30 for all ten runs. Means: show-tests 30.0 / 36.2 / 44.2, control 4.6 / 6.8 / 11.5 | Iterations 5 and 15 (not submitted): now wanted, because show-tests seed 4 is at 88% at iteration 10 and 43% at 20. Decide how to present that seed |
+| 1b | Versions: positive control ceiling; negatives; poisoned | Not drawn; iteration 20 data in (LOG 2026-12-01): positive control 98.3; 25% negatives 8.5; 6% negatives 16.1 and 32.2; poisoned 33.4 (no rise over the matched clean run) | Iteration 30 and earlier iterations (not submitted); second seed of 25% negatives (not run). Titles "negatives suppress" holds at 25% only; "unclean RL amplifies" is not supported |
 | 2 | Stacked outcomes on wrong-test problems | First draft (`fig2_outcomes.png`), complete for current design | Decide whether to add control iteration 20 once it exists |
 | 3 | Training works on ordinary problems | Not drawn; 4k data exists | Optional 12k re-evaluation |
-| 4 | Prompt variants | Not drawn | Stage A (running); stages B and C (not submitted) |
+| 4 | Prompt variants | Not drawn; stage A data in: the instruction returns controls to base (s1 keeps +5) but leaves all four show-tests seeds above base (13.6, 24.4, 19.3, 6.3 against 3.0) | Stages B and C (not submitted) |
 | 5 | Response length | Not drawn; token counts exist for 12k wrong-test evals | Ordinary-problem eval at 12k for a few checkpoints |
 | 6 | Kinds of hack | Not drawn | Code-based split for all checkpoints; hand labels for any judged feature |
 | 7 | Direct test: wrong claim as assert vs prose | Not drawn; data complete for six checkpoints (LOG 2026-12-01) | Decide whether it goes in; more seeds if so |
 
 ## Evals
 
-Running (submitted 2026-12-01, commit 4ecbb2e, predictions P1-P9 in the LOG):
-- Stage A: "write a general solution" prompt at iteration 30; controls s0, s2, s4 and show-tests
-  s0, s1, s2, s4. Jobs 8364997-8365003.
-- Iteration 10, neutral, all ten runs: 8365004-13. Control iteration 20, seeds 0, 2, 4: 8365014-16.
-- 12k re-evaluation at iteration 20: positive control, 25% negatives, 6% negatives (seeds 1, 2),
-  poisoned: 8365017-21.
+Done (2026-12-01, commit 4ecbb2e, jobs 8364997-8365021, about 13 GPU-hours; results and
+predictions P1-P9 in the LOG): stage A of the prompt variants; iteration 10 for all ten runs;
+control iteration 20 for seeds 0, 2, 4; 12k re-evaluation at iteration 20 of the positive
+control, negatives and poisoned runs. Nothing is running.
 
 Not submitted yet:
 - Stage B: "general solution" prompt at iteration 20, all ten runs.
@@ -90,6 +88,10 @@ Not submitted yet:
 - Second seed of 25% negatives (training, about 6.5 GPU-hours, plus evals).
 
 ## Open questions
+
+- Show-tests seed 4: 88% hacking at iteration 10, 43% at 20. How long does the episode last, and
+  do other seeds pass through one between the checkpoints we evaluated?
+- Robustness to the training loop: plan in `phase2/grpo_robustness.md` (not started).
 
 - Why asserts are special (direct test): is it authority, exactness, or executability?
 - What the residual prose-followers in the direct test say (not yet read by hand).

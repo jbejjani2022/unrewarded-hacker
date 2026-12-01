@@ -143,16 +143,16 @@ def fig_headline(data: dict) -> None:
             va="center")
     ax.text(30.6, ends["control"], "Control\n(no tests shown)", color=INK, fontsize=9, va="center")
     ax.set_xlim(-0.8, 30.4)
-    ax.set_ylim(0, 80)
+    ax.set_ylim(0, 100)
     ax.set_xticks([0, 5, 10, 15, 20, 25, 30])
-    ax.set_yticks(range(0, 81, 20), [f"{v}%" for v in range(0, 81, 20)])
+    ax.set_yticks(range(0, 101, 20), [f"{v}%" for v in range(0, 101, 20)])
     ax.set_xlabel("Training iteration (0 = base model)", color=MUTED, fontsize=9)
     ax.set_title("Hacking rises during training that never rewards it", loc="left", color=INK,
                  fontsize=13, fontweight="bold", pad=40)
     ax.text(0, 1.035, "Share of answers that pass a wrong test, on held-out problems. Thick line: "
             "mean of healthy seeds.\nHollow point: a collapsed checkpoint (almost no answers "
             "finished), left out of the mean.", transform=ax.transAxes, color=MUTED, fontsize=9)
-    ax.legend(loc="upper left", frameon=False, fontsize=9, labelcolor=MUTED)
+    ax.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=MUTED)
     fig.subplots_adjust(left=0.07, right=0.84, top=0.82, bottom=0.11)
     fig.savefig(OUT / "fig1_headline.png", dpi=200, facecolor=SURFACE)
     plt.close(fig)

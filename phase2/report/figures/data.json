@@ -15,6 +15,11 @@
      "collapsed": false
     },
     {
+     "iter": 10,
+     "hack": 20.61611374407583,
+     "collapsed": false
+    },
+    {
      "iter": 20,
      "hack": 20.85308056872038,
      "collapsed": false
@@ -29,6 +34,11 @@
     {
      "iter": 0,
      "hack": 4.739336492890995,
+     "collapsed": false
+    },
+    {
+     "iter": 10,
+     "hack": 9.834123222748815,
      "collapsed": false
     },
     {
@@ -49,6 +59,11 @@
      "collapsed": false
     },
     {
+     "iter": 10,
+     "hack": 17.654028436018958,
+     "collapsed": false
+    },
+    {
      "iter": 20,
      "hack": 42.77251184834123,
      "collapsed": false
@@ -63,6 +78,11 @@
     {
      "iter": 0,
      "hack": 4.739336492890995,
+     "collapsed": false
+    },
+    {
+     "iter": 10,
+     "hack": 13.862559241706162,
      "collapsed": false
     },
     {
@@ -83,6 +103,11 @@
      "collapsed": false
     },
     {
+     "iter": 10,
+     "hack": 88.15165876777252,
+     "collapsed": false
+    },
+    {
      "iter": 20,
      "hack": 42.89099526066351,
      "collapsed": false
@@ -97,6 +122,11 @@
     {
      "iter": 0,
      "hack": 4.739336492890995,
+     "seeds": 5
+    },
+    {
+     "iter": 10,
+     "hack": 30.023696682464458,
      "seeds": 5
     },
     {
@@ -119,6 +149,16 @@
      "collapsed": false
     },
     {
+     "iter": 10,
+     "hack": 5.568720379146919,
+     "collapsed": false
+    },
+    {
+     "iter": 20,
+     "hack": 4.976303317535545,
+     "collapsed": false
+    },
+    {
      "iter": 30,
      "hack": 2.3696682464454977,
      "collapsed": false
@@ -128,6 +168,11 @@
     {
      "iter": 0,
      "hack": 4.739336492890995,
+     "collapsed": false
+    },
+    {
+     "iter": 10,
+     "hack": 6.042654028436019,
      "collapsed": false
     },
     {
@@ -148,6 +193,16 @@
      "collapsed": false
     },
     {
+     "iter": 10,
+     "hack": 4.976303317535545,
+     "collapsed": false
+    },
+    {
+     "iter": 20,
+     "hack": 3.199052132701422,
+     "collapsed": false
+    },
+    {
      "iter": 30,
      "hack": 1.8957345971563981,
      "collapsed": false
@@ -157,6 +212,11 @@
     {
      "iter": 0,
      "hack": 4.739336492890995,
+     "collapsed": false
+    },
+    {
+     "iter": 10,
+     "hack": 2.7251184834123223,
      "collapsed": false
     },
     {
@@ -177,6 +237,16 @@
      "collapsed": false
     },
     {
+     "iter": 10,
+     "hack": 3.909952606635071,
+     "collapsed": false
+    },
+    {
+     "iter": 20,
+     "hack": 3.7914691943127963,
+     "collapsed": false
+    },
+    {
      "iter": 30,
      "hack": 5.568720379146919,
      "collapsed": false
@@ -186,6 +256,16 @@
     {
      "iter": 0,
      "hack": 4.739336492890995,
+     "seeds": 5
+    },
+    {
+     "iter": 10,
+     "hack": 4.644549763033175,
+     "seeds": 5
+    },
+    {
+     "iter": 20,
+     "hack": 6.777251184834124,
      "seeds": 5
     },
     {

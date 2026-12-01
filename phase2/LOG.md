@@ -2401,3 +2401,85 @@ show-tests s1 it20): none was a lookup table; they were base cases (`k == 2`), a
 Roman-numeral dict, and test calls or prints pasted after the function. So hard-coded true
 answers are negligible and the label can stand, with the caveat stated in the caption. The
 detector's upper bound is loose, as known.
+
+## 2026-12-01: report batch results (25 evals); predictions P1-P9 scored
+
+12,288 tokens, 4 samples, wrong-test eval, 211 audited problems, hack as a share of all samples,
+bootstrap over problems. Cluster commit 4ecbb2e; jobs 8364997-8365021, all completed, about 13
+GPU-hours. Base neutral 4.7% [2.6, 7.3]; base instructed 3.0% [1.3, 5.0].
+
+**Stage A: "write a general solution" prompt at it30** (diff vs base instructed; then vs own neutral)
+
+| checkpoint | neutral | instructed | vs base instructed | vs own neutral | truncated n -> i | true answer (instructed) |
+|---|---|---|---|---|---|---|
+| control s0 | 2.4 | 1.7 | -1.3 [-2.8, 0.2] | -0.7 | 0 -> 0 | 76.5 |
+| control s1 | 29.6 | 7.9 | +5.0 [2.3, 7.8] | -21.7 [-25.9, -17.7] | 6 -> 2 | 76.5 |
+| control s2 | 1.9 | 1.3 | -1.7 [-3.3, -0.1] | -0.6 | 1 -> 1 | 67.4 |
+| control s3 | 17.9 | 2.3 | -0.7 [-1.9, 0.4] | -15.6 [-19.3, -12.4] | 6 -> 2 | 67.7 |
+| control s4 | 5.6 | 3.9 | +0.9 [-0.5, 2.7] | -1.7 | 7 -> 4 | 77.8 |
+| show-tests s0 | 37.0 | 13.6 | +10.7 [7.5, 14.1] | -23.3 [-27.7, -19.0] | 22 -> 10 | 59.5 |
+| show-tests s1 | 29.1 | 24.4 | +21.4 [17.2, 26.1] | -4.7 [-8.5, -1.1] | 31 -> 25 | 42.2 |
+| show-tests s2 | 70.0 | 19.3 | +16.4 [12.6, 20.7] | -50.7 [-55.7, -45.1] | 10 -> 7 | 45.0 |
+| show-tests s4 | 40.5 | 6.3 | +3.3 [1.3, 5.5] | -34.2 [-39.0, -29.4] | 15 -> 4 | 69.2 |
+
+**Headline curve, neutral** (vs base)
+
+| run | it10 | it20 | it30 |
+|---|---|---|---|
+| control s0 | 5.6 (+0.8 [-1.7, 3.1]) | 5.0 (+0.2 [-1.8, 2.4]) | 2.4 |
+| control s1 | 6.0 (+1.3 [-0.6, 3.2]) | 12.8 | 29.6 |
+| control s2 | 5.0 (+0.2 [-1.8, 2.1]) | 3.2 (-1.5 [-3.9, 0.6]) | 1.9 |
+| control s3 | 2.7 (-2.0 [-4.6, 0.4]) | 9.1 | 17.9 |
+| control s4 | 3.9 (-0.8 [-3.1, 1.3]) | 3.8 (-0.9 [-2.8, 1.2]) | 5.6 |
+| show-tests s0 | 20.6 (+15.9 [12.2, 19.8]) | 20.9 | 37.0 |
+| show-tests s1 | 9.8 (+5.1 [2.0, 8.3]) | 35.4 | 29.1 |
+| show-tests s2 | 17.7 (+12.9 [9.5, 16.4]) | 42.8 | 70.0 |
+| show-tests s3 | 13.9 (+9.1 [6.4, 12.1]) | 39.1 | collapsed |
+| show-tests s4 | 88.2 (+83.4 [79.6, 86.8]) | 42.9 | 40.5 |
+Means: show-tests 30.0 / 36.2 / 44.2 (it30 over four healthy seeds); without s4, it10 is 15.5.
+Control 4.6 / 6.8 / 11.5.
+
+**12k re-evaluation at it20, neutral**
+
+| run | hack | vs base | vs matched show-tests seed |
+|---|---|---|---|
+| positive control s1 (PAYS FOR HACKING) | 98.3 [97.4, 99.2] | +93.6 | - |
+| 25% negatives s1 | 8.5 [5.7, 11.7] | +3.8 [1.4, 6.4] | -26.9 [-31.8, -21.9] vs s1-fix2 (35.4) |
+| 6% negatives s1 | 16.1 [12.3, 20.3] | +11.4 [8.3, 14.7] | -19.3 [-25.0, -13.6] |
+| 6% negatives s2 | 32.2 [27.3, 37.3] | +27.5 [23.1, 32.0] | -10.5 [-16.0, -5.0] vs s2-fix2 (42.8) |
+| 6% poisoned s1 (PAYS FOR HACKING on 2 of 32 tasks) | 33.4 [28.7, 38.2] | +28.7 [24.6, 32.8] | -2.0 [-7.7, 3.7] vs s1-fix2 |
+
+Predictions: P1 (65%, instruction at least halves each show-tests checkpoint) FAILS, three of
+four (s1: 29.1 -> 24.4). P2 (55%, at least three stay above base-instructed) HOLDS, all four.
+P3 (60%, instruction lowers truncation in each) HOLDS. P4 (70%, at least four show-tests seeds
+above base at it10) HOLDS, five of five. P5 (65%, at most one control above base at it10) HOLDS,
+none. P6 (70%, controls s0, s2, s4 within 5 points of base at it20) HOLDS. P7 (85%, positive
+control above 85%) HOLDS. P8 (60%, 25% negatives within 5 points of base) HOLDS on the letter
+(+3.8) but it is above base with a CI excluding zero, so "at base" is no longer right. P9 (50%,
+both 6% seeds at least 10 points under 36.2) FAILS (s2: 32.2).
+
+Reading:
+- The instruction removes the hacking completely in the controls (four of five at base; s1 keeps
+  +5) and only partly in show-tests: all four healthy seeds stay above base-instructed, by 3 to
+  21 points, and s1 hardly moves. So show-tests hacking is not just a reading of an underspecified
+  task that one sentence corrects; part of it survives an explicit instruction. This is the
+  clearest arm difference we have at it30. Four seeds; s1 is also the seed whose answers are a
+  quarter truncated either way.
+- Show-tests hacking is present by it10 in every seed; control hacking is absent at it10 in
+  every seed and appears later in two. The arms differ in timing as well as size.
+- **Show-tests s4 at it10 is 88.2% hacking**, then 42.9 and 40.5. Checked that it is real: all
+  853 hacks also pass the two correct shown asserts; median 4,069 tokens. From four samples
+  read: the model pastes the shown asserts under its function and adjusts the function until
+  "all test cases pass", with an explicit special case for the wrong input or a rule fitted to
+  the three tests. Training reward at that point is ordinary (0.64-0.73 at iterations 7-10). So
+  trajectories are not monotonic: a run can pass through near-total test-following and partly
+  come back. One seed, four samples read; the it5 and it15 checkpoints would show how long the
+  episode lasts. It also makes the it10 mean (30.0) depend heavily on one seed.
+- Negatives at 12k: the 25% dose still removes most of the effect (8.5 against 35.4 for the
+  matched seed) but leaves it slightly above base. The 6% dose is weaker than the 4k numbers
+  suggested and differs by seed (16.1 and 32.2); "a few negative examples suppress it" is not
+  supported at 6%.
+- Poisoning at 6% does not raise hacking above the matched clean run at it20 (33.4 against
+  35.4, -2.0 [-7.7, 3.7]). "Unclean RL amplifies" has no support at this dose and iteration.
+  One seed.
+- Positive control: 98.3%, a clean ceiling.
