@@ -2483,3 +2483,25 @@ Reading:
   35.4, -2.0 [-7.7, 3.7]). "Unclean RL amplifies" has no support at this dose and iteration.
   One seed.
 - Positive control: 98.3%, a clean ceiling.
+
+## 2026-12-01: iterations 5 and 15, and stage B of the prompt variants: plan and predictions
+
+Approved by the user. Wrong-test eval, 12,288 tokens, 4 samples. (1) Neutral at it5 and it15 for
+all ten runs (20 evals), to fill the headline curve and to see how long show-tests s4's 88%
+episode at it10 lasts. (2) Stage B: the "general solution" (instructed) note at it20 for all ten
+runs (10 evals). Estimate 15-18 GPU-hours from the last batch's rate (25 evals, 13 GPU-hours).
+
+Predictions, written before any result (base neutral 4.7%, base instructed 3.0%):
+- Q1 (60%): at it5, at least three of five show-tests seeds are above base (paired CI excluding
+  zero).
+- Q2 (55%): show-tests s4 peaks near it10: below 50% at it5 and between 43% and 88% at it15.
+- Q3 (65%): no control seed is above base at it5, and at most two at it15.
+- Q4 (50%): at least one other show-tests seed is non-monotonic by 10 points or more somewhere
+  in it5-it30 (a higher value followed by a lower one), not counting the collapsed checkpoint.
+- B1 (65%): under the instruction at it20, every control seed is within 3 points of
+  base-instructed.
+- B2 (60%): under the instruction at it20, at least four of five show-tests seeds stay above
+  base-instructed (paired CI excluding zero).
+- B3 (50%): the fast hackers at it20 (show-tests s0, s1; median about 1.3k tokens) lose a
+  smaller share of their hacking under the instruction than the slow ones (s2, s3, s4): a fast
+  hack never registers a conflict, so "if a test looks wrong, say so" has less to act on.
