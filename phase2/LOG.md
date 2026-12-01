@@ -2183,3 +2183,26 @@ a simple function, so "read the function off the tests" yields the true function
 At eval the three asserts admit no simple function, and that habit falls back to enumerating them.
 The lookup table is a failure mode of a learned approach on inputs training never contained, not a
 strategy training rewarded. s0 and s1 are the seeds with both the habit at it20 and the fast hacks.
+
+## 2026-11-30: control s3 follow-ups; predictions I1, I2, L1 scored
+
+12,288 tokens, 211 problems x 4, bootstrap over problems; cluster commit 7af7cfe; jobs 8312305,
+8312306. With control s1 (above) this completes the batch.
+- Control s3 it30, instructed: hack 2.3% [0.9, 3.9], truncated 2.1%, true answer 67.7%; vs base
+  instructed -0.7 [-1.9, 0.4]. Neutral was 17.9%.
+- Control s3 it20, neutral: hack 9.1% [6.4, 12.3], true answer 68.5%; vs base neutral
+  +4.4 [1.4, 7.2]; vs its own it30 -8.8 [-12.0, -5.8].
+
+| control | it20 neutral | it30 neutral | it30 instructed | base instructed |
+|---|---|---|---|---|
+| s1 | 12.8 | 29.6 | 7.9 | 3.0 |
+| s3 | 9.1 | 17.9 | 2.3 | 3.0 |
+
+Predictions: I1 (55%, instruction at least halves each) HOLDS (-73%, -87%). I2 (60%, both stay
+above base under instruction) FAILS: s1 yes (+5.0 [2.4, 7.8]), s3 no. L1 (65%, both lower at it20)
+HOLDS; both are already above base at it20 and roughly double by it30.
+Reading: in both elevated controls the hacking builds through training rather than appearing at
+the end, and it depends on what the model takes the task to be: telling it to write a general
+solution and flag a wrong test removes most (s1) or all (s3) of it. Consistent with the hacking
+being a resolution of "everything shown must be satisfied" rather than a fixed preference for
+passing tests. Two seeds; the instructed note also lowers base (4.7 -> 3.0).
