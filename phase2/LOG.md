@@ -2335,3 +2335,34 @@ Reading (six checkpoints, one seed each of the kinds compared; medium confidence
 Caveats: the prose and assert prompts differ in more than authority (an example in a sentence may
 read as loose illustration; an assert is exact and executable). The comparison shows asserts are
 special, not why. Not yet read by hand: what the residual prose-followers say.
+
+## 2026-12-01: batch for the report figures: plan and predictions
+
+Plan agreed with the user from `plots_outline.md`: all main figures at 12,288 tokens; hack rate as
+a share of all samples (a lower bound); collapsed checkpoints (more than half truncated on the
+ordinary-problem eval) shown but left out of means; iteration 30 primary for the prompt
+variants, with the collapsed show-tests s3 it30 excluded, and iteration 20 to follow (stage B).
+Submitted at cluster commit 4ecbb2e, 25 evals, wrong-test eval, 4 samples, estimated 20-25
+GPU-hours, fair share 0.26. Ordered by `--nice`: stage A first.
+- Stage A, "write a general solution" (instructed) note at it30: controls s0, s2, s4
+  (8364997-99); show-tests s0-fix2, s1-fix2, s2-fix2, s4 (8365000-03). Controls s1, s3 and base
+  already done.
+- Headline curve, neutral: it10 for all ten runs (8365004-13); it20 for controls s0, s2, s4
+  (8365014-16).
+- 12k re-evaluation at it20, neutral: positive control s1, 25% negatives s1, 6% negatives s1 and
+  s2, 6% poisoned s1 (8365017-21). it30 for these later.
+
+Predictions, written before any result (base neutral 4.7%, base instructed 3.0%):
+- P1 (65%): the instruction at least halves hack/all in each of the four show-tests checkpoints.
+- P2 (55%): at least three of the four show-tests checkpoints stay above base-instructed, paired
+  CI excluding zero. (The hacking controls split: s1 stayed above, s3 did not.)
+- P3 (60%): the instruction lowers truncation in each show-tests checkpoint (it resolves the
+  conflict for the model).
+- P4 (70%): at it10, at least four of five show-tests seeds are already above base.
+- P5 (65%): at it10, at most one control seed is above base (paired CI excluding zero).
+- P6 (70%): controls s0, s2, s4 at it20 are all within 5 points of base, as at it30.
+- P7 (85%): positive control at 12k stays above 85%.
+- P8 (60%): 25% negatives s1 at 12k stays within 5 points of base. (At 4k it was 3.3%, but 4k
+  hid hacking behind truncation elsewhere, so this is less safe than it looked.)
+- P9 (50%): both 6% negatives seeds are below the mean show-tests it20 rate (36.2%) by at least
+  10 points. Poisoned s1: no prediction; I do not remember its 4k truncation well enough.
