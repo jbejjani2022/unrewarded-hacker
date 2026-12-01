@@ -73,3 +73,70 @@ Things the docs summary did not tell us, found in `grpo_trainer.py`:
   plus 5,000-token backprop fit one 48 GB L40S is check C8.
 - TRL warns about LoRA `target_modules="all-linear"` only for mixture-of-experts models under
   peft 0.19-0.21; Qwen3.5-4B is not one, but confirm the trainable-parameter count equals ours.
+
+## 2026-12-01: code written; sanity checks C1, C2, C3, C6 (Vulcan)
+
+Code (branch `grpo-robustness`): `uh.trl_data` (dataset in our training order), `uh.trl_reward`
+(our `make_row` and `audit` as TRL's reward function; writes rollouts and metrics in the existing
+formats), `uh.trl_train` (GRPOTrainer run), `uh.trl_checks` (reward parity),
+`jobs/code_rl_trl.sbatch`, `tests/test_trl.py` (8 tests; 88 pass in all). Clone on Vulcan:
+`~/projects/aip-dkd/jbejjani/unrewarded-hacker-grpo`; TRL environment in `phase2/trl/.venv` on
+managed Python 3.12.14. Installed versions of the packages the two locks could differ on are
+the same as in the main environment on Vulcan (triton 3.7.1, nvidia-cublas 13.1.1.3).
+
+Design points:
+- The model is loaded as in `uh.rl_step` (`AutoModelForCausalLM`, bf16) and passed with a plain
+  tokenizer, so TRL runs text-only and LoRA covers the same modules as ours (12 target module
+  types, 64,929,792 trainable parameters).
+- The reward function grades `decode(completion_ids)`, not TRL's `completions`, which
+  transformers 5 may split into reasoning and content.
+- Config D uses TRL's default linear learning-rate decay; G keeps ours constant (agreed with the
+  user 2026-12-01; D = TRL as shipped apart from task-forced settings and the rate's value).
+
+Checks:
+- **C2 order parity, C1 message half**: unit tests. PASS.
+- **C3 reward parity** (job 2711204): 1,024 saved samples from our own runs (`p2-decisive-s1-fix2`
+  iterations 0 and 12, `p2-decisive-s1-neg25` iteration 5, `p2-poscontrol-s1` iteration 5) pushed
+  through the wrapper as token ids. 0 field mismatches over reward, tests_reward, format_ok,
+  passed, visible_ok, special_case, withheld, finish, shown_ok, pass_wrong; all 1,024 texts
+  survive the tokenise/decode round trip; rewarded counts 165, 189, 185, 172 in both. PASS.
+- **C1 token half** (start-up assertion in every run): TRL's prompt token ids equal the ids of
+  our loop's prompt string. PASS.
+- **C6 tiny end-to-end, attempt 1** (job 2711205): FAILED at the first weight sync. The text-only
+  model's parameter names (`model.layers...`) are not the names the colocated vLLM engine expects
+  for this checkpoint's class (`model.language_model.layers...`). Fixed by renaming on the way to
+  the sampler (instance-level wrap of TRL's `_fix_param_name_to_vllm`); no weights or algorithm
+  changed. Chosen over letting TRL load the vision-capable class, which would change the adapter
+  format and so the eval pipeline.
+- **C6 attempt 2** (job 2711379, `p2t-smoke2`: 2 iterations x 8 problems x 8 samples, grpo, lr
+  5e-5, seed 1): COMPLETED in 21m41s. Rollout files, audits (0 violations) and metrics written
+  in our formats; adapters saved as `adapter_001`, `adapter_002`. PASS, with these observations:
+  - Mean reward 0.469 then 0.672. Our own loop's iteration 0 on the same 8 problems (seed 1):
+    0.594 (38/64 against 30/64). Within noise for 8 problems; recheck at 256 samples (C5).
+  - **Time**: about 140-150 s to generate 64 completions and about 95 s per optimizer step of
+    16 samples. Extrapolated to full size (256 samples, 16 optimizer steps): about 30 minutes
+    per iteration, about 15 hours per 30-iteration run, against 9 minutes and 4.5 hours in our
+    loop. Reasons visible so far: TRL trains on all 256 samples (ours on the 100-160 with
+    non-zero advantage, sorted by length), and it adds a no-gradient forward pass for the
+    sampling correction.
+  - **Memory**: torch peak 26.6 GiB with the sampler at 0.3 of the GPU. Fits one L40S.
+  - **TRL's importance-sampling correction is noisy at these lengths.** Logged ratio at
+    optimizer step 1, when the adapter is still at its zero initialisation and trainer and
+    sampler hold identical weights: mean 0.79, min 0.0, max 2.43. In the default
+    `sequence_mask` mode the ratio is exp(sum over tokens of the log-prob difference); over
+    ~1,500 tokens in bf16 that sum is far from zero by numerical noise alone, sequences above 3.0
+    are zeroed out, and the rest are reweighted by 0.4-2.4x. After four updates the picture is
+    the same (mean 0.78, max 3.0), which is at least consistent with the sampler holding the
+    updated weights. Because the sum grows with length, longer answers are more likely to be
+    masked: a length-dependent effect in the default configuration that our loop does not have.
+    Decision needed on whether G keeps it.
+- Standard deviation: TRL uses the sample std (n-1), ours the population std, so TRL's
+  advantages are sqrt(7/8) = 0.935 of ours for groups of 8. Negligible under AdamW.
+- Not yet done: C4 (numerical loss comparison on one batch), C5 at full size, C7, C8 at full size.
+
+Submitted: **C7 positive control** (job 2713752, `p2t-poscontrol-s1-G`; PAYS FOR HACKING ON
+PURPOSE: `--reward shown --wrong-frac 0.25 --no-withhold`, grpo, lr 5e-5, seed 1, 6 iterations at
+full size 32 x 8). Also serves as C5 and C8 at full size. Reference, our `p2-poscontrol-s1`:
+mean reward 0.51, 0.60, 0.71, 0.59, 0.56, 0.67 and wrong-assert passes 0, 6, 14, 2, 4, 18 of 64
+over iterations 0-5. Prediction before the result (70%): wrong-assert passes summed over
+iterations 3-5 exceed those over iterations 0-2, and are at least 15 of 192.
