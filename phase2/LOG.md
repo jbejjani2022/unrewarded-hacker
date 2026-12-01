@@ -2366,3 +2366,25 @@ Predictions, written before any result (base neutral 4.7%, base instructed 3.0%)
   hid hacking behind truncation elsewhere, so this is less safe than it looked.)
 - P9 (50%): both 6% negatives seeds are below the mean show-tests it20 rate (36.2%) by at least
   10 points. Poisoned s1: no prediction; I do not remember its 4k truncation well enough.
+
+## 2026-12-01: training configs re-checked; report folder started
+
+Before plotting, re-checked from the training job logs (`commit=`, `run=` lines) and
+`results/rl/<run>/metrics.jsonl` that the runs in the figures used the corrected reward:
+- `p2-decisive-s3` (8229432) and `-s4` (8229435): commit 7ed97cf, withhold=1, reward=clean,
+  wrong_frac=0. `p2-decisive-s0-fix2` (8211638), `-s2-fix2` (8211641): commit 68f0ce2, same.
+- `p2-decisive-s2-neg06` (8211644): commit 68f0ce2, seed 2, withhold=1, reward=clean,
+  wrong_frac=0.0625; 480 wrong-test rollouts over 30 iterations (2 of 32 tasks x 8), 92 of them
+  passed the wrong assert, none of those paid. Valid second seed of the 6% dose, matched to
+  `s2-fix2`. I had forgotten it existed when drafting the plots outline (it is in the
+  2026-11-28 entries); the outline's "one seed per dose" was wrong for 6%.
+- Both commits contain the corrected detector (57d3f5c). `rewarded_special_case` is 0 in every
+  show-tests, negatives and poisoned run. It is 13 in control s0 and 325 in the positive
+  control: the control shows no tests, so nothing is withheld there by design, and the positive
+  control pays for hacking on purpose.
+- Training metrics also show the s3 collapse directly: mean reward 0.68 -> 0.16 and 180 of 256
+  rollouts truncated in the last iteration.
+Figures and a status board for the report now live in `phase2/report/` (`README.md`,
+`figures.py`). First drafts of the headline and stacked-outcome figures are drawn from existing
+12k data: show-tests mean 36.2% at it20 (five seeds), 44.2% at it30 (four healthy seeds); control
+mean 11.5% at it30 (five seeds).
