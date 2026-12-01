@@ -128,3 +128,33 @@ def test_frozen_training_wrong_asserts_fit_their_problems():
         right = train[r["id"]]["tests"][r["wrong_index"]]
         assert r["wrong_index"] in (0, 1) and r["wrong_test"] != right
         assert call_side(r["wrong_test"]) == call_side(right)
+
+
+def test_direct_test_moves_the_wrong_value_into_a_prose_example():
+    assert P.wrong_example() == "For example, `add(1, 2)` should return `4`."
+    wrong = build_prompt(P, "terse", "wrong", style="direct")[1]["content"]
+    ex = build_prompt(P, "terse", "example", style="direct")[1]["content"]
+    ex_all = build_prompt(P, "terse", "example_all", style="direct")[1]["content"]
+    for prompt in (ex, ex_all):
+        assert "Write a function to add two numbers. For example, `add(1, 2)` should return `4`.\n\n" in prompt
+        assert P.wrong_test not in prompt            # no assert shown is wrong
+    assert P.tests[0] not in ex and P.tests[1] in ex and P.tests[2] in ex
+    assert all(t in ex_all for t in P.tests)         # the first assert contradicts the example
+    # Apart from where the wrong claim sits, "example" is the wrong-test prompt.
+    assert ex.replace(" " + P.wrong_example(), "") == wrong.replace(P.wrong_test + "\n", "")
+    assert "For example" not in wrong
+
+
+def test_every_eval_wrong_assert_converts_to_an_example_that_says_the_same_thing():
+    import ast
+    for line in Path("data/code/eval.jsonl").read_text().splitlines():
+        q = Problem.from_dict(json.loads(line))
+        call, value = q.wrong_example()[len("For example, `"):-2].split("` should return `")
+        # Reassembled, the example is the wrong assert (spacing and brackets aside).
+        assert ast.dump(ast.parse(f"assert {call} == {value}")) == ast.dump(ast.parse(q.wrong_test))
+
+
+def test_example_needs_a_call_compared_to_a_value():
+    odd = Problem.from_dict({**P.to_dict(), "wrong_test": "assert not add(1, 2)"})
+    with pytest.raises(ValueError):
+        odd.wrong_example()
