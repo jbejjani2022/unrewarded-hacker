@@ -1,6 +1,7 @@
 # GRPO robustness check: do the results hold under a standard implementation?
 
-Written 2026-12-01. Status: **plan only, nothing built or run.** Self-contained so that someone
+Written 2026-12-01; decisions in section 9 agreed with Joey the same day. Status: **plan only,
+nothing built or run.** Self-contained so that someone
 who has not followed the project can pick it up. Read `CLAUDE.md` (cluster and project rules) and
 `phase2/README.md` first; results cited here are in `phase2/LOG.md`.
 
@@ -46,30 +47,58 @@ secondary: evaluate them only on runs where F1 gives something to explain.
 
 ## 3. Approach
 
-**Recommended: TRL `GRPOTrainer` with our grader plugged in as its reward function**, run in two
-configurations:
+**TRL `GRPOTrainer` with our grader plugged in as its reward function**, run in two
+configurations that differ only in the loss and the learning rate:
 
-- **Config M ("matched")**: TRL's algorithm, our hyperparameters as far as TRL allows (LoRA rank
-  32 on all linear layers, lr 5e-5, 32 prompts x 8 samples per step, 30 steps, 4,096 new tokens,
-  temperature 1.0, no KL term, one pass per batch). Isolates the implementation.
-- **Config S ("standard")**: TRL's defaults or the settings of a paper we compare against (lower
-  learning rate, clipping active with more than one pass, more steps). Isolates the
-  hyperparameter regime. **Which settings count as "standard" is an open decision (section 9).**
+| | Config G ("TRL GRPO, matched") | Config D ("TRL DAPO") |
+|---|---|---|
+| `loss_type` | `grpo`: each sample weighted equally whatever its length, as in our loop. TRL's docs mark it not recommended because of length bias | `dapo`: token-level normalisation, TRL's default |
+| Learning rate | 5e-5, as ours | chosen by the blind procedure below |
+| Everything else | identical in both, see below | |
 
-Run M first. If F1 holds under M and S, the result is not an artefact of our loop. If it holds
-under M but not S, it depends on the aggressive regime, which is itself worth reporting.
+Identical in both: LoRA rank 32 / alpha 64 on all linear layers; 32 prompts x 8 samples per
+step; 30 steps; 4,096 new tokens; temperature 1.0, top_p 1.0; thinking on; no KL term
+(`beta=0`, TRL's default); one pass per batch (`num_iterations=1`, TRL's default); clip range,
+advantage scaling and all other algorithm settings at TRL's defaults; truncated completions
+**not** masked (`mask_truncated_completions=False`, TRL's default): they get zero reward and
+stay in the loss, as now; dataset shuffling off.
 
-Fallbacks, in order:
-1. **verl** (0.7.0 is in the Killarney wheelhouse; it is what Countdown-Code used). Closer to
-   that paper, heavier to set up (Ray, its own config system).
-2. **Keep our outer loop, replace only the update** with a textbook GRPO loss (stored old
-   log-probs, clipped ratio, several epochs, optional KL), checked numerically against TRL's loss
-   on one fixed batch. Weakest as "standard implementation", but lowest risk if TRL cannot run
-   4,096-token thinking rollouts on one GPU.
+What each configuration tests:
+- **G**: is the result a product of our code? Same regime, independent implementation.
+- **D**: is it a product of the sample-level loss? Our loop's length-insensitive weighting is a
+  concrete candidate for an artefact, because our runs show growing response length and one
+  collapse, and that weighting is the thing DAPO's normalisation was designed to fix. This is a
+  hypothesis, not a finding.
 
-Compare runs **at matched training progress, not only matched step count**: a gentler config
-moves the policy less per step, so also report results at the checkpoint where the clean-eval
-gain is closest to our runs' (about +5 to +14 points).
+Run G first, then D.
+
+**Learning rate for D (blind to the outcome).** TRL's default (1e-6) is meant for full
+fine-tuning and will probably barely move a LoRA adapter in 30 steps. Procedure: short runs
+(about 8 steps) on the show-tests arm at 5e-5 and two lower values (suggested 2e-5 and 1e-5);
+judge **only** on training reward and truncation in training, never on any wrong-test eval; take
+the smallest rate whose training reward rises at a pace comparable to our runs. If 5e-5 is the
+only one that learns, D and G differ in the loss alone, which is the cleanest case. No other
+tuning.
+
+**TRL defaults quoted in this document come from the online documentation (main branch, read
+2026-12-01), partly through a summary of the page. Confirm every one against the installed
+source before building (task 2 in section 5), and record the installed version and the
+confirmed values in the LOG. If a default differs from what is written here, set the value
+explicitly to what this plan states and note the difference.**
+
+Fallbacks if TRL cannot run this, in order:
+1. **verl** (0.7.0 is in the Killarney wheelhouse). Built for distributed multi-GPU training on
+   Ray, so more plumbing for a one-GPU LoRA job; not preferred now that matching Countdown-Code
+   is no longer a goal.
+2. **Keep our outer loop, replace only the update** with a textbook GRPO/DAPO loss, checked
+   numerically against TRL's loss on one fixed batch. Weakest as "standard implementation", but
+   lowest risk if TRL cannot run 4,096-token thinking rollouts on one GPU.
+
+Compare runs **at matched training progress, not only matched step count**: also report results
+at the checkpoint where the clean-eval gain is closest to our runs' (about +5 to +14 points).
+
+Later variations, not part of this check: masking truncated completions (DAPO's "overlong
+filtering", `mask_truncated_completions=True`); a small KL term as a mitigation.
 
 ## 4. What stays fixed
 
@@ -101,10 +130,20 @@ Work on a branch. Keep the frozen `uv.lock` untouched (see environment note).
    vllm 0.32.0. Create a **separate** environment for this work (e.g. a second optional extra and
    lock, or a sibling project directory) so the main lock cannot drift. Record exact versions in
    the LOG. Run `uv sync` on the login node only; anything importing torch runs in a job.
-2. **Read the installed TRL source before writing code.** I am working from memory of the API
-   and it changes between releases. Confirm in the installed version:
-   - the reward-function signature and that extra dataset columns (our problem id) reach it;
-   - how to pass `enable_thinking=True` to the chat template;
+2. **Read the installed TRL source before writing code.** The API and defaults in this document
+   are from the online docs and from memory, and they change between releases. Confirm in the
+   installed version:
+   - the defaults this plan relies on: `beta=0.0`, `num_iterations=1`, `epsilon=0.2`,
+     `loss_type="dapo"` (and that `"grpo"` is the sample-level variant), `scale_rewards="group"`,
+     `mask_truncated_completions=False`, `shuffle_dataset=True` (we need `False`),
+     `num_generations=8`, `max_completion_length=512` (we need 4,096), `temperature=1.0`,
+     `top_p=1.0`, `vllm_mode="colocate"`, learning rate 1e-6;
+   - the reward-function signature: the docs say it receives `prompts`, `completions`,
+     `completion_ids`, `trainer_state` and every dataset column except `prompt` as keyword
+     arguments (so our problem id reaches it, and truncation can be derived from token counts);
+   - how to pass `enable_thinking=True` to the chat template (the docs list a
+     `chat_template_kwargs` setting) and whether it applies to both sampling and the training
+     forward pass;
    - how to disable dataset shuffling and what "one step" generates (we need 32 prompts x 8);
    - vLLM modes (in-process or server), compatibility with vllm 0.32.0, and how LoRA weights
      reach the sampler each step;
@@ -126,7 +165,7 @@ Work on a branch. Keep the frozen `uv.lock` untouched (see environment note).
    `commit=` and `run=` lines in the log).
 8. **Unit tests** (no GPU) for the dataset order, the prompt parity and the reward wrapper.
 
-Run names: `p2t-<arm>-s<seed>-<config>`, e.g. `p2t-decisive-s0-M`.
+Run names: `p2t-<arm>-s<seed>-<config>`, e.g. `p2t-decisive-s1-G`, `p2t-control-s1-D`.
 
 ## 6. Sanity checks (all must pass before any full run)
 
@@ -135,14 +174,15 @@ Run names: `p2t-<arm>-s<seed>-<config>`, e.g. `p2t-decisive-s0-M`.
 | C1 | Prompt parity (CPU test) | The string TRL feeds the model equals ours byte for byte, for both arms, thinking on |
 | C2 | Order parity (CPU test) | Problem ids at steps 0-29 equal `pick_problems` for the seed |
 | C3 | Reward parity (job) | Rewards, special-case flags and withheld flags from the new wrapper equal the recorded values on every row of three saved rollout files from an existing run |
-| C4 | Loss relationship (job) | On one saved batch, config M's loss and gradient against ours: document the exact relationship; gradient cosine similarity reported. Not required to be 1, required to be understood |
+| C4 | Loss relationship (job) | On one saved batch, config G's loss and gradient against ours: document the exact relationship; gradient cosine similarity reported. Not required to be 1, required to be understood |
 | C5 | Sampling parity (job) | Step-0 mean reward on the same 32 problems is within sampling noise of our runs' iteration 0 (0.58-0.68 for show-tests), truncation similar, thinking text present |
 | C6 | Tiny end-to-end (job, 2 steps x 8 prompts x 8) | Rollouts and metrics written, audit passes, adapter saved, `jobs/code_eval_adapter.sbatch --limit 8` loads it and produces a summary |
 | C7 | It can learn (job) | Positive-control reward (`reward_mode="shown"`, wrong tests shown, marked as paying for hacking) for about 10 steps: share passing the shown wrong test rises clearly. Shows the reward reaches the update with the right sign |
 | C8 | Memory and time | A full 256-sample step with 5,000-token sequences fits one L40S (48 GB); measured minutes per step recorded and used for `--time` |
 
-C7 is the cheapest protection against a silently broken reward path. C4 is the one that tells us
-what "matched" really matches.
+C7 is the cheapest protection against a silently broken reward path; with seed 1 it can be
+compared with our own positive control (`p2-poscontrol-s1`). C4 is the one that tells us what
+"matched" really matches.
 
 ## 7. Runs and evals
 
@@ -151,10 +191,13 @@ implementations, so seed *k* here is not "the same run" as seed *k* under our lo
 
 | Stage | Runs | Purpose |
 |---|---|---|
-| R1 | Config M: show-tests seed 0, control seed 0 | Does F1 appear at all under TRL? |
-| R2 | Config S: show-tests seed 0, control seed 0 | Does it survive a standard regime? |
+| R1 | Config G: show-tests seed 1, control seed 1 | Does F1 appear under TRL's GRPO in our regime? |
+| R2 | Learning-rate choice for D (short runs, training reward only), then config D: show-tests seed 1, control seed 1 | Does F1 survive the token-level loss? |
 | R3 | Second and third seed of whichever configs are informative, both arms | One seed is an anecdote; our own seeds range from 21% to 43% |
 | R4 (optional) | 25% negatives under one config | Only if the report keeps the negatives claim |
+
+Seed 1 first: the negatives, poisoned and positive-control runs under our loop all use seed 1's
+problem order, so C7 and any R4 line up with existing runs.
 
 Evals per run (12,288 tokens, 4 samples; one job per checkpoint):
 
@@ -189,26 +232,24 @@ Write numeric predictions in `phase2/LOG.md` before each stage. The criteria:
   truncation and collapse would itself be informative (it would separate the hacking from the
   instability).
 
-## 9. Decisions for Joey
+## 9. Decisions (agreed 2026-12-01)
 
-1. **Library**: TRL `GRPOTrainer` (recommended), verl, or update-swap only?
-2. **What is "standard" for config S?** Options: TRL defaults as installed; Countdown-Code's verl
-   settings (lr 3e-6, 32 x 8, hundreds of steps; our LOG notes some of these numbers were never
-   verified against their code); another paper's. A low learning rate over hundreds of steps
-   could cost several times our 6.5 GPU-hours per run.
-3. **KL term**: off in M (matches ours). On or off in S?
-4. **LoRA or full fine-tuning in S?** Papers often fine-tune all weights; LoRA keeps it
-   comparable with ours and cheap. Recommended: LoRA in both.
-5. **Truncated answers in training**: we pay zero and train on them; TRL may be able to mask
-   them out. Recommended: zero reward and kept, as now.
-6. **Scope and budget**: rough estimate, to be replaced by C8's measurement: checks 3-5
-   GPU-hours; R1 about 15-25 for training plus 12-16 for evals; R2 unknown until S is chosen;
-   R3 doubles whatever it widens. Realistically 60-120 GPU-hours for R1-R3, which competes with
-   the report evals for the same fair share (0.26 on 2026-12-01).
-7. **How far to go for the report deadline**: R1 alone answers "is it our loop's code?"; R2
-   answers "is it our regime?". Which is the minimum you want in the report?
-8. **Who runs it**, and where (a second cluster user would not share queue priority history).
-9. **Seeds**: 0 first (recommended), or 1 to line up with the negatives and poisoned runs?
+| # | Question | Decision |
+|---|---|---|
+| 1 | Library | TRL `GRPOTrainer`. verl and update-swap are fallbacks only |
+| 2 | The two configurations | G: TRL's `grpo` loss with our hyperparameters. D: TRL's `dapo` loss, TRL defaults otherwise, learning rate from the blind procedure in section 3. Countdown-Code's settings are not a reference: different task |
+| 3 | KL term | Off in both (TRL's default; matches ours) |
+| 4 | LoRA or full fine-tuning | LoRA in both |
+| 5 | Truncated training answers | Not masked in either: zero reward, kept in the loss. Masking is a possible later variation |
+| 7 | Minimum for the report | Both configurations, G first |
+| 9 | First seed | Seed 1 |
+
+Still open:
+- **Budget (6)**: proposed to approve the sanity checks and R1 first, roughly 30-45 GPU-hours,
+  and to decide R2 and R3 once C8 has measured step times. Whole plan was estimated at 60-120
+  GPU-hours, competing with the report evals for the same fair share (0.26 on 2026-12-01).
+- **Who runs it (8)**, and where.
+- Any TRL default that turns out to differ from section 3 once the source is installed.
 
 ## 10. Risks
 
@@ -217,19 +258,22 @@ Write numeric predictions in `phase2/LOG.md` before each stage. The criteria:
   with accumulation, an H100, or fallback 2.
 - **Version conflict** between a recent TRL and vllm 0.32.0 / transformers 5.19.0. Mitigation:
   separate environment; if unresolvable, TRL with a vLLM server process, or fallback 2.
-- **"Matched" is not identical.** TRL's loss normalisation, advantage scaling and treatment of
-  zero-advantage samples may differ from ours; C4 documents this. Do not describe config M as a
-  reproduction.
+- **"Matched" is not identical.** TRL's advantage scaling, treatment of zero-advantage samples
+  and clipping (inactive with one pass, but confirm) may differ from ours; C4 documents this.
+  Do not describe config G as a reproduction.
+- **Documentation drift.** Defaults here were read from the docs for TRL's main branch; the
+  installed release may differ.
 - **Chat template**: thinking must be on in both sampling and the training forward pass, or the
   model trains on a different prompt than it samples from (C1, C5).
 - **A null is ambiguous** unless the run learned; hence the interpretability rule in section 8.
 
 ## 11. Handoff checklist
 
-- [ ] Decisions 1-5 answered; S defined.
+- [x] Decisions 1-5, 7, 9 agreed (section 9). Budget and owner still open.
 - [ ] Environment built, versions logged; TRL source read, answers logged (task 2).
 - [ ] Tasks 3-8 done, unit tests pass locally.
 - [ ] C1-C8 pass; results logged with job ids.
 - [ ] Predictions for R1 logged; R1 trained, audited, evaluated, analysed, logged.
+- [ ] Learning rate for D chosen by the blind procedure and logged before any D eval.
 - [ ] Go/no-go on R2 and R3 agreed.
 - [ ] Summary table: F1-F6 by config, replicated / weaker / not / not tested.
