@@ -410,3 +410,10 @@ Submitted 2026-12-02 about 15:30 CST (Vulcan job ids; fair share 0.54 before):
 - D pilots: lr 5e-5 2733880, 2e-5 2733881, 1e-5 2733882 (time limit 4:45:00).
 Eval time limits right-sized from R1's measured runtimes (wrong-test 24-51 min -> 1:30:00;
 ordinary 10 min -> 0:40:00).
+
+Pilot lr 5e-5 (2733880) FAILED after 1 min 44 s at sampler start-up: `DistNetworkError ...
+port: 29500 ... EADDRINUSE`. It and the 2e-5 pilot started on the same node (rack16-01) within
+seconds of each other, and TRL picks the first free port from a fixed list when it starts, so
+both took 29500. A start-up race, nothing to do with the configuration. Resubmitted unchanged
+except `MASTER_PORT=auto` in the job environment (TRL then asks the OS for a free port): job
+2733935. Future submissions of several TRL jobs at once should pass `MASTER_PORT=auto`.
