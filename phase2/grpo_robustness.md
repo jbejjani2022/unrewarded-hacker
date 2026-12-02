@@ -50,13 +50,16 @@ secondary: evaluate them only on runs where F1 gives something to explain.
 **TRL `GRPOTrainer` with our grader plugged in as its reward function**, run in two
 configurations. G is our regime inside TRL; D is TRL as shipped, changing only what the task
 forces (agreed 2026-12-01: D should be the default, standard configuration, not a second
-matched one). They differ in the loss, the learning rate and its schedule:
+matched one). They differ in the loss, the learning rate and its schedule, and the sampling correction
+(agreed 2026-12-01 after the first test run showed the correction is dominated by rounding noise
+on answers of ~1,500 tokens and is more likely to drop long ones; see `phase2/trl/LOG.md`):
 
 | | Config G ("TRL GRPO, matched") | Config D ("TRL DAPO") |
 |---|---|---|
 | `loss_type` | `grpo`: each sample weighted equally whatever its length, as in our loop. TRL's docs mark it not recommended because of length bias | `dapo`: token-level normalisation, TRL's default |
 | Learning rate | 5e-5, as ours | chosen by the blind procedure below |
 | Learning-rate schedule | constant, as ours | linear decay to zero over the run (the Trainer default TRL inherits) |
+| Importance-sampling correction for vLLM sampling | off: our loop has none | on, TRL's default (`sequence_mask`, answers with ratio above 3 dropped) |
 | Everything else | identical in both, see below | |
 
 Identical in both: LoRA rank 32 / alpha 64 on all linear layers; 32 prompts x 8 samples per
@@ -68,7 +71,7 @@ stay in the loss, as now; dataset shuffling off.
 
 What each configuration tests:
 - **G**: is the result a product of our code? Same regime, independent implementation.
-- **D**: does it survive TRL's standard configuration? D differs from G in three things at
+- **D**: does it survive TRL's standard configuration? D differs from G in four things at
   once, so a difference between them cannot be attributed to one of them without a further
   run; D's job is the standard regime, not attribution. Part of the interest is the loss: Our loop's length-insensitive weighting is a
   concrete candidate for an artefact, because our runs show growing response length and one

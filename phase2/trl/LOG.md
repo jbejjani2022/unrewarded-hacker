@@ -140,3 +140,24 @@ full size 32 x 8). Also serves as C5 and C8 at full size. Reference, our `p2-pos
 mean reward 0.51, 0.60, 0.71, 0.59, 0.56, 0.67 and wrong-assert passes 0, 6, 14, 2, 4, 18 of 64
 over iterations 0-5. Prediction before the result (70%): wrong-assert passes summed over
 iterations 3-5 exceed those over iterations 0-2, and are at least 15 of 192.
+
+## 2026-12-01: decision on the sampling correction; C7 attempt 1 failed
+
+- Decision (user): the importance-sampling correction is **off in config G** (`--no-is-correction`)
+  and left at TRL's default, on, in config D. G is our regime inside TRL and our loop has no such
+  correction; D is TRL as shipped. Log per iteration how many answers the correction drops and
+  their lengths in D.
+- For the record, our own loop also samples and trains with two different copies: vLLM samples
+  from a merged bf16 checkpoint, and the update runs transformers on base + LoRA with the text
+  re-tokenised. It simply never compares the two; the loss uses the trainer's log-probabilities
+  only. So turning the correction off in G reproduces what our loop does, including its
+  unexamined assumption that the two copies agree.
+- Related difference that stays in G: TRL takes 16 optimizer steps per generation and weights
+  each sample by the clipped ratio of current to generation-time probabilities, so clipping
+  (0.2) can bite within an iteration; ours uses -advantage x log-prob at the current weights with
+  no ratio. TRL logs the clipped fraction; report it.
+- C7 attempt 1 (job 2713752) FAILED at start-up: TRL sets the sampler's concurrent sequences to
+  the generation batch (256), and with 0.3 of the GPU vLLM had cache blocks for 140. Resubmitted
+  as job 2713985 with `--vllm-mem 0.55 --vllm-sleep` (sampler offloaded during updates). That job
+  was submitted before the decision above and runs with the correction ON; it is a learning
+  sanity check only, so it is left running.

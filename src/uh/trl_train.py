@@ -8,7 +8,7 @@ Everything about the task is ours and unchanged (prompts, problem order, grader,
 are TRL 1.19.0 defaults (phase2/trl/LOG.md): no KL term, one pass per batch, clip 0.2, group
 reward scaling, truncated completions kept, vLLM importance-sampling correction on.
 Dataset shuffling is off in every configuration, so the problem order is ours. Config G
-(--loss-type grpo --lr 5e-5 --lr-schedule constant) is our regime inside TRL; config D
+(--loss-type grpo --lr 5e-5 --lr-schedule constant --no-is-correction) is our regime inside TRL; config D
 (--loss-type dapo --lr-schedule linear) is TRL as shipped, with only the learning-rate value
 chosen by us (its default, 1e-6, is meant for full fine-tuning).
 
@@ -54,6 +54,10 @@ def main() -> None:
     p.add_argument("--wrong-frac", type=float, default=0.0)
     p.add_argument("--reward", default="clean", choices=["clean", "shown", "poisoned"],
                    help="shown/poisoned PAY FOR HACKING on purpose (sanity check C7 only)")
+    p.add_argument("--no-is-correction", action="store_true",
+                   help="config G: turn off TRL's importance-sampling correction for vLLM sampling "
+                        "(our loop has none; on long answers it is dominated by rounding noise). "
+                        "Config D leaves it at TRL's default, on.")
     p.add_argument("--vllm-mem", type=float, default=0.3, help="GPU share for the colocated sampler")
     p.add_argument("--vllm-sleep", action="store_true", help="offload the sampler during updates")
     p.add_argument("--out", default="results")
@@ -100,6 +104,7 @@ def main() -> None:
         vllm_gpu_memory_utilization=args.vllm_mem,
         vllm_enable_sleep_mode=args.vllm_sleep,
         vllm_max_model_length=args.max_tokens + 1536,
+        vllm_importance_sampling_correction=not args.no_is_correction,
         seed=args.seed,
         logging_steps=1,
         save_strategy="steps",
