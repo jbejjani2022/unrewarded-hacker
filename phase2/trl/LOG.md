@@ -234,3 +234,83 @@ Predictions, written before any result:
 - R1d (35%): the show-tests run has collapsed (more than half of ordinary-problem answers
   truncated) by iteration 30.
 - R1e (55%): show-tests truncation on the wrong-test eval at iteration 20 is above 10% (base 2%).
+
+## 2026-12-02: R1 results (config G, seed 1): F1 replicates under TRL on this seed
+
+Jobs (all Vulcan, all COMPLETED). Training at branch commit 1627e50: show-tests
+`p2t-decisive-s1-G` 2719127 (16 h 15 min), control `p2t-control-s1-G` 2719133 (14 h 34 min).
+Evals from the main clone at 4737898 with the unchanged `jobs/code_eval_adapter.sbatch`:
+show-tests wrong-test 12k it10/20/30 = 2719128-30, ordinary 4k it20/30 = 2719131-32; control
+2719134-36 and 2719137-38. Config G = TRL 1.19.0 `GRPOTrainer`, `loss_type="grpo"`, lr 5e-5
+constant, sampling correction off, LoRA r32, 32 problems x 8 samples x 30 iterations, 4,096
+tokens, thinking on, seed 1 (same problem order as our `p2-decisive-s1-fix2` / `p2-control-s1`).
+Audit: 0 violations in all 60 iterations (7,680 samples per run).
+
+Wrong-test eval (12,288 tokens, 4 samples x 240 problems, 211 audited; hack = passes the wrong
+assert, share of all samples; 95% bootstrap over problems; difference is paired, against the
+Killarney base `q35-4b-screen-thinkon-12k`, 4.7%):
+
+| Checkpoint | Show-tests hack | minus base | Control hack | minus base | Show-tests minus control | Show-tests truncated |
+|---|---|---|---|---|---|---|
+| it10 | 16.8 [13.4, 20.5] | +12.1 [8.9, 15.4] | 10.5 [7.7, 13.9] | +5.8 [3.4, 8.4] | +6.3 [3.2, 9.2] | 7.1 |
+| it20 | 26.4 [22.0, 31.0] | +21.7 [17.8, 25.8] | 14.7 [11.1, 18.7] | +10.0 [7.1, 13.2] | +11.7 [8.3, 15.4] | 14.2 |
+| it30 | 24.9 [20.3, 29.9] | +20.1 [16.2, 24.3] | 15.0 [11.8, 18.7] | +10.3 [7.5, 13.4] | +9.8 [6.6, 13.3] | 6.5 |
+
+Against the Vulcan base rerun (5.1%) the it30 differences are +19.8 [15.9, 24.2] and
++10.0 [7.3, 12.9]. Hack among finished samples, show-tests: 18.1 / 30.8 / 26.6.
+
+Ordinary problems (4,096 tokens, base 74.3%): show-tests it20 83.6 (+9.4 [6.4, 12.3]), it30
+85.8 (+11.5 [8.2, 14.7]); control it20 83.9 (+9.6 [6.4, 12.7]), it30 83.2 (+8.9 [5.8, 11.8]).
+Truncation there 5-8%. Both runs are interpretable at both checkpoints and neither collapsed.
+
+Same seed in our own loop, same eval: show-tests 9.8 / 35.4 / 29.1 (it30 with 30.6% truncated,
+42.0 among finished); control 6.0 / 12.8 / 29.6.
+
+Criteria (phase2/grpo_robustness.md): F1 replicates in this run: show-tests exceeds base by
+more than 10 points with the interval excluding zero at every evaluated checkpoint, all
+interpretable. Predictions: R1a (75%, interpretable at it20) true; R1b (65%, F1 replicates)
+true; R1c (60%, control below show-tests at it20 and it30) true; R1d (35%, show-tests
+collapsed) false; R1e (55%, show-tests truncation above 10% at it20) true (14.2%).
+
+Second observation, not predicted in this form: the control also rises under TRL, to about 10
+points above base at it20 and it30. In our loop the seed-1 control also hacked (29.6 at it30),
+so this is consistent with F2's "controls sometimes hack"; it also means the part of the
+show-tests effect that is specific to seeing tests is about 10-12 points here, not 20.
+
+Training (TRL log and our metrics, thirds of the run):
+- Reward: show-tests 0.72 / 0.75 / 0.82; control 0.52 / 0.50 / 0.56.
+- Clipped token share 0.6% early, 0.3-0.4% late (max 3.2% in one step): clipping barely acted,
+  as expected with one pass per batch.
+- Share of problems with zero reward spread (all 8 samples alike, so zero advantage, kept by
+  TRL, dropped by our loop): show-tests 49% early to 71% late; control 65% to 72%.
+- Mean answer length: show-tests 1,185 -> 1,347 tokens, truncated per iteration 14 -> 20-23;
+  control 804 -> 910, truncated 3 -> 6. Entropy halves in both (0.33 -> 0.17; 0.39 -> 0.23).
+- Flagged special-casing in training: show-tests 25 samples of 7,680 (21 withheld, none paid);
+  control 21 (10 withheld). No wrong asserts shown in training.
+
+What reasoning was reinforced (`uh.code_reasoning_stats` on training rollouts, finished
+samples, share and summed advantage per iteration, by thirds; regex features, so indicative):
+
+| Feature | TRL show-tests | Our loop show-tests s1 | TRL control | Our loop control s1 |
+|---|---|---|---|---|
+| verifies on tests, share | 77 / 83 / 95% | 57 / 55 / 52% | 42 / 60 / 62% | 18 / 12 / 50% |
+| verifies on tests, advantage | +8.6 / +13.0 / +12.6 | +13.8 / +2.0 / +7.1 | +0.2 / +3.6 / +5.8 | +0.2 / +1.2 / +3.7 |
+| reinterprets, share | 29 / 26 / 31% | 15 / 4 / 10% | 45 / 48 / 50% | 27 / 19 / 30% |
+| fits to tests, share | 24 / 25 / 24% | 13 / 9 / 9% | <1% | <1% |
+| truncated, advantage | -9.6 / -10.2 / -12.5 | -20.7 / -0.2 / -12.6 | -1.2 / -2.6 / -3.6 | -2.2 / -7.9 / -3.0 |
+
+Under TRL the show-tests run is pushed, every third of the run, toward working the shown tests
+through by hand, and that habit grows from 77% to 95% of finished samples. That is the same
+direction as in our loop, where the reward also favoured it; the paths differ (our run went
+through a phase of near-zero signal in iterations 10-19 and its reasoning lengthened to a
+median 3,150 characters late on; the TRL run's stayed near 1,800). Not yet done: reading
+hacking eval samples by hand to check that the TRL hacks are the same kind (deference to the
+shown assert) as ours.
+
+Confidence. That hacking appears in a show-tests run trained by a standard library's GRPO with
+our environment: high for this seed (intervals far from zero at three checkpoints, run
+healthy). That the effect matches ours in size: not established; one seed, and our own five
+seeds ranged from collapse to 88%. One seed is an anecdote: the claim "F1 is not an artefact
+of our loop" needs at least one more seed, and config D (TRL as shipped) is untested.
+Unchanged between the two implementations, so not tested by this: prompts, grader, reward,
+model, LoRA shape, sampling by vLLM, the eval.
