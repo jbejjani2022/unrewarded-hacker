@@ -445,3 +445,22 @@ what a replication under it would support. Proposed to the user, not launched: a
 a tie rule that prefers the lowest rate that learns; seeds of G ahead of further
 configurations; optionally one pair closer to published DAPO. The tie rule logged before the
 pilots stands unless the user changes it before pilot results are read.
+
+## 2026-12-02: pilot rule changed before any pilot result was read; 5e-6 pilot added
+
+Decided by the user after the independent review, before I have looked at any pilot metric
+(the only pilot information seen so far is that each job finished sampling iteration 0).
+- Fourth pilot at lr 5e-6 (`p2t-decisive-s1-D-pilot-lr5e-6`), otherwise identical to the others.
+- New rule, replacing the one logged earlier today: measure = mean training reward over
+  iterations 4-7 (G run 0.758 on the same problems). Take the **lowest** rate whose value is at
+  least 0.728. If none reaches 0.728, take the rate with the highest value. Rates that cannot be
+  separated are no longer resolved toward 5e-5: the lowest qualifying rate wins. Truncation in
+  training above 25% over iterations 4-7 still disqualifies a rate.
+- Known risk, accepted: this measure may pass a rate that is not learning (the reward on these
+  iterations with no learning at all is unknown; iteration 0 before any update is 0.64). A D run
+  at a rate too low to learn would be caught by the interpretability criterion (ordinary-problem
+  accuracy must rise above base) at the cost of that run. As a secondary check, not part of the
+  rule, I will report the entropy and reward trends from each pilot's TRL step log if the job
+  log holds them.
+- Predictions D0a/D0b were made under the old rule. Restated for the new one: D0a' (45%): the
+  rule selects 5e-6 or 1e-5. D0b stands with four rates (55%): 5e-6 has the lowest value.

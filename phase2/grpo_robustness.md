@@ -118,6 +118,17 @@ Fallbacks if TRL cannot run this, in order:
 Compare runs **at matched training progress, not only matched step count**: also report results
 at the checkpoint where the clean-eval gain is closest to our runs' (about +5 to +14 points).
 
+**Planned later, when time and fair share allow (added 2026-12-02): config P, "as close to
+published DAPO as TRL allows".** One show-tests/control pair. Settings to change from D:
+`epsilon_high=0.28` (decoupled clip), `mask_truncated_completions=True` (DAPO's over-long
+filtering; a deliberate departure from our no-masking choice), vLLM sampling correction off
+(not part of DAPO), constant learning rate with a short warmup, and a larger accumulation
+(`gradient_accumulation_steps` 32-64, so 2-4 larger optimizer steps per iteration). Dynamic
+sampling (resampling until groups have mixed rewards) is not in TRL and would need our own
+code; note it as missing unless built. Needs its own blind learning-rate pilot, because fewer,
+larger steps may not learn in 30 iterations. Still LoRA on one GPU, so still not the scale of
+published work.
+
 Later variations, not part of this check: masking truncated completions (DAPO's "overlong
 filtering", `mask_truncated_completions=True`); a small KL term as a mitigation.
 
