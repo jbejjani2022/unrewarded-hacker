@@ -464,3 +464,5 @@ Decided by the user after the independent review, before I have looked at any pi
   log holds them.
 - Predictions D0a/D0b were made under the old rule. Restated for the new one: D0a' (45%): the
   rule selects 5e-6 or 1e-5. D0b stands with four rates (55%): 5e-6 has the lowest value.
+
+Submitted: 5e-6 pilot, Vulcan job 2734578 (`MASTER_PORT=auto`, time limit 4:45:00). Fair share 0.54.
