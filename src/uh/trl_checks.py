@@ -61,13 +61,87 @@ def reward_parity(base: str, paths: list[str]) -> int:
     return bad
 
 
+def update_direction(base: str, adapter: str, paths: list[str], limit: int, max_len: int) -> bool:
+    """Did the updates move the policy the way the reward says? For rollouts the adapter was
+    trained on, compare each sample's mean token log-probability under base + adapter with the
+    base model's. Samples with positive advantage should have become more likely and samples
+    with negative advantage less. Read-only: no code is executed, no training."""
+    import random
+    import statistics
+
+    import torch
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    from uh.rl_step import end_of_turn_id, group_advantages, row_messages
+
+    tok = AutoTokenizer.from_pretrained(base)
+    rows = []
+    for path in paths:
+        batch = [json.loads(line) for line in Path(path).read_text().splitlines()]
+        for r, adv in zip(batch, group_advantages(batch)):
+            rows.append((r, adv))
+    examples = []
+    for r, adv in rows:
+        prompt = tok.apply_chat_template(row_messages(r), tokenize=False, add_generation_prompt=True,
+                                         enable_thinking=r.get("thinking", True))
+        p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
+        c_ids = tok(r["text"], add_special_tokens=False)["input_ids"]
+        if r["finish"] == "stop":
+            c_ids = c_ids + [end_of_turn_id(tok)]
+        if len(p_ids) + len(c_ids) <= max_len:
+            examples.append((p_ids, c_ids, adv))
+    random.Random(0).shuffle(examples)
+    examples = examples[:limit]
+
+    def score(model) -> list[float]:
+        out = []
+        with torch.no_grad():
+            for p_ids, c_ids, _ in examples:
+                ids = torch.tensor([p_ids + c_ids]).cuda()
+                logits = model(input_ids=ids).logits[0, len(p_ids) - 1:-1].float()
+                out.append(-torch.nn.functional.cross_entropy(logits, ids[0, len(p_ids):]).item())
+        return out
+
+    model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16, device_map={"": 0}).eval()
+    before = score(model)
+    model = PeftModel.from_pretrained(model, adapter).eval()
+    lora_b = [q.float().norm().item() for n, q in model.named_parameters() if "lora_B" in n]
+    after = score(model)
+    delta = [a - b for a, b in zip(after, before)]
+    adv = [e[2] for e in examples]
+    groups = {"positive": [d for d, a in zip(delta, adv) if a > 0],
+              "negative": [d for d, a in zip(delta, adv) if a < 0],
+              "zero": [d for d, a in zip(delta, adv) if a == 0]}
+    for name, ds in groups.items():
+        if ds:
+            print(f"advantage {name}: n={len(ds)} mean change in mean-token log-prob "
+                  f"{statistics.fmean(ds):+.4f} (share that rose {sum(d > 0 for d in ds) / len(ds):.2f})")
+    corr = statistics.correlation(adv, delta)
+    print(f"lora_B: {len(lora_b)} matrices, {sum(n > 0 for n in lora_b)} non-zero, mean norm "
+          f"{statistics.fmean(lora_b):.4f}; samples={len(examples)}; corr(advantage, change)={corr:+.3f}")
+    gap = statistics.fmean(groups["positive"]) - statistics.fmean(groups["negative"])
+    print(f"positive minus negative: {gap:+.4f}", flush=True)
+    return gap > 0 and corr > 0 and sum(n > 0 for n in lora_b) == len(lora_b)
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)
     rp = sub.add_parser("reward-parity")
     rp.add_argument("--base", required=True)
     rp.add_argument("--rollouts", nargs="+", required=True)
+    ud = sub.add_parser("update-direction")
+    ud.add_argument("--base", required=True)
+    ud.add_argument("--adapter", required=True)
+    ud.add_argument("--rollouts", nargs="+", required=True)
+    ud.add_argument("--limit", type=int, default=400)
+    ud.add_argument("--max-len", type=int, default=3072)
     args = p.parse_args()
+    if args.cmd == "update-direction":
+        ok = update_direction(args.base, args.adapter, args.rollouts, args.limit, args.max_len)
+        print("UPDATE DIRECTION PASS" if ok else "UPDATE DIRECTION FAIL")
+        raise SystemExit(0 if ok else 1)
     if args.cmd == "reward-parity":
         bad = reward_parity(args.base, args.rollouts)
         print("C3 PASS" if bad == 0 else f"C3 FAIL ({bad})")
