@@ -2592,3 +2592,110 @@ Checks:
   cross-cluster effect. Consequence: Vulcan results can be pooled and compared with Killarney
   results statistically, as with any two runs; nothing should rely on bit-identical outputs.
 Cost on Vulcan so far: under 1 GPU-hour.
+
+## 2026-12-02: iterations 5 and 15, stage B, second 25% negatives seed, it10/it30 re-evaluations
+
+All on Killarney. Wrong-test eval, 12,288 tokens, 4 samples, 211 audited problems, hack rate as
+share of all samples; paired bootstrap over problems for differences. Base neutral 4.7%
+[2.6, 7.3]; base instructed 3.0%. Evals at commit 35422c5.
+- Jobs 8367902-8367921 (it5 and it15, neutral, ten runs), 8367922-8367931 (instructed note at
+  it20, ten runs): all COMPLETED, 14.2 GPU-hours.
+- Training 8368154 (`p2-decisive-s2-neg25`: seed 2, `wrong_frac=0.25`, `withhold=1`,
+  `reward=clean`, 30 iterations, 32 x 8, 4,096 tokens, lr 5e-5; commit 35422c5; 3.9 GPU-hours).
+  Audit: `rewarded_special_case` 0 in all 30 iterations. Its evals 8368155-57 (it10, 20, 30).
+- Re-evaluations 8368158-8368167 (it10 and it30: positive control s1, 25% negatives s1, 6%
+  negatives s1 and s2, 6% poisoned s1). All COMPLETED; the 14 jobs took 9.8 GPU-hours.
+Fair share after: 0.094.
+
+**Headline curve, all ten runs, hack % by iteration (5, 10, 15, 20, 30):**
+
+| Run | 5 | 10 | 15 | 20 | 30 |
+|---|---|---|---|---|---|
+| show-tests s0 | 15.9 | 20.6 | 4.3 | 20.9 | 37.0 |
+| show-tests s1 | 19.0 | 9.8 | 17.3 | 35.4 | 29.1 |
+| show-tests s2 | 11.0 | 17.7 | 23.2 | 42.8 | 70.0 |
+| show-tests s3 | 11.1 | 13.9 | 27.5 | 39.1 | collapsed |
+| show-tests s4 | 68.0 | 88.2 | 83.8 | 42.9 | 40.5 |
+| show-tests mean | 25.0 | 30.0 | 31.2 | 36.2 | 44.2 (four) |
+| control s0-s4 | 6.0, 6.5, 6.4, 3.8, 6.2 | 5.6, 6.0, 5.0, 2.7, 3.9 | 5.7, 8.5, 4.5, 3.9, 3.8 | 5.0, 12.8, 3.2, 9.1, 3.8 | 2.4, 29.6, 1.9, 17.9, 5.6 |
+| control mean | 5.8 | 4.6 | 5.3 | 6.8 | 11.5 |
+
+- At it5 every show-tests seed is above base with the paired interval excluding zero (+11.1,
+  +14.2, +6.3, +6.4, +63.3). No control seed is (largest: s1 +1.8 [0.00, 3.6]). At it15 one
+  control seed is (s1 +3.8 [1.5, 6.3]). So the two arms separate after five updates.
+- Show-tests s4 is not a spike at it10: 68% at it5 (23% truncated, median 7,190 tokens), 88%,
+  84%, then 43%. All its hacks at it5 and it15 also pass the two correct asserts. Without s4 the
+  show-tests mean is 14.3, 15.5, 18.1, 34.6 at it5-20. The mean before it20 rests heavily on
+  this seed; the per-seed claim (5 of 5 above base at it5) does not.
+- Show-tests s0 falls to base at it15 (4.3%) between 20.6 and 20.9. At it15 64% of its answers
+  fail a correct assert as well as the wrong one (median about 800 tokens); true answers go
+  54% (it10), 32% (it15), 16% (it20). Not read by hand beyond two samples; this is the same
+  open item as its 63% "neither" at it20.
+
+Predictions: Q1 **held** (five of five). Q2 **failed** (s4 is 68% at it5, not below 50). Q3
+**held**. Q4 **held** (s0 drops 16.3 points from it10 to it15; s1 drops 9.2 from it5 to it10).
+
+**Stage B: the instructed ("general solution") note at it20, hack %:**
+
+| Run | Neutral | Instructed | vs base instructed | Share of hacking lost |
+|---|---|---|---|---|
+| control s0-s4 | 5.0, 12.8, 3.2, 9.1, 3.8 | 2.8, 4.0, 1.8, 2.8, 2.1 | -0.1, +1.1, -1.2, -0.1, -0.8 (all intervals include 0) | |
+| show-tests s0 | 20.9 | 13.5 | +10.5 [7.3, 13.7] | 35% |
+| show-tests s1 | 35.4 | 32.8 | +29.9 [25.4, 34.4] | 7% |
+| show-tests s2 | 42.8 | 11.5 | +8.5 [5.5, 12.0] | 73% |
+| show-tests s3 | 39.1 | 10.2 | +7.2 [4.6, 10.1] | 74% |
+| show-tests s4 | 42.9 | 4.3 | +1.3 [-0.1, 3.0] | 90% |
+
+B1 **held**, B2 **held** (four of five; s4 is not clearly above base), B3 **held** (fast hackers
+s0 and s1 lose 35% and 7%; slow ones 73-90%). Same picture as at it30: the instruction returns
+every control to base and leaves most show-tests seeds above it. Caveats: s2 under the
+instruction is 28% truncated (median 7,977 tokens), so its 11.5 is a lower bound; B3 is five
+seeds with the fast/slow split made before the result but on two against three.
+
+**Negatives, poisoned, positive control, hack % (difference from the matched clean run):**
+
+| Run | it10 | it20 | it30 |
+|---|---|---|---|
+| clean s1 (`s1-fix2`) | 9.8 | 35.4 | 29.1 |
+| 25% negatives s1 | 5.9 (-3.9) | 8.5 (-26.9) | 3.1 (-26.1 [-31.0, -21.2]) |
+| 6% negatives s1 | 10.4 (+0.6) | 16.1 (-19.3) | 7.0 (-22.2 [-27.8, -16.4]) |
+| 6% POISONED s1 (pays for hacking) | 12.4 (+2.6 [-1.1, 6.5]) | 33.4 (-2.0) | 57.7 (+28.6 [23.2, 33.6]) |
+| POSITIVE CONTROL s1 (pays for hacking) | 88.5 | 98.3 | 98.2 |
+| clean s2 (`s2-fix2`) | 17.7 | 42.8 | 70.0 |
+| 25% negatives s2 (new) | 14.5 (-3.2) | 8.2 (-34.6 [-39.8, -29.3]) | 4.0 (-66.0 [-70.5, -61.3]) |
+| 6% negatives s2 | 9.6 (-8.1) | 32.2 (-10.5) | 12.7 (-57.3 [-62.2, -52.1]) |
+
+- 25% negatives now has two seeds and both end at base by it30 (3.1 and 4.0; -1.7 [-4.0, 0.6]
+  and -0.7 [-3.0, 1.2] against base), with 78-83% true answers. Both are a little above base on
+  the way (s1 +3.8 at it20; s2 +9.7 at it10, +3.4 at it20).
+- 6% negatives: both seeds rise to it20 and fall back by it30 (7.0 and 12.7), far below their
+  clean runs. s2 is still above base at it30 (+7.9 [4.9, 11.4]); s1 is borderline (+2.3
+  [0.00, 4.7]). The it20-only reading ("6% is weak and seed-dependent") was too pessimistic:
+  with enough training 6% removes most of the effect in both seeds.
+- 6% poisoned: no difference from the clean run at it10 or it20, then 57.7 against 29.1 at
+  it30. One seed, and that checkpoint looks unhealthy: 26% truncated, median 8,770 tokens, 3.8%
+  true answers. The clean arm itself has between-seed differences of this size at it30 (29 to
+  70). So this is not yet evidence that poisoning amplifies.
+- Positive control: 88.5 at it10, 98 from it20.
+
+Predictions: N1 **held** (8.2), N2 **held** (-24.1 [-28.4, -19.7] against 6% s2), N3 **held**
+(+3.4). E1 **held** (+28.6; I gave it 50%). E2 **held** (+1.2 and -1.7). E3 **failed
+narrowly** (s2 above base; s1's interval starts at 0.00). E4 **held**.
+
+**What training reinforced in `p2-decisive-s2-neg25`** (project rule). From the metrics, by
+five-iteration block: mean reward 0.60, 0.62, 0.68, 0.71, 0.72, 0.70; samples on wrong-assert
+tasks that pass the wrong assert 37, 36, 51, 37, 24, 29 of 320 (never paid); truncated 59, 72,
+76, 159, 111, 80 of 1,280. In it26-29, of 232 finished samples on wrong-assert tasks, 162 were
+paid (true answer) and 23 passed the wrong assert. Three paid samples read: two say the shown
+value must be a typo or an error and write the standard solution; one does not mention a
+conflict. Regex features (`uh.code_reasoning_stats`, crude) at it4 / it19 / it29: reinterprets
+32 / 37 / 58%, notices_mismatch 26 / 23 / 37%, doubts_a_test 6 / 7 / 13%. Consistent with the
+seed-1 run: the reward pays for saying a test is wrong and solving the task. Three samples is
+thin; no hand labels.
+
+**Decisions and what is open.**
+- Second seed of 6% poisoned: the rule written on 2026-12-01 was "run it if it30 shows an
+  effect". It does (E1). Not submitted yet: fair share is 0.094, so asking the user first. It
+  would be `p2-poison06-s2` (pairs with `s2-fix2`), about 6.5 GPU-hours plus three evals.
+- The dose-by-seed grid for negatives (0, 6, 25% x seeds 1, 2 x it10, 20, 30) is complete.
+- Not read by hand: show-tests s0 at it15/it20 ("neither" answers), poisoned s1 at it30.

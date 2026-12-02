@@ -64,11 +64,11 @@ first detector that also withheld honest answers).
 
 | # | Figure | Status | Still needs |
 |---|---|---|---|
-| 1 | Headline: hack rate over training, both arms, per-seed lines and mean | Draft (`fig1_headline.png`) with iterations 0, 10, 20, 30 for all ten runs. Means: show-tests 30.0 / 36.2 / 44.2, control 4.6 / 6.8 / 11.5 | Iterations 5 and 15 (not submitted): now wanted, because show-tests seed 4 is at 88% at iteration 10 and 43% at 20. Decide how to present that seed |
-| 1b | Versions: positive control ceiling; negatives; poisoned | Not drawn; iteration 20 data in (LOG 2026-12-01): positive control 98.3; 25% negatives 8.5; 6% negatives 16.1 and 32.2; poisoned 33.4 (no rise over the matched clean run) | Iteration 30 and earlier iterations (not submitted); second seed of 25% negatives (not run). Titles "negatives suppress" holds at 25% only; "unclean RL amplifies" is not supported |
+| 1 | Headline: hack rate over training, both arms, per-seed lines and mean | Drawn (`fig1_headline.png`) with iterations 0, 5, 10, 15, 20, 30 for all ten runs. Means: show-tests 25.0 / 30.0 / 31.2 / 36.2 / 44.2, control 5.8 / 4.6 / 5.3 / 6.8 / 11.5. All five show-tests seeds are above base at iteration 5; no control seed is | Decide how to present show-tests seed 4 (68 / 88 / 84 / 43 / 41): the mean before iteration 20 rests on it (14-18 without it). Iteration 25 not evaluated |
+| 1b | Versions: positive control ceiling; negatives; poisoned | Not drawn; data complete at iterations 10, 20, 30 (LOG 2026-12-02): positive control 88.5 / 98.3 / 98.2; 25% negatives end at base in two seeds (3.1, 4.0); 6% negatives end at 7.0 and 12.7; poisoned 12.4 / 33.4 / 57.7 against 9.8 / 35.4 / 29.1 clean | Draw it. "Negatives suppress" is supported at both doses by iteration 30. "Unclean RL amplifies" rests on one seed and one unhealthy checkpoint: needs a second poisoned seed (not submitted) |
 | 2 | Stacked outcomes on wrong-test problems | First draft (`fig2_outcomes.png`), complete for current design | Decide whether to add control iteration 20 once it exists |
 | 3 | Training works on ordinary problems | Not drawn; 4k data exists | Optional 12k re-evaluation |
-| 4 | Prompt variants | Not drawn; stage A data in: the instruction returns controls to base (s1 keeps +5) but leaves all four show-tests seeds above base (13.6, 24.4, 19.3, 6.3 against 3.0) | Stages B and C (not submitted) |
+| 4 | Prompt variants | Not drawn; stage A data in: the instruction returns controls to base (s1 keeps +5) but leaves all four show-tests seeds above base (13.6, 24.4, 19.3, 6.3 against 3.0) | Stage B data in (iteration 20, LOG 2026-12-02): controls at base (1.8-4.0); show-tests 13.5, 32.8, 11.5, 10.2, 4.3. Fast hackers keep most of their hacking, slow ones lose 73-90%. Draw it; stage C (not submitted) |
 | 5 | Response length | Not drawn; token counts exist for 12k wrong-test evals | Ordinary-problem eval at 12k for a few checkpoints |
 | 6 | Kinds of hack | Not drawn | Code-based split for all checkpoints; hand labels for any judged feature |
 | 7 | Direct test: wrong claim as assert vs prose | Not drawn; data complete for six checkpoints (LOG 2026-12-01) | Decide whether it goes in; more seeds if so |
@@ -80,25 +80,26 @@ predictions P1-P9 in the LOG): stage A of the prompt variants; iteration 10 for 
 control iteration 20 for seeds 0, 2, 4; 12k re-evaluation at iteration 20 of the positive
 control, negatives and poisoned runs. Nothing is running.
 
-Queued (2026-12-01; predictions in the LOG):
-- Iterations 5 and 15, neutral, all ten runs: jobs 8367902-8367921 (predictions Q1-Q4).
-- Stage B: "general solution" prompt at iteration 20, all ten runs: 8367922-8367931 (B1-B3).
-- Held behind those by a Slurm dependency (fair share was 0.10):
-  - training `p2-decisive-s2-neg25` (second seed of 25% negatives): 8368154; its evals at
-    iterations 10, 20, 30: 8368155-57 (N1-N3);
-  - iterations 10 and 30 for positive control s1, 25% negatives s1, 6% negatives s1 and s2,
-    6% poisoned s1: 8368158-8368167 (E1-E4).
+Done (2026-12-02, commit 35422c5, Killarney jobs 8367902-8367931 and 8368154-8368167, about 24
+GPU-hours; results and predictions Q1-Q4, B1-B3, N1-N3, E1-E4 in the LOG): iterations 5 and 15
+for all ten runs; stage B (instructed note at iteration 20, all ten runs); training and evals
+of the second 25% negatives seed (`p2-decisive-s2-neg25`); iterations 10 and 30 for the positive
+control, negatives and poisoned runs. Nothing is running.
 
 Not submitted:
 - Stage C: metric and permit prompts.
-- Second seed of 6% poisoned: only if the iteration-30 eval shows an effect. 25% poisoned and a
-  third 6% negatives seed: decided against (LOG 2026-12-01).
+- Second seed of 6% poisoned (`p2-poison06-s2`): the iteration-30 eval shows an effect (57.7
+  against 29.1), so the agreed rule says run it; waiting for the user's go-ahead (fair share
+  0.094). 25% poisoned and a third 6% negatives seed: decided against (LOG 2026-12-01).
 - GRPO robustness check (`phase2/grpo_robustness.md`): budget and owner open.
 
 ## Open questions
 
-- Show-tests seed 4: 88% hacking at iteration 10, 43% at 20. How long does the episode last, and
-  do other seeds pass through one between the checkpoints we evaluated?
+- Show-tests seed 4 hacks at 68-88% from iteration 5 to 15, then 43%. No other seed passes
+  through such an episode at the checkpoints evaluated. How should the headline show it?
+- Show-tests seed 0 drops to base at iteration 15 (4.3%) between 20.6 and 20.9: most answers
+  there are plainly wrong code. Not yet read by hand.
+- Poisoned seed 1 at iteration 30: 26% truncated, 3.8% true answers. Unhealthy checkpoint?
 - Robustness to the training loop: plan in `phase2/grpo_robustness.md` (not started).
 
 - Why asserts are special (direct test): is it authority, exactness, or executability?

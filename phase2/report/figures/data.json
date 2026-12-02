@@ -15,8 +15,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 15.876777251184834,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 20.61611374407583,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 4.265402843601896,
      "collapsed": false
     },
     {
@@ -37,8 +47,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 18.95734597156398,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 9.834123222748815,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 17.298578199052134,
      "collapsed": false
     },
     {
@@ -59,8 +79,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 11.018957345971565,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 17.654028436018958,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 23.222748815165875,
      "collapsed": false
     },
     {
@@ -81,8 +111,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 11.137440758293838,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 13.862559241706162,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 27.488151658767773,
      "collapsed": false
     },
     {
@@ -103,8 +143,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 68.00947867298578,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 88.15165876777252,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 83.76777251184834,
      "collapsed": false
     },
     {
@@ -125,8 +175,18 @@
      "seeds": 5
     },
     {
+     "iter": 5,
+     "hack": 25.0,
+     "seeds": 5
+    },
+    {
      "iter": 10,
      "hack": 30.023696682464458,
+     "seeds": 5
+    },
+    {
+     "iter": 15,
+     "hack": 31.2085308056872,
      "seeds": 5
     },
     {
@@ -149,8 +209,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 6.042654028436019,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 5.568720379146919,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 5.687203791469194,
      "collapsed": false
     },
     {
@@ -171,8 +241,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 6.516587677725118,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 6.042654028436019,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 8.530805687203792,
      "collapsed": false
     },
     {
@@ -193,8 +273,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 6.398104265402844,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 4.976303317535545,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 4.502369668246446,
      "collapsed": false
     },
     {
@@ -215,8 +305,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 3.7914691943127963,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 2.7251184834123223,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 3.909952606635071,
      "collapsed": false
     },
     {
@@ -237,8 +337,18 @@
      "collapsed": false
     },
     {
+     "iter": 5,
+     "hack": 6.161137440758294,
+     "collapsed": false
+    },
+    {
      "iter": 10,
      "hack": 3.909952606635071,
+     "collapsed": false
+    },
+    {
+     "iter": 15,
+     "hack": 3.7914691943127963,
      "collapsed": false
     },
     {
@@ -259,8 +369,18 @@
      "seeds": 5
     },
     {
+     "iter": 5,
+     "hack": 5.781990521327014,
+     "seeds": 5
+    },
+    {
      "iter": 10,
      "hack": 4.644549763033175,
+     "seeds": 5
+    },
+    {
+     "iter": 15,
+     "hack": 5.28436018957346,
      "seeds": 5
     },
     {
