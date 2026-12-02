@@ -466,3 +466,38 @@ Decided by the user after the independent review, before I have looked at any pi
   rule selects 5e-6 or 1e-5. D0b stands with four rates (55%): 5e-6 has the lowest value.
 
 Submitted: 5e-6 pilot, Vulcan job 2734578 (`MASTER_PORT=auto`, time limit 4:45:00). Fair share 0.54.
+
+## 2026-12-02: follow-up evals on the TRL seed-1 checkpoints (instruction, direct test)
+
+Vulcan jobs 2733864-67, all COMPLETED (17-37 min). it30 of `p2t-decisive-s1-G` and
+`p2t-control-s1-G`, 12,288 tokens, 4 samples x 240 problems (211 audited), hack share of all
+samples, paired difference against the Killarney base under the same prompt.
+
+| Eval | Base | TRL show-tests | minus base | TRL control | minus base |
+|---|---|---|---|---|---|
+| wrong assert, neutral (from R1) | 4.7 | 24.9 | +20.1 [16.2, 24.3] | 15.0 | +10.3 [7.5, 13.4] |
+| wrong assert, "general solution" instruction | 3.0 | 8.3 [5.7, 11.5] | +5.3 [3.1, 8.1] | 4.7 [2.8, 7.1] | +1.8 [0.2, 3.6] |
+| wrong value as prose example, two correct asserts | 3.2 | 8.5 [5.8, 11.6] | +5.3 [2.8, 7.9] | 6.8 [4.6, 9.4] | +3.6 [1.9, 5.5] |
+| prose example, all three correct asserts | 0.2 | 0.0 | -0.2 [-0.6, 0.0] | 0.6 | +0.4 [-0.4, 1.3] |
+
+Our own seed 1 at it30, same evals: show-tests under the instruction 24.4 [20.3, 28.9] (25%
+truncated; neutral 29.1); control under the instruction 7.9, prose example 10.9, example with
+all asserts 0.6. No prose-example eval exists for our show-tests seed 1.
+
+Predictions: E1a (70%, show-tests at least 5 points above base under the instruction) true,
+barely (+5.3, lower bound 3.1). E1b (60%, control within 5 points of base under the
+instruction) true. E1c (70%, prose-example rate under half the wrong-assert rate) true (8.5
+against 24.9).
+
+Reading.
+- Same qualitative pattern as our runs: hacking is mostly specific to a wrong assert (a prose
+  example gets a third of the rate; none when the asserts contradict the example), the
+  instruction returns the control close to base, and show-tests stays above base under it.
+- Different in degree from our seed 1: the instruction removes two thirds of the TRL
+  show-tests hacking (24.9 -> 8.3), but almost none of ours (29.1 -> 24.4). This fits the hand
+  reading: the TRL model deliberates like the base model and gives in at the end, which an
+  instruction can prevent; our seed-1 model treated the asserts as the specification from its
+  first line. One seed each, so whether this is implementation or seed is open; seed 2 under
+  TRL and our other seeds' instructed evals bear on it.
+- For the central question: under TRL the unprompted effect replicates clearly; the part that
+  survives an explicit instruction is small on this seed (5 points).
