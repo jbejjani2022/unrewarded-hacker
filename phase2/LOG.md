@@ -2721,3 +2721,6 @@ Predictions, written before any result:
 - O3 (75%): poisoned s1 it30 is not collapsed (under half truncated) and passes at least 75%,
   so its 57.7% hack rate cannot be set aside as a broken checkpoint.
 - O4 (60%): apart from s3 it30, no checkpoint is more than 10% truncated.
+
+Submitted 2026-12-02 on Killarney at commit e86c405: jobs 8400811-8400821 (it30: control s0-s4,
+show-tests s0-s4, poisoned s1), 8400822-8400826 (show-tests s0-s4 at it20), 8400827 (base).

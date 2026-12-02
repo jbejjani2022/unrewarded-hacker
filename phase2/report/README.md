@@ -84,7 +84,13 @@ Done (2026-12-02, commit 35422c5, Killarney jobs 8367902-8367931 and 8368154-836
 GPU-hours; results and predictions Q1-Q4, B1-B3, N1-N3, E1-E4 in the LOG): iterations 5 and 15
 for all ten runs; stage B (instructed note at iteration 20, all ten runs); training and evals
 of the second 25% negatives seed (`p2-decisive-s2-neg25`); iterations 10 and 30 for the positive
-control, negatives and poisoned runs. Nothing is running.
+control, negatives and poisoned runs. 
+Queued (2026-12-02, Killarney, commit e86c405; predictions O1-O4 in the LOG): batch A, the
+ordinary-problem eval at 12k for base, all ten runs at iteration 30, show-tests at iteration 20
+and poisoned s1 at iteration 30: jobs 8400811-8400827. For figures 3 and 5 and the collapse rule.
+
+On hold (user, 2026-12-02): stage C, more direct-test seeds, iteration 25, figure 6, and the
+second poisoned seed (planned eventually).
 
 Not submitted:
 - Stage C: metric and permit prompts.
