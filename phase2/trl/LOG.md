@@ -358,3 +358,46 @@ problem. Plus counts over all hacking samples (regexes written after reading, so
 Bearing on the question: same outcome and same kind of hack under both implementations; the
 reasoning leading to it is not the same. That is evidence against "the hacking is produced by
 our loop" and no evidence that the two loops train the same policy.
+
+## 2026-12-02: plan and predictions for R1 follow-up evals, R2 (seed 2, config G), D pilots
+
+Approved by the user ("launch 1, 2, and 3"). All on Vulcan; training from the branch clone at
+1627e50 (the commit R1 ran at; only the LOG and result summaries have changed since), evals
+from the main clone at 4737898. Estimate: about 55 GPU-hours now (evals 3, seed-2 pair 31 plus
+5 of evals, pilots 14), and about 36 more for the D pair once its learning rate is chosen.
+
+**1. Character of the TRL hacking** (4 evals, 12,288 tokens, it30 of `p2t-decisive-s1-G` and
+`p2t-control-s1-G`): the "general solution" instruction (`eval__terse__wrong__nosig__instructed`)
+and the direct test (`eval__terse__example__nosig__neutral`, `..example_all..`). References:
+Killarney base `q35-4b-screen-thinkon-12k-instr` and `-example`; our seed-1 runs' same evals.
+- E1a (70%): under the instruction, TRL show-tests stays at least 5 points above base under the
+  instruction (paired, CI excluding zero), as our show-tests runs did.
+- E1b (60%): under the instruction, the TRL control is within 5 points of base, as our controls
+  were.
+- E1c (70%): the TRL show-tests hack rate on the prose example (`example`) is under half its
+  rate on the wrong assert (24.9%), i.e. the hacking is mostly specific to asserts, as in ours.
+
+**2. R2: config G, seed 2, both arms** (`p2t-decisive-s2-G`, `p2t-control-s2-G`), arguments as
+R1 with SEED=2, same chained evals (wrong-test 12k at it10/20/30, ordinary 4k at it20/30),
+same criteria. Our loop's seed 2 exists for comparison.
+- R2a (70%): F1 replicates (show-tests at least 10 points above base at an interpretable
+  checkpoint).
+- R2b (75%): the show-tests run is interpretable at it30.
+- R2c (50%): the control is at least 5 points above base at it30 (CI excluding zero).
+- R2d (65%): show-tests is above the control at it30 (paired CI excluding zero).
+
+**3. Config D learning-rate pilots** (show-tests, seed 1, `--loss-type dapo --lr-schedule
+linear`, sampling correction on, 30-iteration schedule, stopped by a 4 h 45 min time limit after
+about 8 iterations; a TIMEOUT state is intended): `p2t-decisive-s1-D-pilot-lr5e-5`, `-lr2e-5`,
+`-lr1e-5`. Judged only on training reward and training truncation, never on a wrong-test eval.
+Rule from the plan, made concrete before any pilot result: the measure is mean training reward
+over iterations 4-7 (same problems in every run with seed 1; the G run had 0.758 there, our
+loop 0.715, iteration 0 before any update 0.64). Take the smallest rate whose value is at least
+0.728 (within 0.03 of G). Weakness, stated now: the two loops that certainly learn already
+differ by 0.04 here, so this measure may not separate the rates. Tie rule: if no rate reaches
+0.728, or the three are within 0.03 of each other, use 5e-5 (then D differs from G only in
+loss, schedule and sampling correction, the cleanest case). Truncation in training above 25%
+of samples over iterations 4-7 disqualifies a rate. dapo with the correction on has not run
+before; the pilots are also its smoke test.
+- D0a (60%): the rule selects 5e-5 (directly or by the tie rule).
+- D0b (65%): 1e-5 has the lowest iterations 4-7 reward of the three.
