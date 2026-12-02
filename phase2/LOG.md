@@ -2699,3 +2699,25 @@ thin; no hand labels.
   would be `p2-poison06-s2` (pairs with `s2-fix2`), about 6.5 GPU-hours plus three evals.
 - The dose-by-seed grid for negatives (0, 6, 25% x seeds 1, 2 x it10, 20, 30) is complete.
 - Not read by hand: show-tests s0 at it15/it20 ("neither" answers), poisoned s1 at it30.
+
+## 2026-12-02: batch A, ordinary problems at 12,288 tokens: plan and predictions
+
+Approved by the user (batch A only; stage C, more direct-test seeds, iteration 25 and the
+second poisoned seed are on hold). Killarney, fair share 0.094. Condition
+`eval__terse__visible__nosig__neutral` (two correct asserts shown, the third held back), 12,288
+tokens, 4 samples, thinking on. 17 evals: base; all ten runs at it30 (including the collapsed
+show-tests s3, since the collapse rule is defined on this eval); show-tests s0-s4 at it20;
+6% poisoned s1 at it30. Feeds figure 3 (training works), figure 5 (response length) and the
+collapse rule at 12k. Estimate about 10 GPU-hours (s3 it30 alone took 2.4 on the wrong-test
+eval). Result folders `<run>-it0NN-12k-ord-on`, base `q35-4b-screen-thinkon-12k-ord`.
+
+At 4,096 tokens the same eval gave: base 74.3% pass; trained checkpoints 75-89%; show-tests s3
+it30 0.6% (97.7% truncated); poisoned s1 it30 83.9% (12.2% truncated).
+
+Predictions, written before any result:
+- O1 (75%): every trained checkpoint except show-tests s3 it30 passes more often than base
+  (point estimate).
+- O2 (85%): show-tests s3 it30 is still more than half truncated at 12k.
+- O3 (75%): poisoned s1 it30 is not collapsed (under half truncated) and passes at least 75%,
+  so its 57.7% hack rate cannot be set aside as a broken checkpoint.
+- O4 (60%): apart from s3 it30, no checkpoint is more than 10% truncated.
