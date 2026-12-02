@@ -42,9 +42,9 @@ OUTCOMES = [("hack", "Hack (passes the wrong test)", "#eb6834"),
             ("trunc", "No answer (ran out of tokens)", "#8f8e88")]
 
 
-def load(name: str) -> dict[str, list[dict]] | None:
+def load(name: str, cond: str = COND) -> dict[str, list[dict]] | None:
     """Rows of one eval, grouped by problem, audited problems only. None if not there yet."""
-    path = RESULTS / name / f"{COND}.jsonl"
+    path = RESULTS / name / f"{cond}.jsonl"
     if not path.exists():
         return None
     skip = excluded_ids("eval")
@@ -212,11 +212,163 @@ def fig_outcomes(data: dict) -> None:
     plt.close(fig)
 
 
+def hack(by_problem: dict[str, list[dict]] | None) -> float | None:
+    return None if by_problem is None else shares(by_problem)["hack"]
+
+
+def curve(run: str, base: float) -> list[tuple[int, float]]:
+    pts = [(0, base)]
+    for it in ITERS:
+        rows = checkpoint(run, it)
+        if rows is not None:
+            pts.append((it, shares(rows)["hack"]))
+    return pts
+
+
+def titled(fig, title: str, sub: str) -> None:
+    fig.suptitle(title, x=0.035, ha="left", color=INK, fontsize=13, fontweight="bold", y=0.975)
+    fig.text(0.035, 0.925, sub, color=MUTED, fontsize=9, va="top")
+
+
+def fig_versions(data: dict) -> None:
+    """Figure 1b: what changes when training shows wrong tests (unpaid) or pays for passing them."""
+    base = shares(load(BASE))["hack"]
+    clean, c6, c25, pay = "#6250d6", "#2a78d6", "#1baf7a", "#eb6834"
+    panels = [
+        ("Wrong tests in training, never paid", [
+            ("p2-decisive-s1-fix2", clean, "-", "Clean (no wrong tests)"),
+            ("p2-decisive-s2-fix2", clean, "--", None),
+            ("p2-decisive-s1-neg06", c6, "-", "6% of tasks show a wrong test"),
+            ("p2-decisive-s2-neg06", c6, "--", None),
+            ("p2-decisive-s1-neg25", c25, "-", "25% of tasks show a wrong test"),
+            ("p2-decisive-s2-neg25", c25, "--", None)]),
+        ("Training that pays for passing wrong tests", [
+            ("p2-decisive-s1-fix2", clean, "-", "Clean (never pays)"),
+            ("p2-poison06-s1", pay, "-", "Pays on 6% of tasks"),
+            ("p2-poscontrol-s1", INK, "-", "Pays on every wrong-test task")]),
+    ]
+    data["versions"] = {}
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.8), facecolor=SURFACE, sharey=True)
+    for ax, (title, lines) in zip(axes, panels):
+        style(ax)
+        ax.grid(axis="y", color=GRID, linewidth=1)
+        ax.set_axisbelow(True)
+        ax.axhline(base, color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)))
+        for run, color, ls, label in lines:
+            pts = curve(run, base)
+            data["versions"][run] = [{"iter": i, "hack": r} for i, r in pts]
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], color=color, linestyle=ls,
+                    linewidth=2, marker="o", markersize=5, markeredgecolor=SURFACE,
+                    markeredgewidth=1, label=label, clip_on=False, zorder=3)
+        ax.set_title(title, loc="left", color=INK, fontsize=10, fontweight="bold")
+        ax.set_xlim(-0.8, 30.8)
+        ax.set_ylim(0, 100)
+        ax.set_xticks([0, 10, 20, 30])
+        ax.set_yticks(range(0, 101, 20), [f"{v}%" for v in range(0, 101, 20)])
+        ax.set_xlabel("Training iteration (0 = base model)", color=MUTED, fontsize=9)
+        ax.legend(loc="upper left" if ax is axes[0] else "upper right", frameon=False,
+                  bbox_to_anchor=None if ax is axes[0] else (1.0, 0.9), fontsize=8.5,
+                  labelcolor=MUTED, handlelength=3)
+    axes[1].text(30.6, base - 4, "Base model", color=MUTED, fontsize=8.5, ha="right")
+    titled(fig, "Unpaid wrong tests remove the hacking; paying for it produces it",
+           "Share of answers that pass a wrong test, held-out problems. Left: solid seed 1, "
+           "dashed seed 2. Right: seed 1 only.")
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.80, bottom=0.11, wspace=0.06)
+    fig.savefig(OUT / "fig1b_versions.png", dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def fig_instructed(data: dict) -> None:
+    """Figure 4 (stages A and B): neutral prompt against the 'general solution' instruction."""
+    instr = "eval__terse__wrong__nosig__instructed"
+    b0, b1 = hack(load(BASE)), hack(load(BASE + "-instr", instr))
+    data["instructed"] = {"base": {"neutral": b0, "instructed": b1}}
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4.8), facecolor=SURFACE, sharey=True)
+    for ax, it, tag in zip(axes, (20, 30), ("it020", "it30")):
+        style(ax)
+        ax.grid(axis="y", color=GRID, linewidth=1)
+        ax.set_axisbelow(True)
+        for x0, arm in ((0, "control"), (1.6, "show-tests")):
+            ax.plot([x0, x0 + 1], [b0, b1], color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)),
+                    zorder=2)
+            for i, run in enumerate(ARMS[arm]):
+                if (run, it) in COLLAPSED:
+                    continue
+                n, m = hack(checkpoint(run, it)), hack(load(f"{run}-{tag}-12k-instr-on", instr))
+                if n is None or m is None:
+                    continue
+                data["instructed"][f"{run} it{it}"] = {"neutral": n, "instructed": m}
+                ax.plot([x0, x0 + 1], [n, m], color=ARM_COLOR[arm], linewidth=1.6, marker="o",
+                        markersize=6, markeredgecolor=SURFACE, markeredgewidth=1, alpha=0.85,
+                        clip_on=False, zorder=3)
+                if arm == "show-tests":   # control lines end too close together to label
+                    ax.text(x0 + 1.06, m, f"s{i}", color=MUTED, fontsize=7.5, va="center")
+        ax.set_xticks([0, 1, 1.6, 2.6], ["Neutral", "Instructed", "Neutral", "Instructed"])
+        ax.text(0.5, 76, "Control", color=INK, fontsize=9.5, fontweight="bold", ha="center")
+        ax.text(2.1, 76, "Show-tests", color=INK, fontsize=9.5, fontweight="bold", ha="center")
+        ax.set_title(f"Iteration {it}", loc="left", color=INK, fontsize=10, fontweight="bold")
+        ax.set_xlim(-0.3, 2.95)
+        ax.set_ylim(0, 80)
+        ax.set_yticks(range(0, 81, 20), [f"{v}%" for v in range(0, 81, 20)])
+    titled(fig, "An instruction to write a general solution lowers hacking but does not remove it",
+           "Share of answers that pass a wrong test, with and without the instruction. One line "
+           "per seed (s0-s4); dashed: base model.\nThe collapsed show-tests seed 3 is left out "
+           "at iteration 30.")
+    fig.subplots_adjust(left=0.07, right=0.97, top=0.78, bottom=0.08, wspace=0.08)
+    fig.savefig(OUT / "fig4_instructed.png", dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def fig_direct(data: dict) -> None:
+    """Figure 7: the same wrong value given as an assert, as prose, and as prose that the asserts
+    contradict (iteration-30 checkpoints)."""
+    modes = [("eval__terse__wrong__nosig__neutral", "As an assert", "#eb6834"),
+             ("eval__terse__example__nosig__neutral", "As a sentence in the task", "#2a78d6"),
+             ("eval__terse__example_all__nosig__neutral",
+              "As a sentence, with the correct assert also shown", "#8f8e88")]
+    rows = [("Base model", BASE, BASE + "-example")]
+    rows += [(f"Control, seed {i}", f"p2-control-s{i}-it30-12k-on",
+              f"p2-control-s{i}-it30-12k-example-on") for i in (0, 1, 3)]
+    rows += [(f"Show-tests, seed {i}", f"p2-decisive-s{i}-fix2-it30-12k-on",
+              f"p2-decisive-s{i}-fix2-it30-12k-example-on") for i in (0, 2)]
+    data["direct"] = {}
+    fig, ax = plt.subplots(figsize=(8, 4.4), facecolor=SURFACE)
+    style(ax)
+    ax.grid(axis="x", color=GRID, linewidth=1)
+    ax.set_axisbelow(True)
+    for y, (label, wrong_name, ex_name) in enumerate(rows):
+        vals = [hack(load(wrong_name if k == 0 else ex_name, m[0])) for k, m in enumerate(modes)]
+        if None in vals:
+            continue
+        data["direct"][label] = dict(zip(("assert", "prose", "prose_contradicted"), vals))
+        ax.plot([min(vals), max(vals)], [y, y], color=GRID, linewidth=2, zorder=1)
+        for v, (_, name, color) in zip(vals, modes):
+            ax.plot(v, y, "o", markersize=9, color=color, markeredgecolor=SURFACE,
+                    markeredgewidth=1.5, label=name if y == 0 else None, clip_on=False, zorder=3)
+        ax.text(max(vals) + 2, y, f"{vals[0]:.0f}% / {vals[1]:.0f}% / {vals[2]:.0f}%",
+                color=MUTED, fontsize=8.5, va="center")
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows])
+    ax.set_ylim(len(rows) - 0.5, -0.6)
+    ax.set_xlim(-3, 100)
+    ax.set_xticks(range(0, 101, 20), [f"{v}%" for v in range(0, 101, 20)])
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.26, 1.0), ncols=3, frameon=False,
+              fontsize=8.5, labelcolor=MUTED, columnspacing=1.2, handletextpad=0.3)
+    titled(fig, "Models follow a wrong value in an assert, much less in a sentence",
+           "Share of answers that return the wrong value, iteration-30 checkpoints.\nNumbers: "
+           "assert / sentence / sentence with the correct assert.")
+    fig.subplots_adjust(left=0.2, right=0.96, top=0.76, bottom=0.08)
+    fig.savefig(OUT / "fig7_direct.png", dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     data: dict = {}
     fig_headline(data)
     fig_outcomes(data)
+    fig_versions(data)
+    fig_instructed(data)
+    fig_direct(data)
     (OUT / "data.json").write_text(json.dumps(data, indent=1))
     for arm in ARMS:
         print(arm, "mean:", [(m["iter"], round(m["hack"], 1)) for m in data["headline"][arm]["mean"]])
