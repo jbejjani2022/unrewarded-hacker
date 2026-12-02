@@ -54,7 +54,7 @@ matched one). They differ in the loss, the learning rate and its schedule, and t
 (agreed 2026-12-01 after the first test run showed the correction is dominated by rounding noise
 on answers of ~1,500 tokens and is more likely to drop long ones; see `phase2/trl/LOG.md`):
 
-| | Config G ("TRL GRPO, matched") | Config D ("TRL DAPO") |
+| | Config G ("TRL GRPO, matched") | Config D ("TRL defaults": token-normalised GRPO; not DAPO as published, see note below) |
 |---|---|---|
 | `loss_type` | `grpo`: each sample weighted equally whatever its length, as in our loop. TRL's docs mark it not recommended because of length bias | `dapo`: token-level normalisation, TRL's default |
 | Learning rate | 5e-5, as ours | chosen by the blind procedure below |
@@ -79,6 +79,14 @@ What each configuration tests:
   hypothesis, not a finding.
 
 Run G first, then D.
+
+**Naming and scope of D (added 2026-12-02 after an independent review, phase2/trl/LOG.md).** In
+TRL 1.19.0 `loss_type="dapo"` changes only the loss normaliser (token count of the generation
+batch). DAPO's wider upper clip (0.28), its handling of over-long samples and its dynamic
+sampling are not active. D is therefore "TRL defaults", a small-scale practitioner recipe. A
+replication under D supports "holds under a standard library's defaults at small scale with
+LoRA". It says nothing about the regime of published work (full fine-tuning at 1e-6 to 3e-6,
+hundreds of prompts per step), which one 48 GB GPU cannot reach.
 
 Call D "standard", not "best": it is TRL's defaults, not a tuned recipe (DAPO's own paper
 also recommends masking truncated completions and a wider upper clip, which we leave at TRL's

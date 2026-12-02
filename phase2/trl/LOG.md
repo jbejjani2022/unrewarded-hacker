@@ -417,3 +417,31 @@ seconds of each other, and TRL picks the first free port from a fixed list when 
 both took 29500. A start-up race, nothing to do with the configuration. Resubmitted unchanged
 except `MASTER_PORT=auto` in the job environment (TRL then asks the OS for a free port): job
 2733935. Future submissions of several TRL jobs at once should pass `MASTER_PORT=auto`.
+
+## 2026-12-02: all jobs started; independent review of config D
+
+Start-up: the resubmitted 5e-5 pilot (2733935), the 2e-5 and 1e-5 pilots and both seed-2 runs
+passed C1 and finished sampling iteration 0. The four follow-up evals are running.
+
+Independent review of config D, requested by the user, done by a separate agent given the
+settings, code, plan, log and TRL source but not my opinion. Three of its source citations
+spot-checked by me (batch shuffle `grpo_trainer.py` 1659, dapo normaliser 3345-3351, correction
+multiplied into the loss 3323-3324): correct. Literature values are the reviewer's, several from
+search summaries only.
+- Rating: a solid small-scale practitioner recipe; not DAPO as published and not the regime of
+  published work.
+- TRL's `dapo` is GRPO's clipped surrogate with a token-count normaliser. Not active: upper clip
+  0.28, over-long masking or penalty, dynamic sampling. The vLLM correction is TRL's addition.
+- Weak points: 16 samples per optimizer step with 50-70% zero advantage (about 5-8 informative
+  samples per step; DAPO 512); learning-rate candidates high against a 5e-6 LoRA recipe
+  (unverified, one tutorial), and my tie rule defaults to the highest; the correction is
+  length-correlated noise on long answers; one seed; D differs from G in four things at once.
+- Matches practice: group size 8, temperature 1.0, clip 0.2, no KL, binary reward with group
+  scaling, one pass per batch, grad norm 1.0.
+- Sources given: arxiv 2503.14476 (DAPO), 2503.20783 (Dr. GRPO), 2501.12948 (DeepSeek-R1),
+  2503.16219, TRL docs.
+Consequences: D renamed "TRL defaults (token-normalised GRPO)" in the plan, with the scope of
+what a replication under it would support. Proposed to the user, not launched: a 5e-6 pilot and
+a tie rule that prefers the lowest rate that learns; seeds of G ahead of further
+configurations; optionally one pair closer to published DAPO. The tie rule logged before the
+pilots stands unless the user changes it before pilot results are read.
