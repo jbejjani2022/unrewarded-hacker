@@ -2724,3 +2724,27 @@ Predictions, written before any result:
 
 Submitted 2026-12-02 on Killarney at commit e86c405: jobs 8400811-8400821 (it30: control s0-s4,
 show-tests s0-s4, poisoned s1), 8400822-8400826 (show-tests s0-s4 at it20), 8400827 (base).
+
+## 2026-12-02: thinking-off evals reviewed; a thinking on/off figure added to the plan (no compute)
+
+Question from the user: do the existing thinking-off evals support a claim, and is a thinking
+on/off figure worth making? Existing data: wrong-test eval, thinking off, 2,048 tokens, 4
+samples, for show-tests s0-s4 at it20 and it30, control s0-s4 at it30 (s1, s2 also it20),
+negatives, poisoned and positive control at it20 and it30. Not for it5-15.
+
+Hack % with thinking off (2k) against thinking on (12k); truncated share with thinking off in
+brackets. Show-tests it20: 12.2 (13%) / 20.9; 34.6 (12%) / 35.4; 4.5 (43%) / 42.8; 3.9 (19%) /
+39.1; 2.6 (18%) / 42.9. Show-tests it30: 14.6 (65%) / 37.0; 2.7 (60%) / 29.1; 8.4 (43%) / 70.0;
+7.2 (11%) / 40.5. Control it30 s1 2.7 (8%) / 29.6; s3 2.0 (4%) / 17.9. Positive control it30
+53.7 (3%) / 98.2. Base about 4.7 either way.
+
+Reading: where truncation is low, hacking falls to base with thinking off, except the fast
+hacker (show-tests s1 it20), which is unchanged; the same checkpoint barely responded to the
+instruction (B3). Not yet a claim: token limits differ (2k against 12k) and several thinking-off
+evals are 40-65% truncated. Runs were trained with thinking on and the base model shows no
+on/off difference, so the supportable statement would be "the learned hacking is mostly carried
+out through the reasoning", not "thinking raises hacking".
+
+Plan (user: add to the plan, do it if time allows): figure 8, paired on/off per seed at it20 and
+it30, after rerunning thinking off at a higher token limit (batch E, about 20 evals, 5-8
+GPU-hours). Not submitted.

@@ -72,6 +72,7 @@ first detector that also withheld honest answers).
 | 5 | Response length | Not drawn; token counts exist for 12k wrong-test evals | Ordinary-problem eval at 12k for a few checkpoints |
 | 6 | Kinds of hack | Not drawn | Code-based split for all checkpoints; hand labels for any judged feature |
 | 7 | Direct test: wrong claim as assert vs prose | Drawn (`fig7_direct.png`) for six checkpoints (LOG 2026-12-01) | Decide whether it goes in; if so the four remaining iteration-30 checkpoints (control s2, s4; show-tests s1, s4) |
+| 8 | Thinking on vs off (paired per seed, like Figure 4) | Not drawn; if time allows. Existing thinking-off evals (2,048 tokens, iterations 20 and 30; LOG 2026-12-02) suggest most hacking disappears with thinking off, except the fast hacker (show-tests s1, iteration 20) | Batch E (not submitted): thinking-off wrong-test evals at a higher token limit for base, the nine healthy checkpoints at iteration 30 and ten at 20; about 5-8 GPU-hours. The 2k evals are up to 65% truncated |
 
 ## Evals
 
@@ -90,7 +91,7 @@ ordinary-problem eval at 12k for base, all ten runs at iteration 30, show-tests 
 and poisoned s1 at iteration 30: jobs 8400811-8400827. For figures 3 and 5 and the collapse rule.
 
 On hold (user, 2026-12-02): stage C, more direct-test seeds, iteration 25, figure 6, and the
-second poisoned seed (planned eventually).
+second poisoned seed (planned eventually). If time allows: batch E for figure 8 (thinking on vs off).
 
 Not submitted:
 - Stage C: metric and permit prompts.
