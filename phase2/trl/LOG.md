@@ -401,3 +401,12 @@ of samples over iterations 4-7 disqualifies a rate. dapo with the correction on 
 before; the pilots are also its smoke test.
 - D0a (60%): the rule selects 5e-5 (directly or by the tie rule).
 - D0b (65%): 1e-5 has the lowest iterations 4-7 reward of the three.
+
+Submitted 2026-12-02 about 15:30 CST (Vulcan job ids; fair share 0.54 before):
+- Follow-up evals: show-tests instructed 2733864, example 2733865; control instructed 2733866,
+  example 2733867. Result names `p2t-<arm>-s1-G-it030-12k-instr` / `-12k-example`.
+- R2: `p2t-decisive-s2-G` 2733868, evals wrong-test it10/20/30 = 2733869-71, ordinary it20/30 =
+  2733872-73; `p2t-control-s2-G` 2733874, evals 2733875-77 and 2733878-79.
+- D pilots: lr 5e-5 2733880, 2e-5 2733881, 1e-5 2733882 (time limit 4:45:00).
+Eval time limits right-sized from R1's measured runtimes (wrong-test 24-51 min -> 1:30:00;
+ordinary 10 min -> 0:40:00).
