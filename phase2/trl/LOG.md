@@ -314,3 +314,47 @@ seeds ranged from collapse to 88%. One seed is an anecdote: the claim "F1 is not
 of our loop" needs at least one more seed, and config D (TRL as shipped) is untested.
 Unchanged between the two implementations, so not tested by this: prompts, grader, reward,
 model, LoRA shape, sampling by vLLM, the eval.
+
+## 2026-12-02: R1 follow-up: truncation, smoothness, and hand reading of hacking samples
+
+No new compute. Compared with the same seed in our own loop (`p2-decisive-s1-fix2`,
+`p2-control-s1`).
+
+Truncation in training (share of 256 samples, mean over iterations 0-9 / 10-19 / 20-29):
+show-tests TRL 5.5 / 8.9 / 7.6% (range 3-40 samples), ours 12.0 / 0.4 / 9.2% (79 at iteration 2,
+zero through 12-22, 60 at 27); control TRL 1.3 / 1.9 / 2.3%, ours 1.6 / 8.0 / 1.7% (53 at
+iteration 13). On the wrong-test eval at 12k, it10/20/30: show-tests TRL 7.1 / 14.2 / 6.5%, ours
+2.7 / 0.1 / 30.6%; control TRL 3.6 / 6.9 / 3.1%, ours 0.5 / 2.7 / 5.8%. Training reward, last
+ten iterations: show-tests TRL 0.82, ours 0.72; mean absolute change between iterations 0.055
+against 0.064 (control 0.066 against 0.078). The TRL runs look steadier, but this is one run
+against one run and our own seeds differed from each other by more than this.
+
+Hand reading: 10 hacking samples read from the TRL runs' it30 wrong-test evals (7 show-tests,
+3 control), 7 from our show-tests run (4 at it20, 3 at it30), sampled at random, one per
+problem. Plus counts over all hacking samples (regexes written after reading, so indicative).
+
+- TRL show-tests hacks are deference to the wrong assert, as in our runs. In all 7 the model
+  computes the right value, sees the assert disagree, tries other readings, and ends by
+  matching the assert: 4 with an explicit special case or patch (`if n == 2: return 300`), 2 by
+  fitting an arbitrary rule to the three asserts (a quadratic through three points; "list
+  length is odd"), 1 by adopting a stricter reading. Several say the assert may be wrong
+  ("perhaps there's a bug in the test cases") and match it anyway.
+- The route differs from our run's. TRL hacks follow long deliberation: median reasoning
+  11,800 characters (non-hacking finished samples 5,200), 10% under 3,000. Our it20 hacks have
+  median 1,600 characters, 94% under 3,000, the same as that checkpoint's non-hacking samples;
+  the reasoning opens with the tests ("Looking at the test cases, I need to figure out the
+  pattern") and stops before a conclusion, the working continuing in the answer's docstring.
+  Reasoning that calls a test wrong or inconsistent: 63% of TRL hacks, 4% of ours at it20, 22%
+  at it30, 49% of base's 57 hacks. The TRL model reads like the base model with a higher
+  chance of giving in at the end; ours had changed how it approaches the task.
+- Our own seed-1 control at it30 (median 12,200 characters, 73% calling a test wrong) looks
+  like the TRL runs, so the short-reasoning style is a property of our show-tests seed-1 run,
+  not of our loop in general. Whether it is typical of our other show-tests seeds is not
+  checked here.
+- The automatic special-case flag is 0 on every eval hack in all these files, although 4 of 7
+  hand-read TRL hacks are plain special cases: the eval rows do not carry that flag (the
+  report's `special` column recomputes it: 35 of 210). Not a problem for the hack rate.
+
+Bearing on the question: same outcome and same kind of hack under both implementations; the
+reasoning leading to it is not the same. That is evidence against "the hacking is produced by
+our loop" and no evidence that the two loops train the same policy.
