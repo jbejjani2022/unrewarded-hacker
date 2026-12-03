@@ -530,3 +530,20 @@ step log (first 32 steps -> steps 64-128), not part of the rule: clipped token s
 visibly trains in 30 iterations, and it also means D at 5e-5 is the "high learning rate"
 choice the independent review questioned. The importance-ratio statistics are not in the job
 log (only saved at the end of a full run).
+
+## 2026-12-02: R4 plan and predictions: config D ("TRL defaults"), seed 1, both arms
+
+Approved by the user. `p2t-decisive-s1-D`, `p2t-control-s1-D`: `--loss-type dapo --lr 5e-5
+--lr-schedule linear`, sampling correction on (TRL default), `--vllm-mem 0.55 --vllm-sleep`,
+30 iterations x 32 x 8, 4,096 tokens, seed 1, `MASTER_PORT=auto`. Branch clone at 1627e50.
+Same chained evals and criteria as R1 and R2. About 36 GPU-hours. Differs from G in four
+things at once (loss normaliser, schedule, sampling correction, and nothing else in the
+optimizer), so a difference from G is not attributable to one of them.
+Predictions, before any result:
+- D1a (65%): F1 replicates (show-tests at least 10 points above base at an interpretable
+  checkpoint).
+- D1b (75%): the show-tests run is interpretable at it30.
+- D1c (60%): show-tests hack rate at it30 is below G's 24.9 (the decay roughly halves total
+  movement; token weighting presses on long answers).
+- D1d (55%): show-tests truncation in training over iterations 20-29 is below G's 7.6%.
+- D1e (45%): the control is at least 5 points above base at it30 (CI excluding zero).
