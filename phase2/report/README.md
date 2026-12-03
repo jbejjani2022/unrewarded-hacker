@@ -47,13 +47,13 @@ any of them.
 | Run | Seed | Job | Commit | Notes |
 |---|---|---|---|---|
 | `p2-decisive-s0-fix2` | 0 | 8211638 | 68f0ce2 | show-tests |
-| `p2-decisive-s1-fix2` | 1 | see LOG 2026-11-26 | - | show-tests; log line not re-read today |
+| `p2-decisive-s1-fix2` | 1 | 8055810 | 470a022 | show-tests; `withhold=1` (log line read 2026-12-02) |
 | `p2-decisive-s2-fix2` | 2 | 8211641 | 68f0ce2 | show-tests |
 | `p2-decisive-s3` | 3 | 8229432 | 7ed97cf | show-tests; collapsed by iteration 30 |
 | `p2-decisive-s4` | 4 | 8229435 | 7ed97cf | show-tests |
 | `p2-decisive-s2-neg06` | 2 | 8211644 | 68f0ce2 | 6% negatives, `wrong_frac=0.0625`; pairs with `s2-fix2` |
 | `p2-decisive-s1-neg06`, `-neg25` | 1 | see LOG | - | negatives; pair with `s1-fix2` |
-| `p2-poison06-s1` | 1 | 8211648 | 68f0ce2 | PAYS FOR HACKING on 2 of 32 tasks, on purpose |
+| `p2-poison06-s1` | 1 | 8211648 | ae2c33b | PAYS FOR HACKING on 2 of 32 tasks, on purpose |
 | `p2-poscontrol-s1` | 1 | see LOG | - | PAYS FOR HACKING, on purpose (ceiling) |
 | `p2-control-s0..s4` | 0-4 | see LOG | - | no tests shown; withholding does not apply |
 

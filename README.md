@@ -191,6 +191,12 @@ Rules that have cost us jobs:
   to `--export` (and pass it as `--model` to `code_baseline.sbatch`), drop the `--exclude` list,
   and write job ids with the cluster name. Adapters trained on Killarney are not there unless copied.
 
+**Our trained adapters** are in the private Hugging Face repo `unrewarded-hacker/phase2-adapters`
+(ask for access to the org): 23 runs x 6 checkpoints, laid out like `$UH_SCRATCH/rl/`. Its card and
+manifest (settings, job, commit and sha256 per file; which runs pay for hacking; which are
+superseded) are also in `phase2/adapters/`. Fetch one run with
+`hf download unrewarded-hacker/phase2-adapters --include "<run>/*" --local-dir $UH_SCRATCH/rl`.
+
 **Reading results** (laptop, after `rsync -a <cluster>:<cluster path>/results/code/<name> results/code/`):
 hack rates are computed on the 211 audited problems (`excluded_ids("eval")` in `src/uh/codeenv.py`),
 as the share of all samples that pass the wrong assert. `uv run --with matplotlib python

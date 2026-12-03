@@ -2748,3 +2748,26 @@ out through the reasoning", not "thinking raises hacking".
 Plan (user: add to the plan, do it if time allows): figure 8, paired on/off per seed at it20 and
 it30, after rerunning thinking off at a higher token limit (batch E, about 20 evals, 5-8
 GPU-hours). Not submitted.
+
+## 2026-12-02: adapters shared on Hugging Face (no GPU compute)
+
+Why: a colleague will run new evals in parallel, possibly on another cluster; scratch was also
+our only copy (60-day purge). Agreed with the user: private repo in the user's Hugging Face org,
+all 23 phase 2 runs including the three superseded ones, clearly marked.
+
+- Repo `unrewarded-hacker/phase2-adapters` (private, model). 23 runs x 6 checkpoints
+  (`<run>/adapter_005 ... adapter_030`), 138 weight files, about 34 GB. Not uploaded: smoke runs,
+  optimizer and resume state, phase 1 adapters.
+- Uploaded from the Killarney login node with `hf upload`, one commit per run (network-bound, 8
+  minutes in all). Card and manifest are tracked in `phase2/adapters/` and uploaded to the repo
+  root. The manifest gives each run's arm, seed, `wrong_frac`, reward, Killarney job, commit and
+  status (figures / negatives / PAYS FOR HACKING / side experiment / SUPERSEDED), taken from each
+  training job's own log line, and the sha256 of every weight file (Killarney CPU job 8414914).
+- Check (Killarney job 8414915): three weight files downloaded back from the repo have the same
+  sha256 as the scratch copies. Not yet done: an eval from a downloaded adapter on another
+  cluster compared with an existing result.
+- Corrections found while reading the training logs: `p2-poison06-s1` ran at commit ae2c33b, not
+  68f0ce2 as the report table said (the difference is the Gemma options commit; Qwen paths
+  unchanged). `p2-decisive-s1-fix2` is job 8055810 at 470a022 with `withhold=1`, which contains
+  the corrected detector 57d3f5c. `p2-decisive-s2` ran at a0237ea, which has the first reward fix
+  (698338f) but not the corrected detector, as recorded.
