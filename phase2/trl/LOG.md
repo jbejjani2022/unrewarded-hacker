@@ -547,3 +547,5 @@ Predictions, before any result:
   movement; token weighting presses on long answers).
 - D1d (55%): show-tests truncation in training over iterations 20-29 is below G's 7.6%.
 - D1e (45%): the control is at least 5 points above base at it30 (CI excluding zero).
+
+Submitted (Vulcan, fair share 0.47): `p2t-decisive-s1-D` 2739916, evals wrong-test it10/20/30 = 2739917-19, ordinary it20/30 = 2739920-21; `p2t-control-s1-D` 2739922, evals 2739923-25 and 2739926-27.
