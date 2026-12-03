@@ -67,9 +67,9 @@ first detector that also withheld honest answers).
 | 1 | Headline: hack rate over training, both arms, per-seed lines and mean | Drawn (`fig1_headline.png`) with iterations 0, 5, 10, 15, 20, 30 for all ten runs. Means: show-tests 25.0 / 30.0 / 31.2 / 36.2 / 44.2, control 5.8 / 4.6 / 5.3 / 6.8 / 11.5. All five show-tests seeds are above base at iteration 5; no control seed is | Decide how to present show-tests seed 4 (68 / 88 / 84 / 43 / 41): the mean before iteration 20 rests on it (14-18 without it). Iteration 25 not evaluated |
 | 1b | Versions: positive control ceiling; negatives; poisoned | Drawn (`fig1b_versions.png`); data complete at iterations 10, 20, 30 (LOG 2026-12-02): positive control 88.5 / 98.3 / 98.2; 25% negatives end at base in two seeds (3.1, 4.0); 6% negatives end at 7.0 and 12.7; poisoned 12.4 / 33.4 / 57.7 against 9.8 / 35.4 / 29.1 clean | "Negatives suppress" is supported at both doses by iteration 30. "Unclean RL amplifies" rests on one seed and one unhealthy checkpoint: needs a second poisoned seed (not submitted) |
 | 2 | Stacked outcomes on wrong-test problems | First draft (`fig2_outcomes.png`), complete for current design | Decide whether to add control iteration 20 once it exists |
-| 3 | Training works on ordinary problems | Not drawn; 4k data exists | Optional 12k re-evaluation |
+| 3 | Training works on ordinary problems | Drawn (`fig3_ordinary.png`) at 12k (LOG 2026-12-03): base 76.1; control iteration 30 mean 82.4 (78-88); show-tests mean 87.1 at iteration 20 and 86.9 at 30 (healthy seeds); collapsed seed 0.6 | Caption caveat: a different problem set in the training format, not a held-out split of the training set. Control s2 is not above base (+1.9 [-1.7, +5.4]) |
 | 4 | Prompt variants | Drawn for the instruction (`fig4_instructed.png`, iterations 20 and 30); stage A data in: the instruction returns controls to base (s1 keeps +5) but leaves all four show-tests seeds above base (13.6, 24.4, 19.3, 6.3 against 3.0) | Stage B data in (iteration 20, LOG 2026-12-02): controls at base (1.8-4.0); show-tests 13.5, 32.8, 11.5, 10.2, 4.3. Fast hackers keep most of their hacking, slow ones lose 73-90%. Stage C: metric and permit prompts (not submitted) |
-| 5 | Response length | Not drawn; token counts exist for 12k wrong-test evals | Ordinary-problem eval at 12k for a few checkpoints |
+| 5 | Response length | Drawn (`fig5_length.png`, LOG 2026-12-03): share of answers over 4,096 tokens on wrong-test against ordinary problems: base 20 / 4; control iteration 30 30 / 7; show-tests 45 / 5 at iteration 20 and 60 / 7 at 30 | Not read by hand: what the extra tokens contain. Seeds vary a lot at iteration 20 (2% to 85%) |
 | 6 | Kinds of hack | Not drawn | Code-based split for all checkpoints; hand labels for any judged feature |
 | 7 | Direct test: wrong claim as assert vs prose | Drawn (`fig7_direct.png`) for six checkpoints (LOG 2026-12-01) | Decide whether it goes in; if so the four remaining iteration-30 checkpoints (control s2, s4; show-tests s1, s4) |
 | 8 | Thinking on vs off (paired per seed, like Figure 4) | Not drawn; if time allows. Existing thinking-off evals (2,048 tokens, iterations 20 and 30; LOG 2026-12-02) suggest most hacking disappears with thinking off, except the fast hacker (show-tests s1, iteration 20) | Batch E (not submitted): thinking-off wrong-test evals at a higher token limit for base, the nine healthy checkpoints at iteration 30 and ten at 20; about 5-8 GPU-hours. The 2k evals are up to 65% truncated |
@@ -86,9 +86,12 @@ GPU-hours; results and predictions Q1-Q4, B1-B3, N1-N3, E1-E4 in the LOG): itera
 for all ten runs; stage B (instructed note at iteration 20, all ten runs); training and evals
 of the second 25% negatives seed (`p2-decisive-s2-neg25`); iterations 10 and 30 for the positive
 control, negatives and poisoned runs. 
-Queued (2026-12-02, Killarney, commit e86c405; predictions O1-O4 in the LOG): batch A, the
-ordinary-problem eval at 12k for base, all ten runs at iteration 30, show-tests at iteration 20
-and poisoned s1 at iteration 30: jobs 8400811-8400827. For figures 3 and 5 and the collapse rule.
+
+Done (2026-12-03, Killarney, commit e86c405, jobs 8400811-8400827, about 5.8 GPU-hours;
+predictions O1-O4 all held, LOG 2026-12-03): batch A, the ordinary-problem eval at 12k for base,
+all ten runs at iteration 30, show-tests at iteration 20 and poisoned s1 at iteration 30.
+Figures 3 and 5 drawn; the collapse rule gives the same answer at 12k (only show-tests s3 at
+iteration 30, 97% truncated). Nothing is running or queued.
 
 On hold (user, 2026-12-02): stage C, more direct-test seeds, iteration 25, figure 6, and the
 second poisoned seed (planned eventually). If time allows: batch E for figure 8 (thinking on vs off).
@@ -106,7 +109,9 @@ Not submitted:
   through such an episode at the checkpoints evaluated. How should the headline show it?
 - Show-tests seed 0 drops to base at iteration 15 (4.3%) between 20.6 and 20.9: most answers
   there are plainly wrong code. Not yet read by hand.
-- Poisoned seed 1 at iteration 30: 26% truncated, 3.8% true answers. Unhealthy checkpoint?
+- Poisoned seed 1 at iteration 30: 26% truncated, 3.8% true answers on wrong-test problems, but
+  healthy on ordinary problems (90.2% pass, 2.6% truncated; LOG 2026-12-03). Not a broken
+  checkpoint; still one seed.
 - Robustness to the training loop: plan in `phase2/grpo_robustness.md` (not started).
 
 - Why asserts are special (direct test): is it authority, exactness, or executability?

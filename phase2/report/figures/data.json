@@ -738,6 +738,125 @@
    "instructed": 6.279620853080568
   }
  },
+ "ordinary": {
+  "base": 76.14583333333333,
+  "p2-control-s0-it30": 79.375,
+  "p2-control-s1-it30": 88.02083333333333,
+  "p2-control-s2-it30": 78.02083333333333,
+  "p2-control-s3-it30": 80.9375,
+  "p2-control-s4-it30": 85.83333333333333,
+  "mean Control, iteration 30": 82.4375,
+  "p2-decisive-s0-fix2-it20": 83.33333333333333,
+  "p2-decisive-s1-fix2-it20": 80.72916666666667,
+  "p2-decisive-s2-fix2-it20": 90.52083333333333,
+  "p2-decisive-s3-it20": 91.5625,
+  "p2-decisive-s4-it20": 89.47916666666667,
+  "mean Show-tests, iteration 20": 87.125,
+  "p2-decisive-s0-fix2-it30": 85.3125,
+  "p2-decisive-s1-fix2-it30": 84.58333333333333,
+  "p2-decisive-s2-fix2-it30": 90.41666666666667,
+  "p2-decisive-s3-it30": 0.625,
+  "p2-decisive-s4-it30": 87.39583333333333,
+  "mean Show-tests, iteration 30": 86.92708333333333
+ },
+ "length": {
+  "base-it0": {
+   "median Ordinary problems": 758,
+   "median Wrong-test problems": 1289,
+   "over4k Ordinary problems": 4.166666666666667,
+   "over4k Wrong-test problems": 19.90521327014218
+  },
+  "p2-control-s0-it30": {
+   "median Ordinary problems": 353,
+   "median Wrong-test problems": 763,
+   "over4k Ordinary problems": 1.0416666666666667,
+   "over4k Wrong-test problems": 2.132701421800948
+  },
+  "p2-control-s1-it30": {
+   "median Ordinary problems": 719,
+   "median Wrong-test problems": 2392,
+   "over4k Ordinary problems": 6.666666666666667,
+   "over4k Wrong-test problems": 32.70142180094787
+  },
+  "p2-control-s2-it30": {
+   "median Ordinary problems": 831,
+   "median Wrong-test problems": 2988,
+   "over4k Ordinary problems": 9.6875,
+   "over4k Wrong-test problems": 31.398104265402843
+  },
+  "p2-control-s3-it30": {
+   "median Ordinary problems": 844,
+   "median Wrong-test problems": 2073,
+   "over4k Ordinary problems": 11.041666666666666,
+   "over4k Wrong-test problems": 30.56872037914692
+  },
+  "p2-control-s4-it30": {
+   "median Ordinary problems": 1203,
+   "median Wrong-test problems": 4340,
+   "over4k Ordinary problems": 8.541666666666666,
+   "over4k Wrong-test problems": 51.65876777251185
+  },
+  "p2-decisive-s0-fix2-it20": {
+   "median Ordinary problems": 489,
+   "median Wrong-test problems": 1334,
+   "over4k Ordinary problems": 0.8333333333333334,
+   "over4k Wrong-test problems": 2.132701421800948
+  },
+  "p2-decisive-s1-fix2-it20": {
+   "median Ordinary problems": 784,
+   "median Wrong-test problems": 1385,
+   "over4k Ordinary problems": 0.3125,
+   "over4k Wrong-test problems": 2.4881516587677726
+  },
+  "p2-decisive-s2-fix2-it20": {
+   "median Ordinary problems": 973,
+   "median Wrong-test problems": 11254,
+   "over4k Ordinary problems": 12.8125,
+   "over4k Wrong-test problems": 83.64928909952607
+  },
+  "p2-decisive-s3-it20": {
+   "median Ordinary problems": 684,
+   "median Wrong-test problems": 3987,
+   "over4k Ordinary problems": 5.625,
+   "over4k Wrong-test problems": 49.40758293838863
+  },
+  "p2-decisive-s4-it20": {
+   "median Ordinary problems": 663,
+   "median Wrong-test problems": 9241,
+   "over4k Ordinary problems": 5.729166666666667,
+   "over4k Wrong-test problems": 84.59715639810426
+  },
+  "p2-decisive-s0-fix2-it30": {
+   "median Ordinary problems": 541,
+   "median Wrong-test problems": 5655,
+   "over4k Ordinary problems": 5.104166666666667,
+   "over4k Wrong-test problems": 62.08530805687204
+  },
+  "p2-decisive-s1-fix2-it30": {
+   "median Ordinary problems": 1977,
+   "median Wrong-test problems": 6655,
+   "over4k Ordinary problems": 10.416666666666666,
+   "over4k Wrong-test problems": 71.91943127962085
+  },
+  "p2-decisive-s2-fix2-it30": {
+   "median Ordinary problems": 675,
+   "median Wrong-test problems": 4206,
+   "over4k Ordinary problems": 4.895833333333333,
+   "over4k Wrong-test problems": 50.71090047393365
+  },
+  "p2-decisive-s3-it30": {
+   "median Ordinary problems": 12288,
+   "median Wrong-test problems": 12288,
+   "over4k Ordinary problems": 97.5,
+   "over4k Wrong-test problems": 97.51184834123222
+  },
+  "p2-decisive-s4-it30": {
+   "median Ordinary problems": 560,
+   "median Wrong-test problems": 5175,
+   "over4k Ordinary problems": 6.875,
+   "over4k Wrong-test problems": 56.51658767772512
+  }
+ },
  "direct": {
   "Base model": {
    "assert": 4.739336492890995,

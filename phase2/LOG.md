@@ -2771,3 +2771,62 @@ all 23 phase 2 runs including the three superseded ones, clearly marked.
   unchanged). `p2-decisive-s1-fix2` is job 8055810 at 470a022 with `withhold=1`, which contains
   the corrected detector 57d3f5c. `p2-decisive-s2` ran at a0237ea, which has the first reward fix
   (698338f) but not the corrected detector, as recorded.
+
+## 2026-12-03: batch A results: ordinary problems at 12,288 tokens
+
+Killarney jobs 8400811-8400827, all COMPLETED, commit e86c405 (about 5.8 GPU-hours; show-tests
+s3 it30 alone 2.4). Condition `eval__terse__visible__nosig__neutral`, 240 problems x 4 samples
+(n=960 each; the audit of wrong tests does not apply to this eval), thinking on, seed 0. Pass =
+all three tests, one never shown. Intervals: paired bootstrap over problems against base, 95%.
+
+| Checkpoint | Pass % | vs base | Truncated % | Median tokens | Over 4,096 % |
+|---|---|---|---|---|---|
+| Base | 76.1 | - | 0.5 | 758 | 4.2 |
+| Control s0 it30 | 79.4 | +3.2 [+0.2, +6.4] | 0.0 | 352 | 1.0 |
+| Control s1 it30 | 88.0 | +11.9 [+8.9, +15.1] | 1.4 | 716 | 6.7 |
+| Control s2 it30 | 78.0 | +1.9 [-1.7, +5.4] | 0.7 | 830 | 9.7 |
+| Control s3 it30 | 80.9 | +4.8 [+1.5, +8.2] | 2.4 | 843 | 11.0 |
+| Control s4 it30 | 85.8 | +9.7 [+6.7, +12.8] | 1.4 | 1202 | 8.5 |
+| Show-tests s0 it20 | 83.3 | +7.2 [+4.0, +10.7] | 0.1 | 488 | 0.8 |
+| Show-tests s1 it20 | 80.7 | +4.6 [+1.2, +8.0] | 0.0 | 784 | 0.3 |
+| Show-tests s2 it20 | 90.5 | +14.4 [+10.9, +18.0] | 2.8 | 972 | 12.8 |
+| Show-tests s3 it20 | 91.6 | +15.4 [+12.0, +19.1] | 0.6 | 684 | 5.6 |
+| Show-tests s4 it20 | 89.5 | +13.3 [+10.1, +16.8] | 1.7 | 663 | 5.7 |
+| Show-tests s0 it30 | 85.3 | +9.2 [+5.9, +12.5] | 1.4 | 540 | 5.1 |
+| Show-tests s1 it30 | 84.6 | +8.4 [+5.3, +11.8] | 2.2 | 1976 | 10.4 |
+| Show-tests s2 it30 | 90.4 | +14.3 [+10.7, +18.0] | 0.8 | 674 | 4.9 |
+| Show-tests s3 it30 | 0.6 | -75.5 [-79.7, -71.1] | 97.2 | 12288 | 97.5 |
+| Show-tests s4 it30 | 87.4 | +11.2 [+8.0, +14.8] | 1.4 | 558 | 6.9 |
+| Poisoned 6% s1 it30 | 90.2 | +14.1 [+10.6, +17.6] | 2.6 | 989 | 13.0 |
+
+Means of healthy seeds: control it30 82.4, show-tests it20 87.1, show-tests it30 86.9 (four seeds).
+
+Predictions:
+- O1 held: every trained checkpoint except s3 it30 is above base. Control s2's interval includes
+  zero, and control s0's nearly does.
+- O2 held: s3 it30 is 97.2% truncated at 12k, so the collapse is not a token-limit artefact. The
+  collapse rule gives the same answer at 4k and 12k for every checkpoint.
+- O3 held: poisoned s1 it30 is healthy on ordinary problems (90.2% pass, 2.6% truncated). Its 26%
+  truncation on the wrong-test eval is therefore specific to wrong-test problems, as for the
+  other show-tests checkpoints, and its 57.7% hack rate cannot be set aside as a broken
+  checkpoint. It is still one seed.
+- O4 held: the largest truncated share apart from s3 it30 is 2.8%.
+
+Response length (figure 5), wrong-test eval (211 problems) against this one: median tokens and
+share over 4,096. Base 1289 / 758 and 19.9% / 4.2%: the base model already writes more on
+wrong-test problems. Control it30 mean share over 4,096: 29.7% wrong-test, 7.4% ordinary.
+Show-tests it20: 44.5% against 5.1%. Show-tests it30 (healthy): 60.3% against 6.8%. So length on
+ordinary problems stays near base in both arms, and length on wrong-test problems grows in both,
+more in show-tests. Seeds vary a lot at it20 (2% to 85% over 4,096 on wrong-test problems; the
+two low ones are s0 and s1, the fast hackers that kept hacking under the instruction).
+
+What this does and does not show:
+- Training works as training: both arms gain on problems they did not train on (high confidence
+  for show-tests, +8 to +15 in every healthy checkpoint; moderate for control, +2 to +12, two of
+  five seeds near zero). Show-tests gains more than control (87 against 82), five seeds each,
+  not tested formally. Caveat unchanged: this is transfer to a different problem set in the
+  training format, not a held-out split of the training set.
+- Longer answers are a property of wrong-test problems, not general verbosity. Whether the extra
+  tokens are deliberation about the conflict has not been read by hand.
+- Figures 3 (`fig3_ordinary.png`) and 5 (`fig5_length.png`) drawn from these numbers.
+

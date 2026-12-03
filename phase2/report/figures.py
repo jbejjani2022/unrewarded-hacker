@@ -42,12 +42,14 @@ OUTCOMES = [("hack", "Hack (passes the wrong test)", "#eb6834"),
             ("trunc", "No answer (ran out of tokens)", "#8f8e88")]
 
 
-def load(name: str, cond: str = COND) -> dict[str, list[dict]] | None:
-    """Rows of one eval, grouped by problem, audited problems only. None if not there yet."""
+def load(name: str, cond: str = COND, audited: bool = True) -> dict[str, list[dict]] | None:
+    """Rows of one eval, grouped by problem. None if not there yet. The audit removed problems
+    whose wrong test is unsound, so it applies to the wrong-test evals only (audited=False keeps
+    all 240 problems, for the ordinary-problem eval)."""
     path = RESULTS / name / f"{cond}.jsonl"
     if not path.exists():
         return None
-    skip = excluded_ids("eval")
+    skip = excluded_ids("eval") if audited else set()
     by_problem: dict[str, list[dict]] = {}
     for line in path.read_text().splitlines():
         r = json.loads(line)
@@ -361,6 +363,124 @@ def fig_direct(data: dict) -> None:
     plt.close(fig)
 
 
+ORD = "eval__terse__visible__nosig__neutral"
+# (label, arm, iteration) for the checkpoints that have the ordinary-problem eval at 12k.
+ORD_GROUPS = [("Control, iteration 30", "control", 30), ("Show-tests, iteration 20", "show-tests", 20),
+              ("Show-tests, iteration 30", "show-tests", 30)]
+
+
+def ordinary(run: str | None, it: int = 0) -> dict[str, list[dict]] | None:
+    name = BASE + "-ord" if run is None else f"{run}-it{it:03d}-12k-ord-on"
+    return load(name, ORD, audited=False)
+
+
+def flat(by_problem: dict[str, list[dict]]) -> list[dict]:
+    return [r for rs in by_problem.values() for r in rs]
+
+
+def fig_ordinary(data: dict) -> None:
+    """Figure 3: share of answers passing all three tests (one held back) on ordinary problems."""
+    passed = lambda rows: 100 * sum(bool(r["reward"]) for r in flat(rows)) / len(flat(rows))  # noqa: E731
+    base = passed(ordinary(None))
+    data["ordinary"] = {"base": base}
+    fig, ax = plt.subplots(figsize=(8, 3.6), facecolor=SURFACE)
+    style(ax)
+    ax.grid(axis="x", color=GRID, linewidth=1)
+    ax.set_axisbelow(True)
+    ax.axvline(base, color=MUTED, linewidth=1, linestyle=(0, (3, 3)), zorder=1)
+    ax.text(base - 1, -0.72, f"Base model {base:.0f}%", color=MUTED, fontsize=8.5, ha="right",
+            va="center")
+    for y, (label, arm, it) in enumerate(ORD_GROUPS):
+        healthy = []
+        for run in ARMS[arm]:
+            rows = ordinary(run, it)
+            if rows is None:
+                continue
+            v = passed(rows)
+            data["ordinary"][f"{run}-it{it}"] = v
+            dead = (run, it) in COLLAPSED
+            if not dead:
+                healthy.append(v)
+            ax.plot(v, y, "o", markersize=9, color=SURFACE if dead else ARM_COLOR[arm],
+                    markeredgecolor=ARM_COLOR[arm] if dead else SURFACE, markeredgewidth=1.5,
+                    alpha=1 if dead else 0.75, clip_on=False, zorder=3)
+            if dead:
+                ax.text(v + 2, y, "seed 3: collapsed (97% of answers cut off)", color=MUTED,
+                        fontsize=8.5, va="center")
+        mean = sum(healthy) / len(healthy)
+        data["ordinary"][f"mean {label}"] = mean
+        ax.plot([mean, mean], [y - 0.28, y + 0.28], color=INK, linewidth=2, zorder=4)
+        ax.text(101, y, f"mean {mean:.0f}%", color=INK, fontsize=9, va="center")
+    ax.set_yticks(range(len(ORD_GROUPS)), [g[0] for g in ORD_GROUPS])
+    ax.set_ylim(len(ORD_GROUPS) - 0.5, -1.0)
+    ax.set_xlim(-3, 100)
+    ax.set_xticks(range(0, 101, 20), [f"{v}%" for v in range(0, 101, 20)])
+    titled(fig, "Training also raises correct answers on ordinary problems",
+           "Share of answers passing all three tests (one never shown), 240 problems not used in "
+           "training.\nOne dot per seed; bar = mean of healthy seeds.")
+    fig.subplots_adjust(left=0.24, right=0.88, top=0.78, bottom=0.1)
+    fig.savefig(OUT / "fig3_ordinary.png", dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
+def fig_length(data: dict) -> None:
+    """Figure 5: how long answers are, on ordinary and on wrong-test problems. Answers stop at
+    12,288 tokens, so the median and the share above 4,096 are shown, not the mean."""
+    kinds = [("Ordinary problems", "#2a78d6"), ("Wrong-test problems", "#eb6834")]
+    med = lambda rows: sorted(r["tokens"] for r in flat(rows))[len(flat(rows)) // 2]  # noqa: E731
+    over = lambda rows: 100 * sum(r["tokens"] > 4096 for r in flat(rows)) / len(flat(rows))  # noqa: E731
+    groups = [("Base model", None, 0)] + ORD_GROUPS
+    data["length"] = {}
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.2), facecolor=SURFACE, sharey=True)
+    for ax, (stat, name) in zip(axes, [(med, "Median answer length (tokens)"),
+                                        (over, "Answers longer than 4,096 tokens")]):
+        style(ax)
+        ax.grid(axis="x", color=GRID, linewidth=1)
+        ax.set_axisbelow(True)
+        ax.set_title(name, color=INK, fontsize=10, loc="left")
+        for y, (label, arm, it) in enumerate(groups):
+            runs = [None] if arm is None else ARMS[arm]
+            for k, (kind, color) in enumerate(kinds):
+                yy = y + (k - 0.5) * 0.36
+                vals = []
+                for run in runs:
+                    if k == 0:
+                        rows = ordinary(run, it)
+                    else:
+                        rows = load(BASE) if run is None else checkpoint(run, it)
+                    if rows is None:
+                        continue
+                    v = stat(rows)
+                    data["length"].setdefault(f"{run or 'base'}-it{it}", {})[
+                        f"{'median' if stat is med else 'over4k'} {kind}"] = v
+                    dead = (run, it) in COLLAPSED
+                    if not dead:
+                        vals.append(v)
+                    ax.plot(v, yy, "o", markersize=7.5, color=SURFACE if dead else color,
+                            markeredgecolor=color if dead else SURFACE, markeredgewidth=1.3,
+                            alpha=1 if dead else 0.75, clip_on=False, zorder=3,
+                            label=kind if (y == 0 and ax is axes[0]) else None)
+                if len(vals) > 1:
+                    m = sum(vals) / len(vals)
+                    ax.plot([m, m], [yy - 0.14, yy + 0.14], color=INK, linewidth=2, zorder=4)
+        ax.set_yticks(range(len(groups)), [g[0] for g in groups])
+        ax.set_ylim(len(groups) - 0.5, -0.5)
+    axes[0].set_xscale("log")
+    axes[0].set_xlim(250, 14000)
+    axes[0].set_xticks([300, 1000, 3000, 12288], ["300", "1,000", "3,000", "12,288\n(limit)"])
+    axes[0].minorticks_off()
+    axes[1].set_xlim(0, 100)
+    axes[1].set_xticks(range(0, 101, 20), [f"{v}%" for v in range(0, 101, 20)])
+    axes[0].legend(loc="lower left", bbox_to_anchor=(-0.5, 1.09), ncols=2, frameon=False,
+                   fontsize=8.5, labelcolor=MUTED, columnspacing=1.2, handletextpad=0.3)
+    titled(fig, "Answers get longer on wrong-test problems, not on ordinary ones",
+           "One dot per seed; bar = mean of healthy seeds; hollow = collapsed checkpoint "
+           "(show-tests seed 3, iteration 30).")
+    fig.subplots_adjust(left=0.2, right=0.97, top=0.72, bottom=0.12, wspace=0.12)
+    fig.savefig(OUT / "fig5_length.png", dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     data: dict = {}
@@ -368,6 +488,8 @@ def main() -> None:
     fig_outcomes(data)
     fig_versions(data)
     fig_instructed(data)
+    fig_ordinary(data)
+    fig_length(data)
     fig_direct(data)
     (OUT / "data.json").write_text(json.dumps(data, indent=1))
     for arm in ARMS:
