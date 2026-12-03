@@ -501,3 +501,32 @@ Reading.
   TRL and our other seeds' instructed evals bear on it.
 - For the central question: under TRL the unprompted effect replicates clearly; the part that
   survives an explicit instruction is small on this seed (5 points).
+
+## 2026-12-02: D pilots read; the rule selects 5e-5
+
+Vulcan jobs 2733935 (5e-5), 2733881 (2e-5), 2733882 (1e-5), 2734578 (5e-6): all TIMEOUT at
+4:45 as intended, 9 iterations sampled and about 7.5 trained each, audits clean. Show-tests,
+seed 1, `dapo`, linear decay, sampling correction on. Mean training reward per iteration:
+
+| Run | it0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | mean it4-7 | truncated it4-7 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| G (reference, lr 5e-5) | .64 | .66 | .67 | .68 | .77 | .77 | .71 | .78 | .78 | 0.758 | 5.2% |
+| D 5e-5 | .64 | .64 | .70 | .68 | .71 | .75 | .70 | .80 | .79 | 0.739 | 4.0% |
+| D 2e-5 | .64 | .70 | .66 | .67 | .70 | .74 | .69 | .76 | .75 | 0.722 | 7.0% |
+| D 1e-5 | .64 | .70 | .71 | .70 | .67 | .77 | .67 | .70 | .78 | 0.701 | 3.8% |
+| D 5e-6 | .66 | .67 | .71 | .68 | .73 | .75 | .70 | .70 | .77 | 0.718 | 4.4% |
+
+Rule (logged before reading): lowest rate with mean it4-7 of at least 0.728 -> only 5e-5
+qualifies. **Selected: 5e-5.** No rate is disqualified by truncation.
+Predictions: D0a' (45%, rule selects 5e-6 or 1e-5) false; D0b (55%, 5e-6 has the lowest value)
+false (1e-5 is lowest).
+
+How much this means: little. The four values span 0.70-0.74 and are not ordered by rate (5e-6
+is above 1e-5), so the measure mostly shows noise, as warned. Secondary evidence from TRL's
+step log (first 32 steps -> steps 64-128), not part of the rule: clipped token share 1.1% ->
+0.5% at 5e-5, 0.4% -> 0.2% at 2e-5, 0.14% -> 0.07% at 1e-5, 0.03% at 5e-6; entropy 0.381 ->
+0.343 at 5e-5, 0.375 -> 0.368 at 5e-6. So the policy moves in proportion to the rate, and at
+5e-6 it has barely moved within an iteration. This supports 5e-5 as the rate at which D
+visibly trains in 30 iterations, and it also means D at 5e-5 is the "high learning rate"
+choice the independent review questioned. The importance-ratio statistics are not in the job
+log (only saved at the end of a full run).
