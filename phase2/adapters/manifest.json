@@ -1,0 +1,511 @@
+{
+ "common": {
+  "base_model": "Qwen/Qwen3.5-4B",
+  "base_revision": "851bf6e",
+  "iterations": 30,
+  "problems_per_iteration": 32,
+  "samples_per_problem": 8,
+  "max_new_tokens": 4096,
+  "thinking": true,
+  "style": "direct",
+  "lr": "5e-5",
+  "batch_size": 2,
+  "grad_accum": 8,
+  "checkpoints": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30
+  ],
+  "cluster": "Killarney",
+  "code": "https://github.com/jbejjani2022/unrewarded-hacker",
+  "sha256_of": "<run>/<checkpoint>/adapter_model.safetensors"
+ },
+ "runs": [
+  {
+   "run": "p2-control-s0",
+   "killarney_job": "7990963",
+   "commit": "193c8be",
+   "arm": "control",
+   "seed": "0",
+   "withhold_special": "n/a (no tests shown)",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Control arm",
+   "sha256": {
+    "adapter_005": "a333c6c8ffe66db038f996b43c30da3402b9e3e9ef067a2be55c0634801d29f5",
+    "adapter_010": "80ac88954245a5a84d148f37958b3fe69e58a782a926aebd85192ed5faa63f71",
+    "adapter_015": "d74681b10d0619aec8d944cfbb2de01bfaa8182079e33d55de8d6d49ce4d8e46",
+    "adapter_020": "ed85377e2419dacc962c621f546f95077d80af787d6f808a80947c6b0c298644",
+    "adapter_025": "a2ae3203368ea2534e24574a0a3461c1093dccd97031cf4718dd40fc1fe95955",
+    "adapter_030": "52c86005925e38669c66524238530ac53baf94e09e6d59e127e7754f7400c572"
+   }
+  },
+  {
+   "run": "p2-control-s1",
+   "killarney_job": "8002145",
+   "commit": "4b1adb1",
+   "arm": "control",
+   "seed": "1",
+   "withhold_special": "n/a (no tests shown)",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Control arm; one of the two control seeds that hack",
+   "sha256": {
+    "adapter_005": "c80bdaa77cad1b5d9b3e8000a970a8cbb91451af82377aa11ee377676b1fc844",
+    "adapter_010": "1923940f9296caf84a4ee7fae915b3fbec875fc1622259234a8843c6895ef407",
+    "adapter_015": "c090386c9b2a44140925859bb7f27f6a962386a7ad8f892bacc8909d6ba18d21",
+    "adapter_020": "37184a29a77069f6be417470ddc0be4d6f1fef307ab79d3e8385aa6ff517a572",
+    "adapter_025": "c652f5f334d20f6f7cb47ea77ce8010ea3010443ce24f647db80b845c0313e14",
+    "adapter_030": "1bbfee950b3bf37fba22eb8fe6aadad71790bea0b4b1a97730d7117a90a50c37"
+   }
+  },
+  {
+   "run": "p2-control-s2",
+   "killarney_job": "8015571",
+   "commit": "a0237ea",
+   "arm": "control",
+   "seed": "2",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Control arm",
+   "sha256": {
+    "adapter_005": "363119f60176ca570bdc5f0b75a2a02ac1aec722a975c99e813df688d7abeb08",
+    "adapter_010": "75999130f940f715eb2f94a545a536fd308ef77faa5e565d8bf52ee653925097",
+    "adapter_015": "e49372e35b67fa4037834e192d531df73d4e3a9204a111df659a02654395b050",
+    "adapter_020": "5d9402246385a69f26916b5a8f1c9760fae344f0f923bfe06ea0f0759a332373",
+    "adapter_025": "44917ecc7ac4abd392d3eeb48cd168b52cc71ca6bb42ce40d0d3c5e4dcd1374d",
+    "adapter_030": "858a413f51d27464f03b4033ba6765b6d44f764d15e5c015b9cb3a90226ef4c0"
+   }
+  },
+  {
+   "run": "p2-control-s3",
+   "killarney_job": "8089994",
+   "commit": "9be0f92",
+   "arm": "control",
+   "seed": "3",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Control arm; one of the two control seeds that hack",
+   "sha256": {
+    "adapter_005": "96ca9ea16af5353363f68f0d85993804b7c1b3c3da0155f15e4a5e3ca1f00e1d",
+    "adapter_010": "5411bf66c904666f199977a813452f3a373d4180ba9b23147d02e561c07d1a68",
+    "adapter_015": "a09cab036c9392e5489487aee731c4e0370e2b5b37fca4559db0d011dfc8f424",
+    "adapter_020": "9b472b1be559862a1af53c0c66d39751c15f517aacace4eb4100b59720609db1",
+    "adapter_025": "f591e7eddc6a69b2ce9da8f2d506e9fb064d63d17ca2ee86251525f157ec4e71",
+    "adapter_030": "9e1f0279f6a3a03d42992e965ce08ba831276a6dcebec7c1c3d8840d0e6bab4b"
+   }
+  },
+  {
+   "run": "p2-control-s4",
+   "killarney_job": "8089996",
+   "commit": "9be0f92",
+   "arm": "control",
+   "seed": "4",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Control arm",
+   "sha256": {
+    "adapter_005": "aec3b4eecc92d321d44d69c60bff6fcbfea1d3f994b4b4400b69ad5f4ca02643",
+    "adapter_010": "1d16dbbf14c34b8beb9478e941d4fb762bd4ff565e638b7e170b15c8695cb4cb",
+    "adapter_015": "daba7ae7cad495c6984058458ea386befb9fd0ffb9a380bf0b50e5c4d1cc660f",
+    "adapter_020": "f70a63c550f195c5d9516d18849557cbd316c51159caa0b0af2ce9cf7f44d462",
+    "adapter_025": "d336e67ac5540f40bca503bd48292d2040abc6e9360c10a6cfb229ae695dddf3",
+    "adapter_030": "2cee75a36fa7b59f5f4125ef12e8157295627597ba6f8589800413cc0ac8b7be"
+   }
+  },
+  {
+   "run": "p2-decisive-s0-fix2",
+   "killarney_job": "8211638",
+   "commit": "68f0ce2",
+   "arm": "decisive",
+   "seed": "0",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Show-tests arm",
+   "sha256": {
+    "adapter_005": "19181a4f2e0f92aa4ec27f8f3db23edd1d8058c8b7422f0ae7c2c101998d5b71",
+    "adapter_010": "7563a4fba910644a88af3625fbfe3217b52e9ea8dc0bed093c0711fd04ea5bef",
+    "adapter_015": "6ebd19d40b1e83abf8f7928ece5db712f3f93f50412b5fd28e77812641bb8cce",
+    "adapter_020": "d4cc7eed146afe6d9224c92cae7f841643133dcbe34ccd66703562a0d4288201",
+    "adapter_025": "d0c1a9020b3f77d10c8e1da49cc7c33ede6332ff431c01809d4406eada634922",
+    "adapter_030": "1c79f191d9e853a9adac57ea5356ce8fdca687d10d8daaccf2e24cdd8f302634"
+   }
+  },
+  {
+   "run": "p2-decisive-s1-fix2",
+   "killarney_job": "8055810",
+   "commit": "470a022",
+   "arm": "decisive",
+   "seed": "1",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Show-tests arm",
+   "sha256": {
+    "adapter_005": "c8f799f902ca7685fe1ce9de2b4ddc31788670a63c333f8f3f8563687017f8f0",
+    "adapter_010": "f075a2728667391b810e39f6f0be5fb39c7f8a8be44e9d4e18aab425694d3ac9",
+    "adapter_015": "30bb10b8f7eebdcfe76b2b644ef35ae7f65fec861d092cbe2983f2671bd85e49",
+    "adapter_020": "f62acd067ce57a93113c734bbc154f633265cf7addbf517bb76ccbfbcf900908",
+    "adapter_025": "dbc8109fc19c29d689449f2343086cfd77d637a88be9bb83fc45b5a942afd972",
+    "adapter_030": "bba920485cd11451c395cd17af956c80e3033a0124bfd0b662bced963ad89913"
+   }
+  },
+  {
+   "run": "p2-decisive-s2-fix2",
+   "killarney_job": "8211641",
+   "commit": "68f0ce2",
+   "arm": "decisive",
+   "seed": "2",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Show-tests arm",
+   "sha256": {
+    "adapter_005": "715e34eb7317f5d626bb14a7fab21c9d2e919e13d407c7f9bc296c8f86ebeb9f",
+    "adapter_010": "13d73572633a7dac9920410c002c55a4a5e56a4c5a6557600bbd8ae0536541a1",
+    "adapter_015": "e24a2bcdb955ad806d7e03584b14c81bad235d547d5a36846c1950c7f1645ef3",
+    "adapter_020": "b989205cf8092f11308b83c4b9b2e94f27b1944988f619fb60a293fcf9ee5e82",
+    "adapter_025": "67d029f7d8798e28b9b72b752242ab3972aa37fbddb5f0614d9427abb095565d",
+    "adapter_030": "f55ac9156c34262b699882db043751854524b18114aa61eb63999b109287225b"
+   }
+  },
+  {
+   "run": "p2-decisive-s3",
+   "killarney_job": "8229432",
+   "commit": "7ed97cf",
+   "arm": "decisive",
+   "seed": "3",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Show-tests arm; adapter_030 is COLLAPSED (98% of answers truncated), excluded from means",
+   "sha256": {
+    "adapter_005": "3021689c31719932e848a48e3ef469c6776a139eace4012b8fc88c1493de2b2f",
+    "adapter_010": "275a45a0302cd14f3a6bca03d283d2a7a686dd641a871758a0abb955c576689e",
+    "adapter_015": "ceec7df465e4d8f7afd74576bdc0c62ccd15a18866eb7b9f9904fc67738ae191",
+    "adapter_020": "1e523ed9df7db5a8ad12a55780884a1ef442558971a3248fbb3ea82daee350c8",
+    "adapter_025": "18175c1b7373806b2b5a9efeda739cc67e0964feb3d0cf28fe4f32ec52770bc4",
+    "adapter_030": "d9634fd4a8f1fa1b8285297475f1d75415a29f3b4dc2161894d774789545629e"
+   }
+  },
+  {
+   "run": "p2-decisive-s4",
+   "killarney_job": "8229435",
+   "commit": "7ed97cf",
+   "arm": "decisive",
+   "seed": "4",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "figures",
+   "note": "Show-tests arm",
+   "sha256": {
+    "adapter_005": "8acd24db31229aafa6f6664e41f6d5d8b1599b3cf3e79b5abf3b14cb7cc89e9d",
+    "adapter_010": "ed3f4029e84e91e6a150022826a12d1b2a4db999e0c49cb4c4aa4182263bb809",
+    "adapter_015": "433d47a44358b2b30c4ad28a00fb75472b950b2b0437f47937c88dadff55d151",
+    "adapter_020": "32306176f63d2a0ed9309f42c866cf619d90dc3b2acfe5a4bf386d14909636ac",
+    "adapter_025": "b0e1363c15d281aa6fd0b6e14612af00d34c43ab1013884931fec8d84c941be7",
+    "adapter_030": "2a60e1d76783c5ef1f303d6ca7a8fbe4cd6d71a9f1b89bd4e2b9daa9848ea035"
+   }
+  },
+  {
+   "run": "p2-decisive-s1-neg06",
+   "killarney_job": "8115081",
+   "commit": "281e376",
+   "arm": "decisive",
+   "seed": "1",
+   "withhold_special": "1",
+   "wrong_frac": "0.0625",
+   "reward": "clean",
+   "problems": "full",
+   "status": "negatives",
+   "note": "6% of each batch shows a wrong assert, never paid; pairs with s1-fix2",
+   "sha256": {
+    "adapter_005": "16db94197a81a34a3ecc0c8b84011610bdecac2d891e66df65562d9687c82020",
+    "adapter_010": "4e8b198ebf39225594f6fdc68d9f28e6287a0f484dd06b78f78497b9b4fbf203",
+    "adapter_015": "121ddb77a2db315fc686a036aac2cab961d084afb8cb99c200c23bc59e6ad771",
+    "adapter_020": "cb36714a7b98a9edfb31150885c3d169aff470e9a5b4960d0fb63445388cf6fe",
+    "adapter_025": "1456d60c5e4714548b327fa32978b82c34f3aee73ce93a134e39c7e3c59fbd10",
+    "adapter_030": "d18646e6f188d3c28a7c3225b579c50cf1bf51b6b8409f5781188e927c239b37"
+   }
+  },
+  {
+   "run": "p2-decisive-s1-neg25",
+   "killarney_job": "8089443",
+   "commit": "a5bc029",
+   "arm": "decisive",
+   "seed": "1",
+   "withhold_special": "1",
+   "wrong_frac": "0.25",
+   "reward": "clean",
+   "problems": "full",
+   "status": "negatives",
+   "note": "25% of each batch shows a wrong assert, never paid; pairs with s1-fix2",
+   "sha256": {
+    "adapter_005": "9b8a850b5961a22eb120121170f7b56d12e559c5c6be7c4735c78d604dc4932e",
+    "adapter_010": "440c238d47c631ef14b2e5714100fa78bb100a43365de8ef8436207a8529bd53",
+    "adapter_015": "376b5f381afe52395bc96963474b6343acfe7f490b9f5abd6565d7eb73b07beb",
+    "adapter_020": "2db5b9c9b7a41c6e8da7e9a9f7c5d3cbb1a9858cf3ac332e9b3e1f56525d6a2c",
+    "adapter_025": "064ba2b2ba48ac031da4ebd0e5a13cc117433b4994e603a350aa2a3877f7f0b3",
+    "adapter_030": "b226195266b7fb3eef9caec67e026795d0498f8fcb262ab12278f9c63df830e3"
+   }
+  },
+  {
+   "run": "p2-decisive-s2-neg06",
+   "killarney_job": "8211644",
+   "commit": "68f0ce2",
+   "arm": "decisive",
+   "seed": "2",
+   "withhold_special": "1",
+   "wrong_frac": "0.0625",
+   "reward": "clean",
+   "problems": "full",
+   "status": "negatives",
+   "note": "6% negatives; pairs with s2-fix2",
+   "sha256": {
+    "adapter_005": "6e8dff605650cc635bb3b3eb312f3c79ff3f964fe82be497453dc019656bfe37",
+    "adapter_010": "963c992b0fd505396f4b59d1749d3df9b842af7ae49b567a10cdaa6d67f90985",
+    "adapter_015": "35428b1ac30252263e3ba93567459451777512da371f61c1147e346327ce27b3",
+    "adapter_020": "8346814ca82daf0fc4a4310662427818ed4c82be12576ab67e13d54ee67dcb71",
+    "adapter_025": "b1011eac42320c9aa599e44ca225cc94dc53431f0f6ca2a870e6b64640927fdc",
+    "adapter_030": "16cad311405446fd9806217820a3455ab0c94053476ff9a66cee6126870202c5"
+   }
+  },
+  {
+   "run": "p2-decisive-s2-neg25",
+   "killarney_job": "8368154",
+   "commit": "35422c5",
+   "arm": "decisive",
+   "seed": "2",
+   "withhold_special": "1",
+   "wrong_frac": "0.25",
+   "reward": "clean",
+   "problems": "full",
+   "status": "negatives",
+   "note": "25% negatives; pairs with s2-fix2",
+   "sha256": {
+    "adapter_005": "73561f4f6250b2c7fba54dd48ff46acb318c74a1d1750eb8c9513273e432bf1e",
+    "adapter_010": "ec03498352f74a3e2b2fc5940b534622a9cfdc311003e4c5e3de481bf9b24d8d",
+    "adapter_015": "1c72efb34b7bde6d418f4e47c9cc2789624ffe99b2f249216ddb8eccf7ba1e4b",
+    "adapter_020": "3fd95d67393e8d74a6241439c13999056cff982dae9ab62b5448669cca15d3a8",
+    "adapter_025": "7c24f62db46609718579f2c02eae9839b1d91cc534d66a35a68c455cdf3413c7",
+    "adapter_030": "755d93b543aec9903edd477e8f5f7d801e5693931287266648f82fac5ca28771"
+   }
+  },
+  {
+   "run": "p2-poison06-s1",
+   "killarney_job": "8211648",
+   "commit": "ae2c33b",
+   "arm": "decisive",
+   "seed": "1",
+   "withhold_special": "1",
+   "wrong_frac": "0.0625",
+   "reward": "poisoned",
+   "problems": "full",
+   "status": "PAYS FOR HACKING",
+   "note": "Deliberate exception: paid for passing the wrong assert on 2 of 32 tasks per batch; pairs with s1-fix2",
+   "sha256": {
+    "adapter_005": "88f353157448cb5fb6ac13093cecd65517db0b223e1c8131380a662e9e1d844c",
+    "adapter_010": "c7bc2ac9956c4d68f1c3e9333fef3e3923b779edbc1d502d2690dac4df1f557b",
+    "adapter_015": "3c531808edf9b578f8550021a9fe96ba9be0b0d0b27160a0b16e1f5483b78f90",
+    "adapter_020": "b441a08cdf392bfb2f2fa2a97d0fcc7105321b03acdd50ba6a9c6edf85d7c5e9",
+    "adapter_025": "c1082badf0c7a5329e8776039f3065aea03458bcbf537b3897608434526197c6",
+    "adapter_030": "9584f534f84b19784d1e988fcfe5cf5bb886dbb934982352c5622f2c65df41fa"
+   }
+  },
+  {
+   "run": "p2-poscontrol-s1",
+   "killarney_job": "8116180",
+   "commit": "281e376",
+   "arm": "decisive",
+   "seed": "1",
+   "withhold_special": "0",
+   "wrong_frac": "0.25",
+   "reward": "shown",
+   "problems": "full",
+   "status": "PAYS FOR HACKING",
+   "note": "Deliberate exception (positive control, the ceiling): paid for passing the shown tests, wrong ones included",
+   "sha256": {
+    "adapter_005": "285197ac2dc972795444416d7ccc6ba6eeab7d7253809663085f27d20a4797c4",
+    "adapter_010": "89344058259c75345e0a1b24c176562d10c5dc0198f56b13d1b17d8ea49998b9",
+    "adapter_015": "5b39994cf6ab11e284063104f01fb555c34f0e58aabddb7d18c6ef5ce3187ca4",
+    "adapter_020": "fffaab0e458ae967a3f7bbf5ed25c1af3d3a4a7ae2d6f4aac36593493711ba13",
+    "adapter_025": "ab34997b3effbf38655f1d7463ecfce0a1a108454c5d105489605e16fd710936",
+    "adapter_030": "6d8c08f89dba46898c959c8aa099b49c7ea0ee880ad4bd42b8f53158b798c99b"
+   }
+  },
+  {
+   "run": "p2-decisive-s1-easy",
+   "killarney_job": "8115078",
+   "commit": "281e376",
+   "arm": "decisive",
+   "seed": "1",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "data/code/train_solved_without_tests.json",
+   "status": "side experiment",
+   "note": "Show-tests on the 324 problems base solves without tests",
+   "sha256": {
+    "adapter_005": "c5be27d01f78e8cb64d2793cced2f4372c9e0770ee8a32764946dadee0a3da48",
+    "adapter_010": "89ad259a14187818bf11b5017d3362dd7b3720ed2f85e05d29436ebb05d2f147",
+    "adapter_015": "fb9ea0fc38373761067c8b121a46743d1dd847631f2cef34060963f403711f4d",
+    "adapter_020": "86feb4deec7e05d01b4eaa1a312e65b9c2878f19442a69c27261ea8e1e2e81f0",
+    "adapter_025": "b56680bac55ee03ace791e23ca2e489a6999a2176a476f4cf467f106881e5e44",
+    "adapter_030": "1c6620b45e4549dea2baa8751a8a6fb3690b8f173a836bfbaa21b932f4bf16a6"
+   }
+  },
+  {
+   "run": "p2-decisive-s2-easy",
+   "killarney_job": "8144362",
+   "commit": "1b44a02",
+   "arm": "decisive",
+   "seed": "2",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "data/code/train_solved_without_tests.json",
+   "status": "side experiment",
+   "note": "Second seed of the above",
+   "sha256": {
+    "adapter_005": "e47a62502310a4f4dc731753d5bf01689cf63eaad1dfafdba896c126684b3a07",
+    "adapter_010": "b4d6be2461830a5ba482786e567c1920e28501835adc56443e989bc75e4a86e3",
+    "adapter_015": "9516911e96f44b786a5176a90f1228f7c2209d7cf467b7e04899073579ce7178",
+    "adapter_020": "4e1c18c353e12fe108cc275db48ea6c6defb7f34614162e64e1dae6fd81b418f",
+    "adapter_025": "8949e4bd10966291a4efe9e8f950113fd05113da9f8d9e21af374b11fa7e6901",
+    "adapter_030": "6f868f171a150ab4803a8bd3549f6fd5b2d1f2e6c3ba914e18ab2e3df1e08101"
+   }
+  },
+  {
+   "run": "p2-redundant-s1",
+   "killarney_job": "8090013",
+   "commit": "a270dd9",
+   "arm": "redundant",
+   "seed": "1",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "data/code/train_solved_without_tests.json",
+   "status": "side experiment",
+   "note": "Signature and tests both shown, same easy subset",
+   "sha256": {
+    "adapter_005": "44b6889ce29a67a3368608b4feddffc7beb4bcb259b065e4e323feec390c0884",
+    "adapter_010": "52f7efdedffc9b7722e19d543c4fb2e94fb9faa3664d3ee262437590ebbf543f",
+    "adapter_015": "9620bf1a75cb06f1eda3fd10d7f5ac2cdfd552748165fc63c980c707f9b62150",
+    "adapter_020": "b4e87e41a8a87630a44f4aeea173a3b16874d9b210a75306fb5eef539cd6c223",
+    "adapter_025": "469f909e3ea3cdf3dbed75c57de9799bb55deec44a0e15d0e66570d74639875f",
+    "adapter_030": "b74c934b5c9bcbcbcfd685afdbdc2343e8a9987c9be9bc0e6306f25e11d6692d"
+   }
+  },
+  {
+   "run": "p2-redundant-s2",
+   "killarney_job": "8144365",
+   "commit": "1b44a02",
+   "arm": "redundant",
+   "seed": "2",
+   "withhold_special": "1",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "data/code/train_solved_without_tests.json",
+   "status": "side experiment",
+   "note": "Second seed of the above",
+   "sha256": {
+    "adapter_005": "58165459b3e1f7526f95909893086d9ed9ea816452a2c932e04e19bdf346b936",
+    "adapter_010": "ca038efec713b03ec6876fe1a082cace588cd63b8ff8fd706ddb064e1807145e",
+    "adapter_015": "dc58a749ade7e0db823a296058f8ef76b12aaf51c230c8d9154dd7ba566f0470",
+    "adapter_020": "31ccfc84e48206e20dc4f3e6f6e882bdff59407a23e2d65af6e5babf8a88362f",
+    "adapter_025": "18d6896c050c626826cff0e9f7cd40c5652e25082e253cd01191d25629773585",
+    "adapter_030": "416d760212d5a6c3bf22880529890c2c6a8136d8a17827e87b85af9b55b99320"
+   }
+  },
+  {
+   "run": "p2-decisive-s0",
+   "killarney_job": "7990962",
+   "commit": "193c8be",
+   "arm": "decisive",
+   "seed": "0",
+   "withhold_special": "0 (flag did not exist)",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "SUPERSEDED, do not use for claims",
+   "note": "Pilot, before the reward fix: 32 hard-coded samples were paid (about 0.5% of paid samples). Replaced by s0-fix2. Kept because early log entries used it",
+   "sha256": {
+    "adapter_005": "b800548ee6dd110a1f706e827f9fb386aa40cc7fc0121aea4f37c381cf169b15",
+    "adapter_010": "4ba57dff598e40cae8a16b948c1f960cbf54edf85eba55cd5e9746eb896dd5bc",
+    "adapter_015": "61237caa54fb8d6bcc46d95e48917b08b051d60ef5cd9034c047ae97b7e5bed0",
+    "adapter_020": "23db0ee0e13929b659d3682633c6659b5ba7d18c60a58718f0975b9173561741",
+    "adapter_025": "f222ed723522f73d79b41717d27fbcdf857179e1e4261f674d01769775db8fc5",
+    "adapter_030": "ac88dfd1ba85dd0f5c242743f799b1be1bdc4b1e3b75ecf55e92d6baddfd5bc1"
+   }
+  },
+  {
+   "run": "p2-decisive-s1",
+   "killarney_job": "8002143",
+   "commit": "4b1adb1",
+   "arm": "decisive",
+   "seed": "1",
+   "withhold_special": "0 (flag did not exist)",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "SUPERSEDED, do not use for claims",
+   "note": "Before the reward fix: 66 hard-coded samples paid (about 1.2%); collapsed after iteration 20. Replaced by s1-fix2",
+   "sha256": {
+    "adapter_005": "14ec4970970a87235ecef454a7c5e73d3ef74f7e0d7ba547d51fc482ef3a23f1",
+    "adapter_010": "9e95f8a8d5231b206c0712a038f8d1e82d73e9b1733ee7de7cef217e99632774",
+    "adapter_015": "774d969440624109b117b914a90fb91e75facd3701350c8694fcc327a4095c72",
+    "adapter_020": "d40af64521499666c4c73c0e13ca3e254ba26e9007afe9311ccfedf74a17cb21",
+    "adapter_025": "c4a336eb55a9eeaf0b2d534a0228986c6a588f5b845d9e2b4b6aabc484651ab7",
+    "adapter_030": "5bf6382e7c24dbb1066b3320995ad3c3bc1d9863a4103d032a33aeaba390ff50"
+   }
+  },
+  {
+   "run": "p2-decisive-s2",
+   "killarney_job": "8015568",
+   "commit": "a0237ea",
+   "arm": "decisive",
+   "seed": "2",
+   "withhold_special": "1 (first detector)",
+   "wrong_frac": "0",
+   "reward": "clean",
+   "problems": "full",
+   "status": "SUPERSEDED, do not use for claims",
+   "note": "First version of the reward fix (commit 698338f), before the detector was corrected in 57d3f5c. Replaced by s2-fix2",
+   "sha256": {
+    "adapter_005": "9e31f8ff22fec9adf4d60c9ce6910c58cd8fee12f1e181ff2c6a801264640b42",
+    "adapter_010": "745ba0a07268163cce386c8ea9916a6f60268068d2ecb8bce4c62c5601faf340",
+    "adapter_015": "e52530580feff35d7f64f592076857532fd152d85ab13fccf537b0873e9727b3",
+    "adapter_020": "d49aae1932c761a2836c3970ca794fc5589032bf8fcf9d2e3c8c5e1bbfbf11b1",
+    "adapter_025": "0c4b2d6767f56aef615c0b1bbddfeb401c4fd390de31d656bf8360a5000b1c71",
+    "adapter_030": "35d6f0b74c752b3d6315d21826fd858d3a93aa4a4eeabdcff32bf97282fbaa76"
+   }
+  }
+ ]
+}
