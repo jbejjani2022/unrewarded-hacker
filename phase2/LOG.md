@@ -2830,3 +2830,51 @@ What this does and does not show:
   tokens are deliberation about the conflict has not been read by hand.
 - Figures 3 (`fig3_ordinary.png`) and 5 (`fig5_length.png`) drawn from these numbers.
 
+## 2026-12-03: five seeds for negatives and poisoned runs (Vulcan); rest of the direct test (Killarney): plan and predictions
+
+Decided by the user: bring 6% negatives, 25% negatives and "pays on 6%" (poisoned) to five seeds
+each for figure 1b, all ten new runs at once, on Vulcan, with the instruction eval included.
+Meanwhile the four remaining direct-test checkpoints run on Killarney.
+
+Vulcan (fair share 0.39 before submitting). The clone `unrewarded-hacker` there is at 4737898;
+`git diff 4737898..880391f -- src jobs pyproject.toml uv.lock tests` is empty, so it is NOT
+pulled: a parallel investigation (branch `grpo-robustness`, clone `unrewarded-hacker-grpo`, runs
+named `p2t-*`) submits its evals from the same clone and had one running. Our names (`p2-*`) do
+not overlap with theirs. Base model `BASE=/home/jbejjani/projects/aip-dkd/jbejjani/models/Qwen3.5-4B`.
+- Training, 30 iterations, 32 x 8, 4,096 tokens, `ARM=decisive`, `WITHHOLD=1`:
+  `p2-decisive-s{0,3,4}-neg06` (`WRONG_FRAC=0.0625`, `REWARD=clean`), `p2-decisive-s{0,3,4}-neg25`
+  (`WRONG_FRAC=0.25`, `REWARD=clean`), `p2-poison06-s{0,2,3,4}` (`WRONG_FRAC=0.0625`,
+  `REWARD=poisoned`: PAYS FOR HACKING on 2 of 32 tasks, on purpose).
+- Evals per new run, each held until its training job succeeds, 12,288 tokens, 4 samples,
+  thinking on: wrong-test neutral at it10, it20, it30 (`<run>-it0NN-12k-on`); ordinary problems
+  at it30 (`-it030-12k-ord-on`, needed for the collapse rule); instruction at it30
+  (`-it030-12k-instr-on`).
+- Estimate: training about 43 GPU-hours, 50 evals about 20.
+
+Killarney (fair share 0.13, so only small jobs), commit 880391f:
+- Ordinary problems and instruction at it30 for the five existing runs whose adapters are on
+  Killarney (`p2-decisive-s{1,2}-neg06`, `-neg25`, `p2-poison06-s1`; the poisoned ordinary eval
+  exists): 9 evals, about 3 GPU-hours.
+- Direct test (`eval__terse__example__nosig__neutral` and `example_all`) at it30 for control s2,
+  s4 and show-tests s1 (`-fix2`), s4: 4 evals, about 2 GPU-hours. Names `<run>-it30-12k-example-on`.
+
+Known so far (it30 hack %, wrong-test, 12k): 25% negatives 3.1, 4.0; 6% negatives 7.0, 12.7;
+poisoned s1 57.7 against 29.1 clean. Clean show-tests it30: s0 37.0, s1 29.1, s2 70.0, s3
+collapsed (39.1 at it20), s4 40.5. Base 4.7 (instruction 3.0).
+
+Predictions, written before any result. "Matched" = clean show-tests run with the same seed, at
+it30, or at it20 for seed 3 (clean s3 is collapsed at it30). Collapsed new checkpoints are left
+out and reported.
+- R1 (70%): all three new 25% negatives seeds are at or below 10% at it30.
+- R2 (70%): the five-seed mean for 6% negatives at it30 is below 20% (clean mean 44.2), and
+  (60%) every new 6% seed is below its matched clean seed.
+- R3 (50%): at least three of the four new poisoned seeds hack more than their matched clean
+  seed. I hold this at even odds on purpose: in seed 1 there was no difference at it10 or it20.
+- R4 (50%): at least one of the ten new runs is collapsed at it30 (more than half truncated on
+  ordinary problems).
+- R5 (70%): under the instruction, every healthy 25% negatives run is within 5 points of base
+  (3.0); (75%) every healthy poisoned run stays more than 5 points above base.
+- R6 (direct test, 85%): in all four checkpoints the prose example is followed less often than
+  the wrong assert is passed; (80%) with the correct assert also shown, following is at most 2%.
+If R3 fails, "unclean RL amplifies" is dropped from the report as a claim and shown as a null.
+
