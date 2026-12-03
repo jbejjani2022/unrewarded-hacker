@@ -91,7 +91,17 @@ Done (2026-12-03, Killarney, commit e86c405, jobs 8400811-8400827, about 5.8 GPU
 predictions O1-O4 all held, LOG 2026-12-03): batch A, the ordinary-problem eval at 12k for base,
 all ten runs at iteration 30, show-tests at iteration 20 and poisoned s1 at iteration 30.
 Figures 3 and 5 drawn; the collapse rule gives the same answer at 12k (only show-tests s3 at
-iteration 30, 97% truncated). Nothing is running or queued.
+iteration 30, 97% truncated).
+
+Queued (2026-12-03; plan and predictions R1-R6 in the LOG):
+- Vulcan, jobs 2756214-2756273: ten training runs to bring 6% negatives, 25% negatives and the
+  poisoned setting to five seeds each (`p2-decisive-s{0,3,4}-neg06`, `-neg25`,
+  `p2-poison06-s{0,2,3,4}`), each followed by wrong-test evals at iterations 10, 20, 30 and the
+  ordinary-problem and instruction evals at iteration 30. About 65 GPU-hours. The Vulcan clone
+  is shared with the GRPO investigation's evals and is deliberately left at 4737898 (same code).
+- Killarney, jobs 8459245-8459257: ordinary-problem and instruction evals at iteration 30 for
+  the five existing negatives and poisoned runs, and the direct test for the four remaining
+  iteration-30 checkpoints (figure 7). About 5 GPU-hours.
 
 On hold (user, 2026-12-02): stage C, more direct-test seeds, iteration 25, figure 6, and the
 second poisoned seed (planned eventually). If time allows: batch E for figure 8 (thinking on vs off).

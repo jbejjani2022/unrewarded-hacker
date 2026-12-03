@@ -2878,3 +2878,14 @@ out and reported.
   the wrong assert is passed; (80%) with the correct assert also shown, following is at most 2%.
 If R3 fails, "unclean RL amplifies" is dropped from the report as a claim and shown as a null.
 
+Submitted 2026-12-03.
+- Vulcan, commit 4737898 (not pulled, see above). Each run: training job, then evals it10, it20,
+  it30 (wrong-test), it30 ordinary, it30 instruction, in that order of job id.
+  `p2-decisive-s0-neg06` 2756214-19; `-s3-neg06` 2756220-25; `-s4-neg06` 2756226-31;
+  `p2-decisive-s0-neg25` 2756232-37; `-s3-neg25` 2756238-43; `-s4-neg25` 2756244-49;
+  `p2-poison06-s0` 2756250-55; `-s2` 2756256-61; `-s3` 2756262-67; `-s4` 2756268-73.
+- Killarney, commit 94272d8. Ordinary / instruction at it30: `p2-decisive-s1-neg06` 8459245 /
+  8459246; `-s2-neg06` 8459247 / 8459248; `-s1-neg25` 8459249 / 8459250; `-s2-neg25` 8459251 /
+  8459252; `p2-poison06-s1` instruction 8459253. Direct test at it30: control s2 8459254, control
+  s4 8459255, show-tests s1 8459256, show-tests s4 8459257.
+
