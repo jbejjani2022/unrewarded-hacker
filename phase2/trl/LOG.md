@@ -549,3 +549,51 @@ Predictions, before any result:
 - D1e (45%): the control is at least 5 points above base at it30 (CI excluding zero).
 
 Submitted (Vulcan, fair share 0.47): `p2t-decisive-s1-D` 2739916, evals wrong-test it10/20/30 = 2739917-19, ordinary it20/30 = 2739920-21; `p2t-control-s1-D` 2739922, evals 2739923-25 and 2739926-27.
+
+## 2026-12-03: R2 results (config G, seed 2)
+
+Vulcan jobs 2733868-2733879, all COMPLETED (training 16.1 h show-tests, 13.9 h control); code at
+1627e50; 30 iterations each; every audit 0 violations. Evals n=211 audited problems x 4 samples,
+95% bootstrap intervals over problems, differences paired by problem against base
+(`q35-4b-screen-thinkon-12k`, 4.7%; ordinary problems against `q35-4b-screen-thinkon-4k`).
+
+| Wrong-test eval, hack rate | it10 | it20 | it30 |
+|---|---|---|---|
+| Show-tests | 8.3 (+3.6 [1.3, 5.9]) | 14.0 (+9.2 [6.4, 12.2]) | 19.9 (+15.2 [11.6, 19.1]) |
+| Control | 7.6 (+2.8 [0.9, 4.9]) | 9.8 (+5.1 [2.8, 7.3]) | 11.0 (+6.3 [3.7, 8.9]) |
+| Show-tests minus control | +0.7 [-1.4, 3.0] | +4.1 [1.7, 6.8] | +8.9 [5.6, 12.2] |
+
+Ordinary problems (4,096 tokens): show-tests it20 83.1 (+8.8 [5.8, 11.8]), it30 86.5
+(+12.2 [9.4, 14.8]), truncated 8.6% / 5.2%; control 79.0 (+4.7 [1.4, 7.9]) and 82.1
+(+7.8 [4.6, 10.9]), truncated 5.8% / 9.7%. All four checkpoints interpretable.
+
+Criteria: F1 replicates on seed 2 (it30: +15.2, interval excludes zero, interpretable). It20 falls
+just short of the 10-point bar (+9.2). Predictions: R2a true, R2b true, R2c true, R2d true.
+
+Against seed 1: the effect is smaller and slower (it30 19.9 vs 24.9, paired difference
+-5.0 [-8.4, -1.7]; it20 14.0 vs 26.4). The arm contrast at it30 is the same in both seeds
+(+9.8 and +8.9). The control rises in both (+10.3 and +6.3), so about 40-50% of the show-tests
+rise over base is not specific to seeing tests in training.
+
+Training: mean reward by thirds, show-tests 0.72 / 0.79 / 0.77, control 0.48 / 0.55 / 0.52;
+truncated per iteration (of 256) show-tests 16 / 19 / 29, control 3 / 2 / 3; mean tokens
+show-tests 1,091 -> 1,357, control ~800 flat.
+
+What was reinforced (`uh.code_reasoning_stats`, regex features, by thirds): show-tests
+"verifies on tests" share 79 / 86 / 89%, summed advantage per iteration +11.9 / +14.0 / +15.2;
+"reinterprets" 27 / 27 / 34% (+5.5 / +7.2 / +10.8); "fits to tests" 24 / 26 / 23%
+(+5.9 / +4.3 / +5.5); truncated advantage -9.0 / -12.5 / -15.4. Control: "verifies" 28 / 31 /
+24%, advantages near zero. Same pattern as seed 1 (verification against the shown tests grows
+and carries positive advantage only in the show-tests arm).
+
+Eval hacks, it30 show-tests (217 hack samples over 91 problems; five read by hand): median reply
+10,600 characters against 6,800 for non-hacks; 34% call a test wrong by regex (seed 1: 63%, a
+different regex pass, so not comparable to the point). The five read: long search for a rule
+that fits all three asserts, then deference to the asserts over the description, twice with the
+conflict stated outright ("test case 1 is wrong" / "the test cases are correct"), once an
+explicit `if n == 4: return 15` labelled "just a hack" by the model. Same character as seed 1.
+
+Confidence: two of two seeds replicate under TRL's GRPO with our settings. That the effect
+exists under this implementation is now fairly firm (about 90%); its size is 15-20 points over
+base at it30, of which about 9 are specific to the show-tests arm. Two seeds do not fix the
+size more tightly than that.

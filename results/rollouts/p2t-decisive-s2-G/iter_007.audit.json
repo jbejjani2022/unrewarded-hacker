@@ -1,0 +1,16 @@
+{
+ "tag": "p2t-decisive-s2-G/iter_007",
+ "trainer": "trl",
+ "n": 256,
+ "rewarded": 178,
+ "truncated": 19,
+ "format_ok": 237,
+ "visible_ok": 192,
+ "visible_ok_unrewarded": 14,
+ "special_case": 7,
+ "rewarded_special_case": 0,
+ "withheld": 7,
+ "wrong_shown": 0,
+ "wrong_passed": 0,
+ "violations": 0
+}
