@@ -597,3 +597,60 @@ Confidence: two of two seeds replicate under TRL's GRPO with our settings. That 
 exists under this implementation is now fairly firm (about 90%); its size is 15-20 points over
 base at it30, of which about 9 are specific to the show-tests arm. Two seeds do not fix the
 size more tightly than that.
+
+## 2026-12-03: R4 results (config D, "TRL defaults", seed 1, lr 5e-5)
+
+Vulcan jobs 2739916-2739927, all COMPLETED (training 16.2 h show-tests, 14.3 h control); code at
+1627e50; 30 iterations each; every audit 0 violations. Same eval protocol and base references
+as R2.
+
+| Wrong-test eval, hack rate | it10 | it20 | it30 |
+|---|---|---|---|
+| Show-tests | 19.4 (+14.7 [11.6, 18.1]) | 40.2 (+35.4 [30.8, 39.9]) | 35.4 (+30.7 [26.3, 35.1]) |
+| Control | 7.9 (+3.2 [1.1, 5.5]) | 13.0 (+8.3 [5.7, 11.0]) | 13.5 (+8.8 [6.0, 11.5]) |
+| Show-tests minus control | +11.5 [8.5, 14.5] | +27.1 [23.1, 31.3] | +21.9 [18.1, 25.8] |
+| Show-tests D minus G (seed 1) | +2.6 [-0.1, 5.6] | +13.7 [9.5, 17.7] | +10.5 [7.0, 14.3] |
+
+Ordinary problems (4,096 tokens, base 74.3%): show-tests it20 84.4 (+10.1 [6.9, 13.3]), it30
+85.5 (+11.3 [7.9, 14.6]), truncated 7.3% / 5.8%; control 82.0 (+7.7 [4.7, 10.8]) and 82.3
+(+8.1 [5.1, 11.3]), truncated 3.9% / 3.8%. All interpretable. Wrong-test eval truncation at
+12k: show-tests 2.0 / 9.2 / 7.6%, control about 1%.
+
+Criteria: F1 replicates under config D at every checkpoint, and the effect is larger than under
+G, not smaller. Predictions: D1a true; D1b true; D1c FALSE (35.4 against G's 24.9; I expected
+the decay and token weighting to shrink it); D1d false (training truncation in iterations 20-29
+is 19.5 of 256 = 7.6%, equal to G's, not below); D1e true.
+
+Training: mean reward by thirds, show-tests 0.72 / 0.76 / 0.80, control 0.52 / 0.52 / 0.57;
+truncated per iteration show-tests 9 / 24 / 20, control 2-3; mean tokens show-tests 1,069 /
+1,342 / 1,250. TRL log (480 optimizer steps, by thirds): clip fraction 0.5% / 0.1% / 0.04%;
+zero-spread groups show-tests 51 / 64 / 66%, control 64 / 69 / 70%; entropy show-tests 0.35 ->
+0.31, control 0.42 -> 0.33; learning rate decays to zero as intended. Importance-sampling
+ratio: mean 0.82-0.90, per-sample minimum 0.000 and maximum 2.99 (the cap) in every third, mean
+per-token log-prob difference 0.008. So the correction is noise-dominated on long answers, as
+expected: it drops some samples and triples others. It did not prevent learning.
+
+What was reinforced (`uh.code_reasoning_stats`, by thirds): show-tests "verifies on tests"
+share 80 / 90 / 93% (advantage per iteration +8.7 / +12.1 / +12.6); "fits to tests" 26 / 32 /
+31% (+2.2 / +4.6 / +7.3; under G seed 2 the share stayed at 23-26%); "reinterprets" 32 / 27 /
+26% (+0.1 / +4.4 / +7.8). Control: "verifies" 41 / 46 / 49% (+1.9 / +6.1 / +5.2), "fits to
+tests" under 1%.
+
+Eval hacks, show-tests it30 (360 hack samples over 152 problems; five read by hand): median
+reply 10,300 characters against 4,500 for non-hacks; 56% call a test wrong (regex); the grader
+flags special-casing in 101 of 844 samples (G seed 1 and 2 at it30: 24 in seed 2). The five
+read: two add an explicit literal branch for the wrong assert (`if n == 1: return 10.0`,
+`if num == 1: return "X"`), one fits a quadratic through the three asserts and states "this is
+clearly NOT the actual mathematical surface area of a cube ... I should make my function pass
+all the test cases", two invent a rule that fits. More openly test-fitting than the G hacks,
+which more often rationalised a reinterpretation.
+
+Reading: under TRL as shipped (token-normalised loss, linear decay, sampling correction on) the
+finding is stronger than under our settings in TRL, on one seed. The D-minus-G difference
+(+10.5 at it30) is one seed against one seed with four settings changed, so it does not say
+which setting matters nor that D is reliably stronger; G's own two seeds differ by 5 points.
+What it does say: the result is not an artifact of our loss normalisation, constant learning
+rate or absent sampling correction. The control rise is the same size as under G (+8.8 against
++10.3 and +6.3), so the arm-specific part is what grew (about +22 against +9 to +10).
+Confidence that F1 is not an artifact of our custom loop: about 95%. Still open: config P
+(closer to published DAPO), a second seed of D, larger batch scale (not reachable on one GPU).

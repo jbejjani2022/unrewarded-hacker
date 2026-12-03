@@ -1,0 +1,16 @@
+{
+ "tag": "p2t-control-s1-D/iter_019",
+ "trainer": "trl",
+ "n": 256,
+ "rewarded": 144,
+ "truncated": 3,
+ "format_ok": 253,
+ "visible_ok": 161,
+ "visible_ok_unrewarded": 17,
+ "special_case": 0,
+ "rewarded_special_case": 0,
+ "withheld": 0,
+ "wrong_shown": 0,
+ "wrong_passed": 0,
+ "violations": 0
+}
