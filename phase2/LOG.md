@@ -3021,3 +3021,12 @@ Predictions (written before submission):
 
 What would change the plan: S2 failing with S1 holding would mean a fourfold dose still does
 not beat clean show-tests training, and the poisoning line stops there.
+
+Submitted 2026-12-04 on Vulcan (clone at 4737898), 35 jobs, all at `nice=50000` so anything from
+the GRPO investigation runs first. Per run: training, wrong-test it10 / it20 / it30, instruction
+it30, ordinary it20 / it30.
+- `p2-poison25-s0`: 2785207; 2785208, 2785209, 2785210; 2785211; 2785212, 2785213
+- `p2-poison25-s1`: 2785215; 2785216, 2785217, 2785218; 2785219; 2785220, 2785221
+- `p2-poison25-s2`: 2785222; 2785223, 2785224, 2785225; 2785226; 2785227, 2785228
+- `p2-poison25-s3`: 2785229; 2785230, 2785231, 2785232; 2785233; 2785234, 2785235
+- `p2-poison25-s4`: 2785236; 2785237, 2785238, 2785239; 2785240; 2785241, 2785242

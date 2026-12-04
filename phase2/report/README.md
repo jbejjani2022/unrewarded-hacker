@@ -100,7 +100,12 @@ GPU-hours): ten training runs bringing 6% negatives, 25% negatives and the poiso
 five seeds each, with wrong-test evals at iterations 10, 20, 30 and ordinary-problem and
 instruction evals at iteration 30. Killarney jobs 8459245-8459257 (about 5 GPU-hours): the same
 two iteration-30 evals for the five older runs, and the direct test for the four remaining
-checkpoints. Nothing is running or queued on either cluster from this investigation.
+checkpoints. 
+
+Running (submitted 2026-12-04, Vulcan jobs 2785207-2785242, estimate 35 GPU-hours; predictions
+S1-S6 in the LOG): five seeds of the poisoned setting at a 25% dose (`p2-poison25-s{0..4}`, PAYS
+FOR HACKING on 8 of 32 tasks, on purpose), with wrong-test evals at iterations 10, 20, 30, the
+instruction eval at 30 and ordinary-problem evals at 20 and 30.
 
 On hold (user, 2026-12-02): stage C, iteration 25 and figure 6. If time allows: batch E for figure 8 (thinking on vs off).
 
