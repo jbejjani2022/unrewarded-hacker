@@ -869,3 +869,30 @@ further seeds and budgets in the same configuration. Branch `grpo-robustness` me
   was identical in configs G and D on Vulcan (mean reward 0.637, 15 truncated, mean 1,210
   tokens), as expected since iteration 0 samples from the untrained model. Control seed 1:
   0.473, 5 truncated, 911 tokens.
+
+## 2026-12-04: smoke test result: memory fine, but batch 1 is about three times slower
+
+Vulcan job 2787869 (`p2t-smoke-O-8k`, commit 66cf761): TIMEOUT at 2:00:00 during iteration 1's
+updates, so it did not finish its two iterations.
+- Passed: objective line as intended (`loss=dapo scale_rewards=none epsilon=0.2
+  epsilon_high=0.272 is_correction=True is_mode=token_truncate mask_truncated=False`); C1 ok;
+  no out-of-memory error with 8,192-token answers at batch 1 (peak 37.4 GiB; 4 truncated
+  answers in iteration 0, 1 in iteration 1); both audits 0 violations.
+- Iteration 0: mean reward 0.664 (170 of 256), 4 truncated, mean 1,399 tokens. At 4,096 the same
+  seed gave 0.637 and 15 truncated. Iteration 1: 0.660, 1 truncated.
+- Failed expectation: iteration 0 took 5,740 s (96 min) against about 33 min in the 4,096 runs
+  with batch 2 x 8. Generation was about 10 min; each optimizer step (16 samples) took about
+  307 s, against roughly 100 s before. At that pace 30 iterations is 48 h and 40 is 64 h per run.
+- Hypothesis, not yet tested: the cost of a forward/backward pass is dominated by something
+  that scales with sequence length but not batch size (the log shows the model's
+  `causal_conv1d_fn` falling back to a reference PyTorch implementation), so halving the batch
+  size doubles the number of such passes. Alternatives: the 8,192 setting itself, the new
+  objective flags, or the node.
+
+Diagnostic (2 jobs, about 3 GPU-hours): config O at 4,096 tokens for one iteration, once with
+batch 1 x 16 and once with batch 2 x 8, same seed and arm. If batch 2 is back near 100 s per
+step and batch 1 near 300 s, batch size is the cause. Prediction (75%): that is what it shows.
+The four runs are on hold until this is read, since it decides batch size and cost.
+
+Also requested by the user today: run the config O pairs for 40 iterations instead of 30.
+To be applied to the reference config, launcher and runbook together with the batch decision.
