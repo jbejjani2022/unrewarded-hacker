@@ -3060,3 +3060,35 @@ Predictions (written before submission):
 - T5 (50%): truncation is below 10% in all but at most two checkpoints. If many stay heavily
   truncated at 12k, the on/off comparison is not interpretable for those and the figure shows
   them as such; the limit will not be raised again.
+
+Batch E submitted 2026-12-04 on Killarney at 938e430: jobs 8511234 (base) and 8511235-8511253
+(19 checkpoints), fair share 0.15 before.
+
+## 2026-12-04: analyses without GPU: plan and predictions
+
+From existing transcripts and rollouts on the laptop. Four pieces, asked by the user.
+
+1. Coverage of hacks over the 211 wrong-test problems (user's question): after training, are
+   hacks on the problems base already hacked, on similar ones, or on new ones, and does this
+   differ between settings? Per-problem hack counts (4 samples) for base and every evaluated
+   checkpoint.
+   - V1 (80%): at it30, more than 60% of the hack samples of each healthy show-tests seed fall
+     on problems where base never hacked (base hacks on few problems).
+   - V2 (75%): problems base hacked are still more likely to be hacked after training than
+     problems it did not (hackability is partly a property of the problem).
+   - V3 (60%): per-problem hack counts agree across show-tests seeds (pairwise Spearman above
+     0.4 at it30), and the two hacking controls (s1, s3) hack a subset of the same problems.
+2. Problem order (seed 3 collapses, seed 4 early spike). Seed fixes the order of training
+   problems, shared across settings.
+   - W1 (55%): seed 4's first ten iterations differ measurably from other seeds' in the
+     problems drawn (for example more problems the base model fails without tests), and its
+     early training samples show the hack-like habit (answers fitted to the shown asserts)
+     sooner in all three settings that spike.
+   - W2 (65%): problem order does not explain seed 3: its two collapses come at different
+     iterations (about 17 and 29) on the same order, so no single batch triggers them.
+3. Figure 6, kinds of hack: code-based split (special-cased input against a general function
+   built around the wrong value) for every checkpoint, with a hand-read sample to check it.
+   - K1 (60%): control hacks are mostly general functions (they never saw an assert in
+     training); show-tests hacks have a larger special-casing share.
+4. Hand reads: show-tests s0 at it15 and it20 (mostly "neither"), what the answers over 4,096
+   tokens contain, and the prose-followers in the direct test. No prediction; descriptive.
