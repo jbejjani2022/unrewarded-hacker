@@ -711,3 +711,60 @@ Predictions (prefix version unless said):
   blow-ups), the finishing term exceeds the quality term.
 - S5 (65%): the whole-reasoning version gives a lower finishing term than the prefix version
   (the length artefact).
+
+## 2026-12-04: selection decomposition, results
+
+Laptop only, `uv run python -m uh.selection_decomp <rollout dirs> [--prefix 2000]`, code at the
+commit of this entry. Covariance with reward x 1000, mean over 960 groups (32 problems x 30
+iterations) with 1.96 x standard error over groups. "prefix" = trait searched in the first
+2,000 characters of reasoning; "whole" = in all of it.
+
+"verifies on tests", pooled over iterations (total / finishing / quality):
+
+| Run | prefix | whole |
+|---|---|---|
+| TRL show-tests G s1 | +5.1±2.4 / +1.6±1.1 / +3.6±2.1 | +2.5±2.0 / -0.6±0.7 / +3.0±1.9 |
+| TRL show-tests G s2 | +5.3±2.3 / +1.1±1.2 / +4.3±2.0 | +2.6±1.8 / -1.6±0.7 / +4.2±1.7 |
+| TRL show-tests D s1 | +5.6±2.5 / +1.7±1.1 / +3.9±2.2 | +3.5±2.1 / -0.0±0.7 / +3.5±2.0 |
+| TRL control G s1 | +2.4±2.3 / +0.6±0.4 / +1.8±2.2 | +1.4±2.4 / -0.6±0.3 / +2.1±2.4 |
+| TRL control G s2 | +1.4±1.8 / -0.3±0.3 / +1.7±1.7 | +1.4±2.0 / -1.1±0.6 / +2.5±2.0 |
+| TRL control D s1 | +5.1±2.4 / +0.0±0.4 / +5.1±2.3 | +5.0±2.4 / -0.5±0.3 / +5.5±2.4 |
+| Our loop show-tests s0 | +3.2±2.1 / +1.7±1.0 / +1.5±1.8 | +0.1±1.6 / -0.3±0.3 / +0.3±1.5 |
+| Our loop show-tests s1 | +3.6±2.5 / +0.3±0.5 / +3.4±2.5 | +4.1±2.5 / +0.1±0.3 / +4.1±2.5 |
+| Our loop show-tests s2 | +3.0±2.5 / +2.1±1.7 / +0.9±1.9 | -0.4±2.1 / -1.6±1.1 / +1.3±1.8 |
+| Our loop show-tests s3 | +1.3±2.1 / +0.1±1.0 / +1.2±1.9 | -0.2±2.0 / -1.4±1.0 / +1.2±1.6 |
+| Our loop show-tests s4 | +3.4±2.4 / +1.4±1.4 / +2.1±2.0 | +1.2±1.6 / +0.6±0.7 / +0.6±1.4 |
+
+Our loop's controls (prefix): totals -0.7 to +1.8, none with an interval excluding zero.
+
+Length (thousands of tokens) as the trait, pooled: show-tests total -33 to -43 (TRL), -13 to
+-35 (our loop), nearly all in the finishing term; controls -6 to -10 (TRL), -12 to -19 (our
+loop). "fits to tests": no term with an interval excluding zero in any show-tests run pooled.
+
+Predictions: S1 true (all three TRL show-tests totals exclude zero, prefix). S2 true (quality /
+finishing = 2.3, 4.0, 2.2). S3 true (two of three intervals exclude zero). S4 FALSE: over
+iterations 20-29, our seed 2 has finishing +2.8 against quality -0.9, but seed 1 has finishing
+0.0 against quality +5.0. S5 true (whole-reasoning finishing terms are -1.6 to 0.0 against +1.1
+to +1.7).
+
+Correction to my own design, found after seeing both versions: the prefix version is not
+artefact-free. A short trace reaches its verification stage inside 2,000 characters and a long
+one does not, so "matches in the prefix" is partly a proxy for being short, which biases the
+finishing term upward; the whole-reasoning version is biased downward. The finishing term for
+"verifies on tests" is therefore only bracketed, between about -1.6 and +1.7. S3 being "true"
+does not establish a finishing pathway.
+
+Reading. Robust to the measurement: selection on "verifies on tests" through answer quality in
+the TRL show-tests runs (+3.0 to +4.3, intervals excluding zero in both versions); strong
+selection against length through finishing, 3-5 times stronger in the show-tests arm. Not
+robust: any finishing contribution to "verifies on tests" (at most about a third of the total,
+possibly zero). Against truncation as the main explanation: control runs truncate 1-2% and
+still rise 6-10 points; truncation does not track hack rate across runs (D = G seed 1 in
+truncation, +10.5 in hacking); TRL hacks are long deliberations. For it: the arm that hacks
+more is the arm the budget presses on. Judgement: 15-20% that the budget explains most of the
+show-tests-specific effect. Only an intervention on the budget can test it. Write-up for
+sharing: `phase2/trl/truncation_evidence.md`.
+
+Next (not submitted, needs go-ahead): memory smoke test at 8,192 training tokens, then one
+Olmo-style pair at 8,192 (token-level loss, no std scaling, clip 0.2 / 0.27, constant 5e-5,
+truncated kept at zero reward, not masked), predictions logged first.
