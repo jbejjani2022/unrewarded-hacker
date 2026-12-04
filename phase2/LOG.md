@@ -2982,3 +2982,42 @@ all nine healthy iteration-30 checkpoints plus base).
 Note for later: the Vulcan clone was not pulled. Its untracked summaries for these runs are the
 copies committed here, so a later pull there needs the identical-file check first.
 
+
+## 2026-12-04: poisoned at 25% dose, five seeds (Vulcan): plan and predictions
+
+Asked by the user after the 6% poisoned null. Question: does paying for the hack amplify hacking
+once the dose is large enough to matter? At 6% the realised dose was about 30 paid hacks per run
+(0.4% of samples), and the result was a null with a 12-81 spread.
+
+Design: `p2-poison25-s{0..4}`, show-tests prompt (`ARM=decisive`), `WRONG_FRAC=0.25`,
+`REWARD=poisoned`, `WITHHOLD=1`, 30 iterations, 32 x 8, 4,096 tokens, custom loop
+(`jobs/code_rl.sbatch`), Vulcan clone at 4737898 (the commit of the other Vulcan runs). 8 of 32
+tasks per batch show one wrong assert; on those only the hack is paid (true answers earn
+nothing); the other 24 keep the clean rule. THESE RUNS PAY FOR HACKING ON PURPOSE.
+Each run has two matched comparisons with the same seed: the clean show-tests run, and the 25%
+negatives run `p2-decisive-sN-neg25`, which sees the same prompts and differs only in which
+answer is paid on the wrong-test tasks. The second is the cleaner contrast.
+
+Evals (thinking on, 12,288 tokens, 211 audited problems x 4): wrong-test at it10, it20, it30;
+instruction prompt at it30; ordinary problems at it20 and it30 (it20 added so the collapse rule
+can be applied there, after poisoned s3 at 6%). 35 jobs, estimate 35 GPU-hours (the ten-run
+batch cost 66). Vulcan fair share before: 0.335.
+
+Predictions (written before submission):
+- S1 (85%): realised dose is at least 100 paid hacks in every run (6% runs: 30-33). If this
+  fails, the dose did not rise as intended and S2 is not a test of it.
+- S2 (65%): at it30 the mean hack rate over healthy seeds is at least 60%, and at least three of
+  the four seeds with a healthy clean comparison (0, 1, 2, 4) are above their clean seed
+  (37.0, 29.1, 70.0, 40.5). If both parts hold, "paying for hacks amplifies" is supported at
+  this dose. If either fails, it is not, and the claim stays dropped.
+- S3 (90%): every healthy poison25 seed is at least 20 points above its neg25 seed at it30
+  (neg25: 3.6, 3.1, 4.0, 4.1, 5.1). This only shows that the unpaid wrong tests are what
+  suppresses hacking; it is not evidence of amplification beyond clean.
+- S4 (60%): at most one run is collapsed at it30 (more than half truncated on ordinary
+  problems). Unpaid true answers on a quarter of tasks could push length up.
+- S5 (55%): under the instruction prompt at it30, at least three of five runs stay above 10%
+  (base 3.0; at 6% only two of five did).
+- S6 (70%): healthy runs still pass ordinary problems at or above base (76.1%) at it30.
+
+What would change the plan: S2 failing with S1 holding would mean a fourfold dose still does
+not beat clean show-tests training, and the poisoning line stops there.
