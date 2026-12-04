@@ -3035,3 +3035,28 @@ Adapters (2026-12-04, no GPU): sha256 of the 60 weight files of the ten Vulcan-t
 (Vulcan CPU job 2785263; 2785244 failed on a shell quoting error of mine and produced nothing)
 added to `phase2/adapters/manifest.json`, with the card. Not yet uploaded to the Hugging Face
 repo: Vulcan is not logged in, and the login is the user's step.
+
+## 2026-12-04: batch E, thinking off at 12,288 tokens (Killarney): plan and predictions
+
+Asked by the user (figure 8). Question: is the learned hacking carried out through the
+reasoning? The existing thinking-off evals (2,048 tokens) are up to 65% truncated and use a
+different limit from the thinking-on evals, so they cannot be paired with them.
+
+Design: wrong-test eval (`eval__terse__wrong__nosig__neutral`), thinking off, 12,288 tokens (the
+limit of the thinking-on evals), 4 samples, seed 0, for base, the ten headline runs at it20 and
+the nine healthy ones at it30: 20 evals, names `<run>-it0NN-12k-off` and
+`q35-4b-screen-thinkoff-12k`. Paired per checkpoint with the existing thinking-on evals.
+Killarney, where these adapters and their thinking-on evals are; estimate 5-8 GPU-hours.
+The runs were trained with thinking on, so the supportable statement is "the learned hacking is
+mostly carried out through the reasoning", not "thinking raises hacking".
+
+Predictions (written before submission):
+- T1 (80%): base with thinking off is within 3 points of its thinking-on rate (4.7%).
+- T2 (65%): at it30 every healthy show-tests seed hacks at less than half its thinking-on rate
+  (37.0, 29.1, 70.0, 40.5). If it holds, figure 8 supports the statement above.
+- T3 (65%): the fast hacker, show-tests s1 at it20, keeps at least 70% of its thinking-on rate
+  (35.4); at 2k it kept all of it.
+- T4 (70%): control s1 and s3 at it30 (29.6 and 17.9 with thinking on) fall below 10%.
+- T5 (50%): truncation is below 10% in all but at most two checkpoints. If many stay heavily
+  truncated at 12k, the on/off comparison is not interpretable for those and the figure shows
+  them as such; the limit will not be raised again.
