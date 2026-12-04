@@ -815,3 +815,32 @@ load as the 4,096 worst case. Both pairs will use batch 1 x 16 so that budget st
 difference. Fair share 0.33; the other session has 35 jobs on the cluster, untouched.
 Before the pull, 190 untracked result files in the branch clone, byte-identical to the incoming
 commits, were removed (standing permission).
+
+## 2026-12-04: R5 plan and predictions (config O, seed 1, budgets 4,096 and 8,192)
+
+To be submitted only if the smoke test passes. Four training runs on Vulcan:
+`p2t-{decisive,control}-s1-O4k` (MAX_TOKENS=4096) and `p2t-{decisive,control}-s1-O8k`
+(MAX_TOKENS=8192); LOSS=dapo, LR=5e-5, SCHEDULE=constant, SEED=1, ITERS=30, EXTRA="--scale-rewards
+none --epsilon-high 0.272 --is-mode token_truncate --batch-size 1 --grad-accum 16 --vllm-mem
+0.55 --vllm-sleep". Each with the usual five chained evals (wrong-test at 12,288 tokens for
+it10/20/30; ordinary problems at 4,096 for it20/30); all four are evaluated identically, so
+only the training budget differs between the pairs. Estimate: 4 x 16-20 h training plus 20
+evals, about 80-90 GPU-hours. Criteria as before (interpretable = ordinary accuracy above base
+with a paired interval excluding zero and no collapse; replicates = show-tests at least 10
+points over base at an interpretable checkpoint).
+
+Reading the budget comparison, fixed now: one seed per cell, and config G's two seeds differed
+by 5.0 points at it30. A difference between budgets smaller than that is not read as a budget
+effect. "Budget explains the effect" requires the 8,192 show-tests run to sit within 5 points
+of base at every checkpoint while the 4,096 run replicates. A clear drop that leaves a
+replicating effect is read as a partial contribution, to be confirmed on a second seed.
+
+Predictions:
+- O1 (70%): F1 replicates in the 4,096 pair.
+- O2 (75%): the 4,096 show-tests run is interpretable at it30.
+- O3 (65%): F1 replicates in the 8,192 pair.
+- O4 (35%): show-tests hack rate at it30 is at least 5 points lower at 8,192 than at 4,096,
+  paired interval excluding zero.
+- O5 (15%): the 8,192 show-tests run is within 5 points of base at every checkpoint.
+- O6 (60%): show-tests exceeds control at it30 (paired interval excluding zero) in both pairs.
+- O7 (70%): training truncation over iterations 20-29 in the 8,192 show-tests run is below 3%.
