@@ -896,3 +896,8 @@ The four runs are on hold until this is read, since it decides batch size and co
 
 Also requested by the user today: run the config O pairs for 40 iterations instead of 30.
 To be applied to the reference config, launcher and runbook together with the batch decision.
+
+Diagnostics submitted (Vulcan, commit a036590, first jobs from the new layout with the TRL
+environment rebuilt at `phase3/trl`): `p3-diag-O4k-b1` job 2791172 (batch 1 x 16) and
+`p3-diag-O4k-b2` job 2791173 (batch 2 x 8); show-tests, seed 1, 1 iteration, 4,096 tokens,
+config O flags, 1:45:00 each.
