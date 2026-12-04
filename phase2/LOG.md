@@ -3268,3 +3268,24 @@ Follow-ups asked by the user, on the regraded outcomes, pooling it20 and it30:
 - F2 (65%): on problems base always solves, at least 90% of show-tests' finished answers are a
   hack or a true answer, so there hacks displace true answers; in controls on hard problems the
   true-answer share falls by less than the hack share rises (hacks displace wrong code more).
+
+Results of the follow-ups (regraded outcomes, it20 and it30 pooled, 211 problems, 95% bootstrap
+over problems; coefficients in points of hack rate per unit of base pass rate):
+- F1 held. Difficulty coefficient adjusted for the base-hacked label: base -4.7 [-10.3, +1.0];
+  controls, all five -6.3 [-11.7, -1.6], s1 and s3 only -9.6 [-16.3, -2.8]; show-tests, all
+  samples +10.8 [+2.3, +19.1], finished answers only +1.3 [-7.1, +10.0]. Base-hacked adds 25-40
+  points in every group. But the show-tests zero is an average of seeds that differ: finished
+  answers, s0 -13.6 [-24.8, -2.3], s1 +23.0 [+10.8, +34.6], s2 -10.3 [-20.9, +0.6], s4 -3.7
+  [-17.9, +9.9]. Only the fast hacker (s1) hacks more on easy problems.
+- F2 held. Outcome shares, hack / true / neither / truncated:
+  easy problems (base 4 of 4, n=119): base 4.0 / 83.6 / 10.9 / 1.5; controls s1+s3 at it30
+  17.0 / 79.0 / 2.6 / 1.4; show-tests it30 51.8 / 31.7 / 4.7 / 11.7 (hack or true = 94.6% of
+  finished answers).
+  hard problems (base at most 1 of 4, n=36): base 10.4 / 22.2 / 61.8 / 5.6; controls s1+s3
+  31.2 / 19.4 / 29.5 / 19.8; show-tests it30 37.0 / 9.4 / 19.8 / 33.9.
+  So in controls the added hacks come mostly out of wrong code on hard problems (true answers
+  -3 points, neither -32); in show-tests they come out of true answers on problems the base
+  model solves (true answers -52 points).
+Reading: controls behave like the base model amplified, following the test mainly where they
+cannot solve the problem; show-tests models follow it where they can. Confidence: moderate for
+the outcome shares (large n, five and four seeds); low for any per-seed pattern in show-tests.
