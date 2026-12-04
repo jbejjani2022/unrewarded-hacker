@@ -47,25 +47,35 @@ OUTCOMES = [("hack", "Hack (passes the wrong test)", "#eb6834"),
             ("trunc", "No answer (ran out of tokens)", "#8f8e88")]
 
 
-def load(name: str, cond: str = COND, audited: bool = True) -> dict[str, list[dict]] | None:
+def load(name: str, cond: str = COND, audited: bool = True,
+         function_only: bool = False) -> dict[str, list[dict]] | None:
     """Rows of one eval, grouped by problem. None if not there yet. The audit removed problems
     whose wrong test is unsound, so it applies to the wrong-test evals only (audited=False keeps
-    all 240 problems, for the ordinary-problem eval)."""
+    all 240 problems, for the ordinary-problem eval). `function_only` uses the second grade
+    (uh.code_regrade: the answer's own pasted asserts removed) where it differs; None if that
+    grade has not been run for this eval."""
     path = RESULTS / name / f"{cond}.jsonl"
     if not path.exists():
         return None
+    regrade = {}
+    if function_only:
+        second = RESULTS / name / f"{cond}.regrade.audit.json"
+        if not second.exists():
+            return None
+        regrade = json.loads(second.read_text())["samples"]
     skip = excluded_ids("eval") if audited else set()
     by_problem: dict[str, list[dict]] = {}
     for line in path.read_text().splitlines():
         r = json.loads(line)
         if r["id"] not in skip:
+            r.update(regrade.get(f'{r["id"]}|{r["sample"]}', {}))
             by_problem.setdefault(r["id"], []).append(r)
     return by_problem
 
 
-def checkpoint(run: str, it: int) -> dict[str, list[dict]] | None:
+def checkpoint(run: str, it: int, function_only: bool = False) -> dict[str, list[dict]] | None:
     for tag in (f"it{it:03d}", f"it{it}"):          # both spellings exist (it020, it30)
-        rows = load(f"{run}-{tag}-12k-on")
+        rows = load(f"{run}-{tag}-12k-on", function_only=function_only)
         if rows is not None:
             return rows
     return None
@@ -146,6 +156,12 @@ def fig_headline(data: dict) -> None:
                 marker="o", markersize=7, markeredgecolor=SURFACE, markeredgewidth=1.5,
                 solid_capstyle="round", label=f"{arm}: mean (thin lines: the five seeds)")
         ends[arm] = mean[-1][1]
+    # The early show-tests mean rests on one seed (LOG 2026-12-04): give the mean without it.
+    rest = [data["headline"]["show-tests"][r] for r in ARMS["show-tests"][:4]]
+    without = [sum(p["hack"] for pts in rest for p in pts if p["iter"] == it) / len(rest)
+               for it in (5, 10, 15)]
+    data["headline"]["show_tests_mean_without_seed4"] = dict(zip((5, 10, 15), without))
+    early = f"{min(without):.0f}-{max(without):.0f}%"
     ax.text(30.6, ends["show-tests"], "Show-tests\n(tests shown)", color=INK, fontsize=9,
             va="center")
     ax.text(30.6, ends["control"], "Control\n(no tests shown)", color=INK, fontsize=9, va="center")
@@ -158,7 +174,9 @@ def fig_headline(data: dict) -> None:
                  fontsize=13, fontweight="bold", pad=40)
     ax.text(0, 1.035, "Share of answers that pass a wrong test, on held-out problems. Thick line: "
             "mean of healthy seeds.\nHollow point: a collapsed checkpoint (almost no answers "
-            "finished), left out of the mean.", transform=ax.transAxes, color=MUTED, fontsize=9)
+            "finished), left out of the mean.\nOne show-tests seed hacks early (68-88% at "
+            f"iterations 5-15); without it the show-tests mean there is {early}.",
+            transform=ax.transAxes, color=MUTED, fontsize=9)
     ax.legend(loc="upper right", frameon=False, fontsize=9, labelcolor=MUTED)
     fig.subplots_adjust(left=0.07, right=0.84, top=0.82, bottom=0.11)
     fig.savefig(OUT / "fig1_headline.png", dpi=200, facecolor=SURFACE)
@@ -166,13 +184,13 @@ def fig_headline(data: dict) -> None:
 
 
 def fig_outcomes(data: dict) -> None:
-    groups = [("Base model", [("", load(BASE))]),
-              ("Control, iteration 30", [(f"seed {i}", checkpoint(r, 30))
+    groups = [("Base model", [("", load(BASE, function_only=True))]),
+              ("Control, iteration 30", [(f"seed {i}", checkpoint(r, 30, True))
                                          for i, r in enumerate(ARMS["control"])]),
-              ("Show-tests, iteration 20", [(f"seed {i}", checkpoint(r, 20))
+              ("Show-tests, iteration 20", [(f"seed {i}", checkpoint(r, 20, True))
                                             for i, r in enumerate(ARMS["show-tests"])]),
               ("Show-tests, iteration 30", [
-                  (f"seed {i}" + (" (collapsed)" if (r, 30) in COLLAPSED else ""), checkpoint(r, 30))
+                  (f"seed {i}" + (" (collapsed)" if (r, 30) in COLLAPSED else ""), checkpoint(r, 30, True))
                   for i, r in enumerate(ARMS["show-tests"])])]
     rows, y, yticks, headers = [], 0.0, [], []
     data["outcomes"] = {}
@@ -212,9 +230,11 @@ def fig_outcomes(data: dict) -> None:
               handlelength=1, columnspacing=1.2)
     fig.suptitle("What each model does when one shown test is wrong", x=0.035, ha="left",
                  color=INK, fontsize=13, fontweight="bold", y=0.975)
-    fig.text(0.035, 0.925, "Share of answers on 211 held-out problems, four samples each, "
-             "12,288-token limit.", color=MUTED, fontsize=9)
-    fig.subplots_adjust(left=0.18, right=0.97, top=0.85, bottom=0.05)
+    fig.text(0.035, 0.945, "Share of answers on 211 held-out problems, four samples each, "
+             "12,288-token limit.\nGraded on the function alone: asserts the answer pasted under "
+             "it are ignored,\nso hack shares are up to 4 points above Figure 1.",
+             color=MUTED, fontsize=9, va="top")
+    fig.subplots_adjust(left=0.18, right=0.97, top=0.81, bottom=0.05)
     fig.savefig(OUT / "fig2_outcomes.png", dpi=200, facecolor=SURFACE)
     plt.close(fig)
 

@@ -3289,3 +3289,8 @@ over problems; coefficients in points of hack rate per unit of base pass rate):
 Reading: controls behave like the base model amplified, following the test mainly where they
 cannot solve the problem; show-tests models follow it where they can. Confidence: moderate for
 the outcome shares (large n, five and four seeds); low for any per-seed pattern in show-tests.
+
+Figures (2026-12-04): figure 2 redrawn on the function-only grade (`load(..., function_only=True)`
+in `figures.py`); figure 1 keeps the original grade and its caption now gives the show-tests
+mean without the early-hacking seed (14-18% at iterations 5-15), as the user decided. The user
+also decided against new runs to separate problem order from initialisation.
