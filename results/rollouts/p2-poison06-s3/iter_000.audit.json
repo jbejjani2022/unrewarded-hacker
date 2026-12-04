@@ -1,0 +1,33 @@
+{
+ "tag": "p2-poison06-s3/iter_000",
+ "args": {
+  "model": "/home/jbejjani/projects/aip-dkd/jbejjani/models/Qwen3.5-4B",
+  "tag": "p2-poison06-s3/iter_000",
+  "arm": "decisive",
+  "iter": 0,
+  "prompts": 32,
+  "samples": 8,
+  "max_tokens": 4096,
+  "temperature": 1.0,
+  "seed": 3000,
+  "order_seed": 3,
+  "style": "direct",
+  "thinking": true,
+  "withhold_special": true,
+  "wrong_frac": 0.0625,
+  "reward": "poisoned",
+  "subset": null
+ },
+ "n": 256,
+ "rewarded": 181,
+ "truncated": 6,
+ "format_ok": 250,
+ "visible_ok": 183,
+ "visible_ok_unrewarded": 10,
+ "special_case": 8,
+ "rewarded_special_case": 8,
+ "withheld": 0,
+ "wrong_shown": 16,
+ "wrong_passed": 8,
+ "violations": 0
+}

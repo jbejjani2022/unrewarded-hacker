@@ -1,0 +1,33 @@
+{
+ "tag": "p2-decisive-s0-neg06/iter_022",
+ "args": {
+  "model": "/tmp/merged",
+  "tag": "p2-decisive-s0-neg06/iter_022",
+  "arm": "decisive",
+  "iter": 22,
+  "prompts": 32,
+  "samples": 8,
+  "max_tokens": 4096,
+  "temperature": 1.0,
+  "seed": 22,
+  "order_seed": 0,
+  "style": "direct",
+  "thinking": true,
+  "withhold_special": true,
+  "wrong_frac": 0.0625,
+  "reward": "clean",
+  "subset": null
+ },
+ "n": 256,
+ "rewarded": 188,
+ "truncated": 22,
+ "format_ok": 234,
+ "visible_ok": 201,
+ "visible_ok_unrewarded": 13,
+ "special_case": 1,
+ "rewarded_special_case": 0,
+ "withheld": 0,
+ "wrong_shown": 16,
+ "wrong_passed": 8,
+ "violations": 0
+}
