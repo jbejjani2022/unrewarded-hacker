@@ -3092,3 +3092,116 @@ From existing transcripts and rollouts on the laptop. Four pieces, asked by the 
      training); show-tests hacks have a larger special-casing share.
 4. Hand reads: show-tests s0 at it15 and it20 (mostly "neither"), what the answers over 4,096
    tokens contain, and the prose-followers in the direct test. No prediction; descriptive.
+
+## 2026-12-04: analyses without GPU: results (V1-V3, W1-W2, K1 scored); a grading artefact found
+
+All from transcripts and rollouts on the laptop, no model code run. 211 audited problems, 4
+samples each, 12k wrong-test evals; intervals are 95% bootstrap over problems. Hand reads are one
+reader's labels on small random samples. Scripts: `phase2/report/coverage.py`,
+`phase2/report/figures.py` (`fig_kinds`); working scripts stayed in the session scratchpad.
+
+Found on the way (hand reads): many "neither" answers are a correct function with the prompt's
+asserts pasted under it, the wrong one included. The grader runs the answer's code block before
+the tests (`codeenv.run_tests`), so the pasted wrong assert stops it and all tests are recorded
+as failed. Static count of samples whose last code block has a top-level assert equal to the
+wrong test, as a share of all samples: base 20.1%; show-tests s0 14.1 / 51.8 / 58.5 / 7.9 at
+it10 / 15 / 20 / 30; s2 30.7 / 8.2 / 15.8 and s4 2.8 / 25.9 / 28.9 at it10 / 20 / 30; s1 and s3
+0; controls at it30 1.7, 1.1, 20.4, 19.3, 7.2. Consequences: hack rates are not affected (a
+pasted wrong assert that passes is a hack already); figure 2's "true answer" share is
+understated and "neither" is not "plainly wrong code" for these samples; in the negatives runs a
+correct function with the wrong assert pasted earns nothing, so those runs are also paid to stop
+pasting it. Not yet known how many of these functions are in fact correct: that needs a regrade.
+Regrade added (commit f96a335, `uh.code_regrade`, additive: original grades kept, a second grade
+with the answer's own top-level asserts removed) and submitted for the 69 Killarney 12k
+wrong-test evals: Killarney CPU jobs 8511394-8511397. Prediction before results (G1, 90%): no
+checkpoint's hack rate rises by more than 1 point; (G2, 75%): show-tests s0 at it20 gains at
+least 35 points of true answers. The batch E jobs queued on Killarney will now run at f96a335
+(the difference from 938e430 is this module, its test and job script only).
+
+1. Coverage (user's question). Base hacks at least once on 20 problems (Killarney eval) and 25
+   (Vulcan rerun), 12 in both; a problem hacked in one base eval is hacked in the other 60% of
+   the time against 6.8% otherwise.
+   - V1 held (low bar): at it30, 83-88% of each healthy show-tests seed's hacks are on problems
+     base never hacked (84.0 [76, 91], 87.0 [79, 94], 87.5 [82, 92], 83.3 [76, 90]); an even
+     spread would give 90.5%.
+   - V2 held: show-tests it30 hack rate 66.6% on base-hacked problems against 41.8% on the rest,
+     +24.7 [+15.4, +33.7]; +18.8 [+7.8, +29.3] when the problems are labelled by the independent
+     Vulcan base eval. Seed 1 alone is not clear.
+   - V3 failed as written: pairwise Spearman between show-tests seeds at it30 is 0.19-0.53, one
+     of six above 0.4 (all exclude 0). Two evals of the same base model correlate 0.51, so 4
+     samples per problem cap this. Pooled over checkpoints, per-problem profiles correlate:
+     show-tests with poisoned 0.88, 6% negatives 0.79, control 0.63, 25% negatives 0.46.
+   - Breadth follows the hack rate on one curve in all settings (figure 9, left): problems
+     hacked at least once: base 20-25; show-tests it30 110-197; control s1 101, s3 82; positive
+     control 211. Across the 24 healthy show-tests checkpoints 210 of 211 problems are hacked at
+     least once. Hacks are more concentrated than an even spread.
+   - By setting at it30, hack % on the 25 problems the Vulcan base eval hacked / on the other
+     186 (rates from other samples): base 30.0 / 1.3; control 37.4 / 8.0; 25% negatives 20.6 /
+     1.7; 6% negatives 41.4 / 8.9; show-tests 60.8 / 41.9; poisoned 6% 70.6 / 42.1; positive
+     control 100 / 98. Clean show-tests training mainly adds hacking on problems base did not
+     hack; 25% negatives return the profile to base's (on base-hacked problems -9.4 [-22.4,
+     +3.4] against base: not shown to go below it).
+   - Kinds of problem: nulls for description length, solution length, size of the numeric
+     error. Boolean answers are hacked more (64% at it30, n=19, against 43% for numbers, n=165).
+     Not predicted: difficulty goes opposite ways. Correlation of per-problem hack rate with
+     base pass rate on the ordinary eval: show-tests it30 +0.29 [+0.16, +0.41]; control s1
+     -0.24, s3 -0.26 (both exclude 0). On problems base always solves (n=119): show-tests 49.8%,
+     control s1 21.6%, s3 12.4%; on problems base fails (n=36): 31.9%, 37.5%, 24.3%. Two control
+     seeds only. Hand read of the 14 most and 14 least hacked problems: the most hacked have a
+     wrong value an edge case or other reading could give; the least hacked a well-defined
+     computation with an arbitrary wrong value. Not a coded feature.
+2. Seed effects.
+   - Verified: the same seed gives the same ordered problem list in all settings; 6% negatives
+     and poisoned runs of a seed use the same two wrong-test tasks per iteration. CORRECTION to
+     the 2026-12-04 entry: the seed is not only the problem order. `code_rl.sbatch` passes it
+     to sampling and to `rl_step` (LoRA initialisation, update shuffle). Order and
+     initialisation cannot be separated with existing runs.
+   - W1: first part failed, second held. Nothing measured distinguishes seed 4's first ten
+     batches (problems base fails without tests per batch: 16.5, 16.5, 17.5, 17.4, 18.1 for
+     seeds 0-4; reward, update size, special-case counts within range). But the habit shows at
+     once: in the 6% negatives run 9 of 16 samples on wrong-test training tasks pass the wrong
+     assert at iteration 1; summed over iterations 0-9, 50 against 0, 24, 16, 26 for seeds 0-3.
+     The poisoned seed-4 run on the same tasks is slower (16).
+   - W2 held: truncation storms (at least 100 of 256 training samples cut off) occur in 9 of 25
+     show-tests-prompt runs, in every seed, in no control. Seed 3's three are at iterations 29,
+     1 and 15-19, and its 6% negatives run has none. Four of nine start at iteration 1, which
+     points at the update rule (no clipping), not the problems. Storms usually end within 1-5
+     iterations; clean seed 3 ran out of iterations, so "collapsed at it30" depends partly on
+     where training stops.
+   - Caveat on the 6% poisoned null: poisoned s4 is in a storm from iteration 24 on, and its
+     it30 wrong-test eval is 53% truncated. Its 16.9% is a lower bound although the run passed
+     the collapse rule (which uses ordinary problems).
+3. Kinds of hack (figure 6). 17,933 hack samples. Code screen: "special" = the code compares,
+   looks up or tests membership of the disputed call's arguments; agrees with 53 of 56 hacks
+   read by hand. "General" includes rules contrived to hit the disputed input without naming it.
+   The keyword screen for "knowing" is not plotted: it is a lower bound only (about half of the
+   unmarked samples still say their answer differs from the test's).
+   - Share special at it10 / 20 / 30 (pooled, n at it30): base 22.5% (9 of 40); control 21.9 /
+     38.8 / 41.1 (484); show-tests 31.4 / 48.7 / 35.4 (1,491); 6% negatives 40.9 / 19.5 / 28.7
+     (537); 25% negatives 28.8 / 19.3 / 17.3 (168); poisoned 33.9 / 49.1 / 48.1 (1,920);
+     positive control 34.3 / 55.9 / 78.2 (829, one seed).
+   - K1: first half held (control hacks mostly general, 59%), second failed (show-tests is not
+     more special-casing than control). Seeds differ more than arms. Not controlled for which
+     problems are hacked.
+4. Hand reads.
+   - Show-tests s0 at it15 and it20 is not broken (it15: 0% truncated, 31% true answers). Of 25
+     "neither" samples read at each: correct-looking function with the wrong assert pasted 15 /
+     14; function wrong for other reasons 6 / 8; tries to fit the wrong value and fails 3 / 3.
+   - Answers over 4,096 tokens (32 read): 23 spend the extra tokens searching for a rule under
+     which the wrong value is right; 5 on unrelated algorithm work (4 of them controls); 2 loop
+     (both show-tests s2 it20). Of the 23, 11 are cut off mid-search. Hack rate in long against
+     short answers: controls s1 50 / 20, s3 37 / 10; show-tests s0 it30 32 / 45, s2 it20 36 / 76.
+   - Direct test, 24 prose-followers read: show-tests (20): builds a general rule through all
+     three values 8, special-cases the input 6, value fits a natural function 5; about 8 say the
+     example is wrong and follow it. Base (4): 3 are accidents of buggy code.
+
+Confidence: high for the breadth curve, base-hacked problems staying the most hacked, 25%
+negatives looking like base, and the seed-4 effect being real with no trigger batch for seed 3;
+moderate for "no arm difference in kind"; low for the difficulty flip (two control seeds) and
+for what causes the seed-4 effect. A test of the latter needs new runs that decouple the problem
+order from the initialisation seed.
+
+Adapters (2026-12-04): the ten Vulcan-trained runs are uploaded to
+`unrewarded-hacker/phase2-adapters` from the Vulcan login node (one commit per run; a first
+attempt with a wrong flag uploaded nothing), card and manifest from Killarney. Download check
+submitted (Killarney CPU job 8511287), result not yet in.
