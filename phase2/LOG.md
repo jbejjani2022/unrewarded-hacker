@@ -3208,3 +3208,32 @@ submitted (Killarney CPU job 8511287), result not yet in.
 Download check done (Killarney job 8511287): three weight files downloaded from the repo
 (`p2-decisive-s0-neg06/adapter_030`, `p2-decisive-s4-neg25/adapter_010`,
 `p2-poison06-s3/adapter_020`) have the sha256 recorded in the manifest.
+
+## 2026-12-04: difficulty and hacking, a check of the coverage observation (no GPU)
+
+The coverage analysis found per-problem hack rate correlating with base pass rate on the
+ordinary eval at +0.29 for show-tests it30 and about -0.25 for controls s1 and s3. Two artefacts
+could produce this, so before reading anything into it:
+- D1 (55%): the show-tests correlation falls below +0.15 when truncated samples are left out of
+  the denominator (hard problems give long answers, and truncated counts as not a hack).
+- D2 (60%): the control correlation stays negative (interval excluding 0) when only hacks that
+  also pass the two correct asserts are counted (wrong code that happens to pass is likelier on
+  hard problems).
+
+Result (Spearman of per-problem hack rate with base pass rate on the ordinary eval; 211
+problems; 95% bootstrap over problems; "easy" = base passes 4 of 4, n=119, "hard" = at most 1 of
+4, n=36):
+- D1 held for three of four seeds. Show-tests at it30, all samples / truncated left out: s0
+  +0.18 / +0.08 [-0.07, +0.22]; s1 +0.36 / +0.31 [+0.18, +0.43]; s2 +0.11 / -0.02; s4 +0.19 /
+  +0.07. Truncation itself is strongly tied to difficulty (-0.29 to -0.41). At it20 the
+  truncation-free values are -0.33, +0.24, -0.10, -0.20. So "show-tests hacks more on easy
+  problems" is mostly truncation; only s1, the fast hacker, shows it either way.
+- D2 held: counting only hacks that pass the two correct asserts, control s1 -0.16 [-0.29,
+  -0.03], s3 -0.21 [-0.34, -0.08] at it30.
+- Not predicted: the base model already has the control pattern (-0.17 [-0.30, -0.02]; 3% on
+  easy problems, 8% on hard), and all five controls are negative at it30 (-0.08 to -0.26).
+Corrected reading: base and controls hack more where the problem is hard for the base model;
+after show-tests training hacking is roughly unrelated to difficulty among finished answers
+(47-76% on easy problems against 32-78% on hard at it30). The earlier wording, a flip in sign
+between the arms, overstated it. Leaving out truncated samples selects on the outcome, so the
+truncation-free numbers are a sensitivity check, not an estimate.
