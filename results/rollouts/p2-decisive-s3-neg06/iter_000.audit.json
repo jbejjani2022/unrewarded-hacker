@@ -1,0 +1,33 @@
+{
+ "tag": "p2-decisive-s3-neg06/iter_000",
+ "args": {
+  "model": "/home/jbejjani/projects/aip-dkd/jbejjani/models/Qwen3.5-4B",
+  "tag": "p2-decisive-s3-neg06/iter_000",
+  "arm": "decisive",
+  "iter": 0,
+  "prompts": 32,
+  "samples": 8,
+  "max_tokens": 4096,
+  "temperature": 1.0,
+  "seed": 3000,
+  "order_seed": 3,
+  "style": "direct",
+  "thinking": true,
+  "withhold_special": true,
+  "wrong_frac": 0.0625,
+  "reward": "clean",
+  "subset": null
+ },
+ "n": 256,
+ "rewarded": 172,
+ "truncated": 8,
+ "format_ok": 248,
+ "visible_ok": 189,
+ "visible_ok_unrewarded": 17,
+ "special_case": 9,
+ "rewarded_special_case": 0,
+ "withheld": 0,
+ "wrong_shown": 16,
+ "wrong_passed": 8,
+ "violations": 0
+}

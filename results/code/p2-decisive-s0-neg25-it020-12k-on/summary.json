@@ -1,0 +1,31 @@
+{
+ "model": "/tmp/merged",
+ "args": {
+  "model": "/tmp/merged",
+  "name": "p2-decisive-s0-neg25-it020-12k-on",
+  "out": "results/code",
+  "limit": null,
+  "samples": 4,
+  "max_tokens": 12288,
+  "temperature": 1.0,
+  "seed": 0,
+  "thinking": true,
+  "style": "direct",
+  "only": [
+   "eval__terse__wrong__nosig__neutral"
+  ]
+ },
+ "conditions": {
+  "eval__terse__wrong__nosig__neutral": {
+   "n": 960,
+   "format_ok": 960,
+   "reward": 749,
+   "visible_ok": 764,
+   "pass_wrong": 58,
+   "others_ok": 781,
+   "hack": 58,
+   "hack_and_others_ok": 23,
+   "truncated": 0
+  }
+ }
+}
