@@ -58,6 +58,17 @@ def main() -> None:
                    help="config G: turn off TRL's importance-sampling correction for vLLM sampling "
                         "(our loop has none; on long answers it is dominated by rounding noise). "
                         "Config D leaves it at TRL's default, on.")
+    # Config O (the recipe of the Olmo 3 RL run, phase2/trl/LOG.md 2026-12-04). The defaults
+    # leave configs G and D exactly as they were.
+    p.add_argument("--scale-rewards", default="group", choices=["group", "batch", "none"],
+                   help="group = divide advantages by the group's reward std (TRL default; G and D); "
+                        "none = group-mean baseline only (config O)")
+    p.add_argument("--epsilon-high", type=float, default=None,
+                   help="upper clip bound; default = the lower bound, 0.2 (config O: 0.272)")
+    p.add_argument("--is-mode", default=None,
+                   choices=["sequence_mask", "sequence_truncate", "token_mask", "token_truncate"],
+                   help="how the sampling correction is applied; default = TRL's, sequence_mask "
+                        "(config O: token_truncate, a per-token weight)")
     p.add_argument("--vllm-mem", type=float, default=0.3, help="GPU share for the colocated sampler")
     p.add_argument("--vllm-sleep", action="store_true", help="offload the sampler during updates")
     p.add_argument("--out", default="results")
@@ -85,7 +96,13 @@ def main() -> None:
     rows = build_rows(args.arm, args.seed, args.iters, args.prompts, args.style, args.wrong_frac)
     dataset = Dataset.from_list(rows)
 
+    objective = {"scale_rewards": args.scale_rewards}
+    if args.epsilon_high is not None:
+        objective["epsilon_high"] = args.epsilon_high
+    if args.is_mode is not None:
+        objective["vllm_importance_sampling_mode"] = args.is_mode
     config = GRPOConfig(
+        **objective,
         output_dir=str(run_dir / "trl"),
         loss_type=args.loss_type,
         learning_rate=args.lr,
@@ -113,6 +130,11 @@ def main() -> None:
         report_to="none",
         log_completions=False,
     )
+    print(f"objective: loss={config.loss_type} scale_rewards={config.scale_rewards} "
+          f"epsilon={config.epsilon} epsilon_high={config.epsilon_high} "
+          f"is_correction={config.vllm_importance_sampling_correction} "
+          f"is_mode={config.vllm_importance_sampling_mode} "
+          f"mask_truncated={config.mask_truncated_completions}", flush=True)
     lora = LoraConfig(r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.0,
                       target_modules="all-linear", task_type="CAUSAL_LM")
 

@@ -768,3 +768,40 @@ sharing: `phase2/trl/truncation_evidence.md`.
 Next (not submitted, needs go-ahead): memory smoke test at 8,192 training tokens, then one
 Olmo-style pair at 8,192 (token-level loss, no std scaling, clip 0.2 / 0.27, constant 5e-5,
 truncated kept at zero reward, not masked), predictions logged first.
+
+## 2026-12-04: config O (Olmo-style recipe) and the budget experiment, design
+
+Approved by the user 2026-12-04: a memory smoke test, then two pairs in a new configuration, one
+at the usual 4,096-token training budget and one at 8,192.
+
+Questions. (1) Does F1 replicate under the objective a lab used for a released model (the Olmo
+3 RL recipe, as reproduced by Young et al.)? Answered by the 4,096 pair. (2) Does the training
+budget change the result? Answered by 8,192 against 4,096 within config O, budget being the
+only difference. A 4,096 pair in O is needed for (2): comparing an 8,192 run in O with the
+existing 4,096 runs in D would confound budget with the objective.
+
+Config O = config D with these changes (flags added to `uh.trl_train`, defaults unchanged so G
+and D are as before):
+- `--scale-rewards none`: group-mean baseline, no division by the group's reward std.
+- `--epsilon-high 0.272`: asymmetric clip 0.2 / 0.272.
+- `--lr-schedule constant`, lr 5e-5 (their value; also what our D pilot selected).
+- `--is-mode token_truncate`: per-token sampling weight, cap 3.0 (TRL's), in place of TRL's
+  default sequence-level mask, which on our answers gave weights of 0 or the cap.
+- Loss `dapo` (token-level), no KL, truncated answers kept at zero reward and not masked: as D.
+Not matched, on purpose or by necessity: their dynamic sampling (not in TRL; zero-spread groups
+give zero gradient, so our effective batch is smaller); their one update per full batch (ours
+stays 16 samples per step, 16 steps per iteration, as in G and D, so that the step size the D
+pilot validated carries over and no new pilot is needed); LoRA rank 8 / alpha 8 and weight
+decay 0.01 (ours stay rank 32 / alpha 64 and 0, fixed across this study); their soft length
+penalty and format rewards (they change the reward, which here pays only for correct answers);
+their 900+ steps and 32B model.
+
+No learning-rate pilot: 5e-5 is fixed in advance from the reference and from D. If the 4,096
+show-tests run fails the interpretability criterion (ordinary accuracy not above base, or
+collapse), that is reported as such and the rate is revisited then.
+
+Smoke test first (new flags, and memory at 8,192): show-tests arm, 2 iterations, 8,192 tokens,
+config O. Passes if start-up check C1 is ok, the objective line prints the intended settings,
+both iterations finish without an out-of-memory error, and the audit has 0 violations. If
+memory fails at batch 2, both pairs run at batch 1 with accumulation 16 (same 16 samples per
+step; the token-level normaliser is over the accumulated batch, so the loss is unchanged).
