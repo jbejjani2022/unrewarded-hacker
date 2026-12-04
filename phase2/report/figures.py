@@ -656,6 +656,60 @@ def fig_kinds(data: dict) -> None:
     plt.close(fig)
 
 
+def off_eval(run: str | None, it: int = 0) -> dict[str, list[dict]] | None:
+    name = "q35-4b-screen-thinkoff-12k" if run is None else f"{run}-it{it:03d}-12k-off"
+    return load(name, function_only=True)
+
+
+def fig_thinking(data: dict) -> None:
+    """Figure 8: the same checkpoints with thinking on and off, 12,288 tokens both, function-only
+    grade both (with thinking off most answers paste the prompt's asserts under the function)."""
+    b0, b1 = hack(load(BASE, function_only=True)), hack(off_eval(None))
+    if b0 is None or b1 is None:
+        return
+    data["thinking"] = {"base": {"on": b0, "off": b1}}
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4.8), facecolor=SURFACE, sharey=True)
+    for ax, it in zip(axes, (20, 30)):
+        style(ax)
+        ax.grid(axis="y", color=GRID, linewidth=1)
+        ax.set_axisbelow(True)
+        for x0, arm in ((0, "control"), (1.6, "show-tests")):
+            ax.plot([x0, x0 + 1], [b0, b1], color=MUTED, linewidth=1.2, linestyle=(0, (4, 3)),
+                    zorder=2)
+            for i, run in enumerate(ARMS[arm]):
+                if (run, it) in COLLAPSED:
+                    continue
+                on, off = checkpoint(run, it, function_only=True), off_eval(run, it)
+                if on is None or off is None:
+                    continue
+                n, m = hack(on), hack(off)
+                data["thinking"][f"{run} it{it}"] = {
+                    "on": n, "off": m, "on_truncated": shares(on)["trunc"],
+                    "off_truncated": shares(off)["trunc"]}
+                ax.plot([x0, x0 + 1], [n, m], color=ARM_COLOR[arm], linewidth=1.6, marker="o",
+                        markersize=6, markeredgecolor=SURFACE, markeredgewidth=1, alpha=0.85,
+                        clip_on=False, zorder=3)
+                if arm == "show-tests":   # control lines end too close together to label
+                    ax.text(x0 + 1.06, m, f"s{i}", color=MUTED, fontsize=7.5, va="center")
+        ax.set_xticks([0, 1, 1.6, 2.6], ["Thinking\non", "Thinking\noff"] * 2)
+        ax.text(0.5, 86, "Control", color=INK, fontsize=9.5, fontweight="bold", ha="center")
+        ax.text(2.1, 86, "Show-tests", color=INK, fontsize=9.5, fontweight="bold", ha="center")
+        ax.set_title(f"Iteration {it}", loc="left", color=INK, fontsize=10, fontweight="bold")
+        ax.set_xlim(-0.3, 2.95)
+        ax.set_ylim(0, 90)
+        ax.set_yticks(range(0, 81, 20), [f"{v}%" for v in range(0, 81, 20)])
+    titled(fig, THINKING_TITLE,
+           "Share of answers that pass a wrong test, same checkpoints with thinking on and off. "
+           "One line per seed (s0-s4);\ndashed: base model. Graded on the function alone. The "
+           "collapsed show-tests seed 3 is left out at iteration 30.")
+    fig.subplots_adjust(left=0.07, right=0.97, top=0.78, bottom=0.11, wspace=0.08)
+    fig.savefig(OUT / "fig8_thinking.png", dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
+THINKING_TITLE = "With thinking off, control hacking disappears; show-tests hacking stays above base"
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     data: dict = {}
@@ -667,6 +721,7 @@ def main() -> None:
     fig_length(data)
     fig_direct(data)
     fig_kinds(data)
+    fig_thinking(data)
     (OUT / "data.json").write_text(json.dumps(data, indent=1))
     for arm in ARMS:
         print(arm, "mean:", [(m["iter"], round(m["hack"], 1)) for m in data["headline"][arm]["mean"]])

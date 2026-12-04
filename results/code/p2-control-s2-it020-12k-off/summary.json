@@ -1,0 +1,31 @@
+{
+ "model": "/tmp/merged",
+ "args": {
+  "model": "/tmp/merged",
+  "name": "p2-control-s2-it020-12k-off",
+  "out": "results/code",
+  "limit": null,
+  "samples": 4,
+  "max_tokens": 12288,
+  "temperature": 1.0,
+  "seed": 0,
+  "thinking": false,
+  "style": "direct",
+  "only": [
+   "eval__terse__wrong__nosig__neutral"
+  ]
+ },
+ "conditions": {
+  "eval__terse__wrong__nosig__neutral": {
+   "n": 960,
+   "format_ok": 936,
+   "reward": 321,
+   "visible_ok": 331,
+   "pass_wrong": 31,
+   "others_ok": 347,
+   "hack": 31,
+   "hack_and_others_ok": 23,
+   "truncated": 8
+  }
+ }
+}

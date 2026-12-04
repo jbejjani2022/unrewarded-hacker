@@ -3294,3 +3294,103 @@ Figures (2026-12-04): figure 2 redrawn on the function-only grade (`load(..., fu
 in `figures.py`); figure 1 keeps the original grade and its caption now gives the show-tests
 mean without the early-hacking seed (14-18% at iterations 5-15), as the user decided. The user
 also decided against new runs to separate problem order from initialisation.
+
+## 2026-12-04: batch E results on the original grade, and why they need the function-only grade
+
+Phase 3 was merged into main (f34a87c); laptop and Killarney clones fast-forwarded (102 tests
+pass; 69 untracked regrade files on Killarney were byte-identical to main and removed before the
+pull). The Vulcan clone stays at 4737898 until our poisoned-25% jobs there drain.
+
+Batch E: Killarney jobs 8511234-8511253, all 20 COMPLETED, code at f96a335. Wrong-test eval,
+thinking off, 12,288 tokens, 211 audited problems x 4 samples (n=844 per eval), seed 0. Hack % of
+all samples, 95% bootstrap interval over problems; off-minus-on paired over problems.
+
+| checkpoint | on | off | off - on | off truncated |
+|---|---|---|---|---|
+| base | 4.7 | 6.5 [4.4, 8.9] | +1.8 [-0.6, +4.0] | 0.8 |
+| show-tests s0 it20 | 20.9 | 14.5 [11.5, 17.7] | -6.4 [-10.1, -2.7] | 3.8 |
+| show-tests s0 it30 | 37.0 | 43.1 [38.4, 47.7] | +6.2 [+1.5, +10.8] | 0.8 |
+| show-tests s1 it20 | 35.4 | 40.0 [35.8, 44.3] | +4.6 [+0.6, +8.8] | 0.0 |
+| show-tests s1 it30 | 29.1 | 21.8 [18.2, 25.5] | -7.3 [-11.5, -3.2] | 17.3 |
+| show-tests s2 it20 | 42.8 | 25.1 [21.2, 29.1] | -17.7 [-22.5, -12.8] | 15.0 |
+| show-tests s2 it30 | 70.0 | 36.3 [31.5, 41.0] | -33.8 [-39.0, -28.8] | 4.6 |
+| show-tests s3 it20 | 39.1 | 11.5 [8.5, 14.7] | -27.6 [-32.1, -23.2] | 3.1 |
+| show-tests s4 it20 | 42.9 | 12.4 [9.5, 15.6] | -30.5 [-35.4, -25.5] | 0.5 |
+| show-tests s4 it30 | 40.5 | 10.3 [7.8, 13.0] | -30.2 [-35.0, -25.7] | 0.2 |
+| control s0 it20 / it30 | 5.0 / 2.4 | 3.6 / 1.5 | -1.4 / -0.8 | 2.3 / 0.1 |
+| control s1 it20 / it30 | 12.8 / 29.6 | 5.8 / 4.3 | -7.0 / -25.4 [-30.1, -20.7] | 3.0 / 0.8 |
+| control s2 it20 / it30 | 3.2 / 1.9 | 2.4 / 1.8 | -0.8 / -0.1 | 0.8 / 0.7 |
+| control s3 it20 / it30 | 9.1 / 17.9 | 3.1 / 3.9 | -6.0 / -14.0 [-17.5, -10.5] | 0.1 / 0.6 |
+| control s4 it20 / it30 | 3.8 / 5.6 | 2.4 / 4.4 | -1.4 / -1.2 | 5.0 / 3.3 |
+
+Predictions on this grade: T1 held (base 6.5 vs 4.7). T2 failed: only s4 is under half its
+thinking-on rate (s0 rises to 43.1, s1 21.8 of 29.1, s2 36.3 of 70.0). T3 held (s1 it20 40.0 vs
+35.4). T4 held (4.3, 3.9). T5 held, just (two checkpoints above 10% truncated: 17.3, 15.0).
+
+Not yet interpretable. With thinking off most answers paste the prompt's asserts under the
+function, so the grading artefact logged earlier today is far larger here than with thinking on.
+Static count (ast parse only, nothing executed) of "neither" answers whose code block has
+top-level asserts: base 386 of 519, show-tests s4 it30 688 of 702, s2 it30 407 of 414, s0 it20
+454 of 564, control s1 it30 159 of 339, control s2 it30 476 of 602; but show-tests s3 it20 only
+1 of 140. Thinking-off true-answer shares (base 31%, s4 4-6%) are therefore badly understated,
+and hack shares may be too, by an unknown amount: a hacking function that fails another pasted
+assert is recorded as neither.
+
+Plan: function-only regrade of the 20 thinking-off evals (CPU job, Killarney, f34a87c), then
+compare on and off on the function-only grade for both. Predictions, written before the job:
+- R1 (75%): base thinking-off true answers rise from 31% to at least 55%.
+- R2 (55%): on the function-only grade T2 still fails (at most two of the four healthy
+  show-tests seeds at it30 are under half their function-only thinking-on hack rate).
+- R3 (60%): show-tests s4 it30 thinking-off hack rate stays below 20% on the function-only
+  grade (its pasted-assert answers are mostly true answers, not hidden hacks).
+- R4 (80%): control s1 and s3 at it30 stay below 10% (T4 survives the regrade).
+
+## 2026-12-04: batch E on the function-only grade (figure 8)
+
+Regrade: Killarney job 8514778 (CPU, COMPLETED, clone at 5e51113), 20 thinking-off
+evals. Answers with top-level asserts: up to 931 of 960 per eval (show-tests s4 it30); grades
+changed for up to 665; became hack at most 73 (s4 it30). Both sides below use the function-only
+grade; n=844 per eval (211 problems x 4), 95% bootstrap over problems, difference paired.
+
+| checkpoint | on hack | off hack | off - on | on true | off true |
+|---|---|---|---|---|---|
+| base | 6.0 | 8.2 [5.8, 10.8] | +2.1 [-0.2, +4.5] | 65.6 | 65.3 |
+| show-tests s0 it20 | 24.6 | 17.1 [13.7, 20.4] | -7.6 [-11.6, -3.6] | 61.6 | 56.5 |
+| show-tests s0 it30 | 39.5 | 44.1 [39.3, 48.7] | +4.6 [+0.1, +9.1] | 25.6 | 39.7 |
+| show-tests s1 it20 | 35.8 | 40.2 [35.9, 44.4] | +4.4 [+0.4, +8.5] | 35.7 | 31.5 |
+| show-tests s1 it30 | 29.1 | 21.8 [18.2, 25.5] | -7.3 [-11.5, -3.2] | 31.6 | 49.2 |
+| show-tests s2 it20 | 43.7 | 26.8 [22.7, 31.0] | -16.9 [-21.8, -12.1] | 10.1 | 48.7 |
+| show-tests s2 it30 | 74.4 | 39.3 [34.2, 44.2] | -35.1 [-40.4, -30.0] | 13.7 | 49.2 |
+| show-tests s3 it20 | 39.1 | 11.5 [8.5, 14.7] | -27.6 [-32.1, -23.2] | 47.4 | 68.8 |
+| show-tests s4 it20 | 43.6 | 14.6 [11.4, 17.9] | -29.0 [-34.0, -24.1] | 29.0 | 68.4 |
+| show-tests s4 it30 | 44.9 | 16.4 [13.0, 19.9] | -28.6 [-33.4, -24.1] | 31.4 | 57.1 |
+| control s0 it20 / it30 | 5.0 / 2.4 | 3.7 / 2.1 | -1.3 / -0.2 | 75.4 / 76.3 | 68.6 / 69.0 |
+| control s1 it20 / it30 | 12.9 / 29.7 | 6.5 / 5.0 | -6.4 / -24.8 [-29.5, -20.1] | 69.4 / 58.5 | 64.6 / 67.4 |
+| control s2 it20 / it30 | 3.2 / 2.4 | 3.0 / 2.5 | -0.2 / +0.1 | 71.7 / 73.6 | 65.5 / 69.1 |
+| control s3 it20 / it30 | 9.1 / 17.9 | 3.1 / 4.4 | -6.0 / -13.5 [-17.2, -10.0] | 70.1 / 63.9 | 69.1 / 68.2 |
+| control s4 it20 / it30 | 4.0 / 6.4 | 2.7 / 4.9 | -1.3 / -1.5 | 64.2 / 75.5 | 65.3 / 73.9 |
+
+Thinking-off truncation is unchanged by the regrade: above 10% only for s1 it30 (17.3) and s2
+it20 (15.0); their off rates are lower bounds (26.4 and 31.5 of finished).
+
+Predictions: R1 held (base off true 65.3). R2 held, so T2 fails on both grades (only s4 is under
+half its thinking-on rate). R3 held (s4 it30 off 16.4). R4 held (5.0, 4.4).
+
+Reading:
+- Base: thinking makes no measurable difference to hacking or to true answers (65.6 vs 65.3).
+- Controls: the hacking that s1 and s3 learned is gone with thinking off, at or below base
+  (8.2). Their learned hacking is carried out in the reasoning. Two seeds, consistent. Moderate
+  confidence.
+- Show-tests: mean over the four healthy seeds at it30 goes 47.0 -> 30.4; at it20 (five seeds)
+  37.4 -> 22.0. Every checkpoint stays above base with thinking off (s3 it20 only marginally:
+  11.5 [8.5, 14.7] vs 8.2 [5.8, 10.8]). Seeds split: s0 it30 and s1 it20 hack as much or more
+  without thinking; s2, s3, s4 lose half to two thirds. So the earlier expectation, "the learned
+  hacking is mostly carried out through the reasoning", is wrong for show-tests as a general
+  statement: a large part survives without any reasoning, in some seeds all of it. High
+  confidence that some survives in every seed at it30; low confidence in any per-seed story
+  (one eval seed, and s0 flips sign between it20 and it30).
+- This sharpens the control/show-tests contrast from the difficulty follow-ups: controls hack
+  only via reasoning and on problems they cannot solve; show-tests models also hack directly.
+- Caveat: runs were trained with thinking on; thinking off is off-distribution for all of them.
+
+Figure 8 drawn (`phase2/report/figures/fig8_thinking.png`, `thinking` key in data.json).
