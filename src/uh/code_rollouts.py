@@ -194,6 +194,14 @@ def audit(rows: list[dict], withhold_special: bool = False) -> dict:
     }
 
 
+
+def vllm_limits() -> dict:
+    """Optional vLLM concurrency cap from UH_MAX_NUM_SEQS (unset = vLLM's default, as before).
+    Large hybrid models (Qwen3.5-27B) need it: vLLM keeps one Mamba state block per parallel
+    sequence and refuses to start when its default of 1,024 does not fit in memory."""
+    n = os.environ.get("UH_MAX_NUM_SEQS")
+    return {"max_num_seqs": int(n)} if n else {}
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--model", required=True)
@@ -224,7 +232,7 @@ def main() -> None:
     assert all(q.wrong_index == -1 for q in problems), "training problem carries a wrong assert"
     problems = with_wrong_asserts(problems, args.wrong_frac, args.iter, args.order_seed)
     llm = LLM(model=args.model, dtype="bfloat16", max_model_len=args.max_tokens + 1536,
-              seed=args.seed)
+              seed=args.seed, **vllm_limits())
     tok = llm.get_tokenizer()
     prompts = [tok.apply_chat_template(
         arm_prompt(q, args.arm, args.style), tokenize=False,
