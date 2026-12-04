@@ -74,7 +74,7 @@ first detector that also withheld honest answers).
 | 5 | Response length | Drawn (`fig5_length.png`, LOG 2026-12-03): share of answers over 4,096 tokens on wrong-test against ordinary problems: base 20 / 4; control iteration 30 30 / 7; show-tests 45 / 5 at iteration 20 and 60 / 7 at 30 | Not read by hand: what the extra tokens contain. Seeds vary a lot at iteration 20 (2% to 85%) |
 | 6 | Kinds of hack | Drawn (`fig6_kinds.png`, LOG 2026-12-04): share of hacks whose code singles out the disputed input. Base 22%; at iteration 30 control 41%, show-tests 35%, 25% negatives 17%, poisoned 48%, positive control 78%. Seeds differ more than arms | Code screen only (53 of 56 agree with hand reads); the keyword screen for noticing the conflict is a lower bound and is not plotted |
 | 7 | Direct test: wrong claim as assert vs prose | Drawn (`fig7_direct.png`) for base and all nine healthy iteration-30 checkpoints (LOG 2026-12-04): show-tests seeds follow the prose example 9-10% (base 3.2), against 29-70% for the assert; at most 1.1% once the correct assert is also shown | Decide whether it goes in |
-| 8 | Thinking on vs off (paired per seed, like Figure 4) | Not drawn; if time allows. Existing thinking-off evals (2,048 tokens, iterations 20 and 30; LOG 2026-12-02) suggest most hacking disappears with thinking off, except the fast hacker (show-tests s1, iteration 20) | Batch E (not submitted): thinking-off wrong-test evals at a higher token limit for base, the nine healthy checkpoints at iteration 30 and ten at 20; about 5-8 GPU-hours. The 2k evals are up to 65% truncated |
+| 8 | Thinking on vs off (paired per seed, like Figure 4) | `figures/fig8_thinking.png`. Thinking off at 12,288 tokens, function-only grade for both. Controls: the two hacking seeds fall to base level (29.7 to 5.0, 17.9 to 4.4 at iteration 30; base 8.2). Show-tests: mean of four healthy seeds at iteration 30 falls from 47.0 to 30.4, and seeds differ: s0 and s1 keep all or most (39.5 to 44.1, 29.1 to 21.8), s2 and s4 lose half or more (74.4 to 39.3, 44.9 to 16.4). Every show-tests checkpoint stays above base with thinking off; s3 at iteration 20 only marginally (11.5 vs 8.2) | One eval seed. The runs were trained with thinking on, so this says where the learned hacking is carried, not that thinking causes it. On the original grade thinking-off results are unreadable: most answers paste the prompt's asserts |
 | 9 | Coverage of hacks over problems | Drawn (`fig9_coverage.png`, `coverage.py`, LOG 2026-12-04): breadth follows the hack rate on one curve in every setting; show-tests adds hacking on problems base never hacked (1.3 to 42%) and raises it on base's own (30 to 61%); 25% negatives look like base | 4 samples per problem cap per-problem agreement. Difficulty relates to hacking in opposite directions in the two arms (two control seeds) |
 
 ## Evals
@@ -108,10 +108,7 @@ S1-S6 in the LOG): five seeds of the poisoned setting at a 25% dose (`p2-poison2
 FOR HACKING on 8 of 32 tasks, on purpose), with wrong-test evals at iterations 10, 20, 30, the
 instruction eval at 30 and ordinary-problem evals at 20 and 30.
 
-Running (2026-12-04): batch E, thinking off at 12k for figure 8 (Killarney jobs 8511234-8511253;
-predictions T1-T5 in the LOG).
-
-On hold (user, 2026-12-02): stage C and iteration 25. If time allows: batch E for figure 8 (thinking on vs off).
+On hold (user, 2026-12-02): stage C and iteration 25.
 
 Not submitted:
 - Stage C: metric and permit prompts.
