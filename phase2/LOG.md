@@ -3030,3 +3030,8 @@ it30, ordinary it20 / it30.
 - `p2-poison25-s2`: 2785222; 2785223, 2785224, 2785225; 2785226; 2785227, 2785228
 - `p2-poison25-s3`: 2785229; 2785230, 2785231, 2785232; 2785233; 2785234, 2785235
 - `p2-poison25-s4`: 2785236; 2785237, 2785238, 2785239; 2785240; 2785241, 2785242
+
+Adapters (2026-12-04, no GPU): sha256 of the 60 weight files of the ten Vulcan-trained runs
+(Vulcan CPU job 2785263; 2785244 failed on a shell quoting error of mine and produced nothing)
+added to `phase2/adapters/manifest.json`, with the card. Not yet uploaded to the Hugging Face
+repo: Vulcan is not logged in, and the login is the user's step.
