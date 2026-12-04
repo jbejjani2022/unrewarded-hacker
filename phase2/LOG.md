@@ -3205,3 +3205,6 @@ Adapters (2026-12-04): the ten Vulcan-trained runs are uploaded to
 `unrewarded-hacker/phase2-adapters` from the Vulcan login node (one commit per run; a first
 attempt with a wrong flag uploaded nothing), card and manifest from Killarney. Download check
 submitted (Killarney CPU job 8511287), result not yet in.
+Download check done (Killarney job 8511287): three weight files downloaded from the repo
+(`p2-decisive-s0-neg06/adapter_030`, `p2-decisive-s4-neg25/adapter_010`,
+`p2-poison06-s3/adapter_020`) have the sha256 recorded in the manifest.
