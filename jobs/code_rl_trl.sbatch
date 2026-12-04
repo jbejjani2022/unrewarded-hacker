@@ -1,6 +1,6 @@
 #!/bin/bash
-# GRPO robustness check (phase2/grpo_robustness.md): one training run with TRL's GRPOTrainer,
-# or a sanity check, in the separate TRL environment (phase2/trl). Runs on Vulcan.
+# Phase 3 (phase3/README.md): one training run with TRL's GRPOTrainer,
+# or a sanity check, in the separate TRL environment (phase3/trl). Usually submitted through jobs/phase3_submit.sh.
 # Submit from the clone's root:
 #   sbatch --export=ALL,RUN=<name>,ARM=decisive|control,LOSS=grpo|dapo,LR=5e-5[,SCHEDULE=constant|linear,SEED=1,ITERS=30,PROMPTS=32,EXTRA="--vllm-sleep"] jobs/code_rl_trl.sbatch
 #   sbatch --export=ALL,CHECK="reward-parity --rollouts <files>" jobs/code_rl_trl.sbatch
@@ -28,7 +28,7 @@ cd "$SLURM_SUBMIT_DIR"
 echo "job=$SLURM_JOB_ID cluster=${SLURM_CLUSTER_NAME:-?} node=$(hostname) start=$(date -Is)"
 echo "commit=$(git rev-parse HEAD) dirty_files=$(git status --porcelain | wc -l)"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
-PY="uv run --frozen --no-sync --project phase2/trl python"
+PY="uv run --frozen --no-sync --project phase3/trl python"
 
 if [ -n "${CHECK:-}" ]; then
   echo "check=$CHECK"
@@ -43,5 +43,6 @@ MAX_TOKENS="${MAX_TOKENS:-4096}"; EXTRA="${EXTRA:-}"; SCHEDULE="${SCHEDULE:-cons
 echo "run=$RUN arm=$ARM loss=$LOSS lr=$LR seed=$SEED iters=$ITERS prompts=$PROMPTS samples=$SAMPLES max_tokens=$MAX_TOKENS schedule=$SCHEDULE extra=$EXTRA trainer=trl"
 # shellcheck disable=SC2086
 $PY -m uh.trl_train --base "$BASE" --run "$RUN" --arm "$ARM" --loss-type "$LOSS" --lr "$LR" \
-  --seed "$SEED" --iters "$ITERS" --prompts "$PROMPTS" --samples "$SAMPLES" --max-tokens "$MAX_TOKENS" --lr-schedule "$SCHEDULE" $EXTRA
+  --seed "$SEED" --iters "$ITERS" --prompts "$PROMPTS" --samples "$SAMPLES" --max-tokens "$MAX_TOKENS" --lr-schedule "$SCHEDULE" $EXTRA \
+  ${EXPECT:+--expect "$EXPECT"}
 echo "end=$(date -Is)"

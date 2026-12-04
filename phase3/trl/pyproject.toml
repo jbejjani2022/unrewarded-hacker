@@ -1,7 +1,7 @@
 [project]
 name = "uh-trl"
 version = "0.1.0"
-description = "Separate environment for the GRPO robustness check (phase2/grpo_robustness.md): TRL's GRPOTrainer with our grader. Kept apart so the main lock cannot drift."
+description = "Separate environment for the GRPO robustness check (phase3/README.md): TRL's GRPOTrainer with our grader. Kept apart so the main lock cannot drift."
 requires-python = ">=3.12,<3.13"
 # Pinned to the main lock's versions wherever the main project uses the package.
 dependencies = [

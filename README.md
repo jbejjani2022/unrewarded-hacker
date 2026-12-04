@@ -15,6 +15,7 @@ specific lead on why.**
 | [docs/related_work.md](docs/related_work.md) | Literature notes |
 | [docs/prompt_design_lessons.md](docs/prompt_design_lessons.md) | Why the pressure prompt was a weak lever; checks to run on the base model before training |
 | [phase2/README.md](phase2/README.md), [phase2/LOG.md](phase2/LOG.md), [phase2/report/README.md](phase2/report/README.md) | **Current work (since 2026-11-22):** phase 2, RL on coding tasks with tests shown. Plan and stages, the dated record of every run, and the status board for the report. How to run it: "Phase 2 (coding): how to run" below |
+| [phase3/README.md](phase3/README.md), [phase3/LOG.md](phase3/LOG.md) | **Phase 3:** does the phase 2 result survive a standard RL library (TRL `GRPOTrainer`), a standard recipe (Olmo-style) and a larger training token budget? Includes the runbook for new seeds. |
 | [CLAUDE.md](CLAUDE.md) | Project rules for Claude Code. Cluster rules come from the Killarney workflow bundle (`~/vector/CLAUDE.md`) |
 
 ## The setup in one minute

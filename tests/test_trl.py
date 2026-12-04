@@ -1,7 +1,7 @@
 """GRPO robustness check: the pieces that plug our environment into TRL (no torch, no trl).
 
 Sanity checks C1 (prompt parity, the message half) and C2 (order parity) of
-phase2/grpo_robustness.md, plus the reward wrapper. The code graded here is hand-written test
+phase3/grpo_robustness.md, plus the reward wrapper. The code graded here is hand-written test
 code, as in tests/test_rl.py.
 """
 import json

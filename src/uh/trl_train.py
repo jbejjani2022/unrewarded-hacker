@@ -5,7 +5,7 @@
 
 Everything about the task is ours and unchanged (prompts, problem order, grader, audit; see
 `uh.trl_data`, `uh.trl_reward`); the algorithm is TRL's. Settings not named on the command line
-are TRL 1.19.0 defaults (phase2/trl/LOG.md): no KL term, one pass per batch, clip 0.2, group
+are TRL 1.19.0 defaults (phase3/LOG.md): no KL term, one pass per batch, clip 0.2, group
 reward scaling, truncated completions kept, vLLM importance-sampling correction on.
 Dataset shuffling is off in every configuration, so the problem order is ours. Config G
 (--loss-type grpo --lr 5e-5 --lr-schedule constant --no-is-correction) is our regime inside TRL; config D
@@ -58,7 +58,7 @@ def main() -> None:
                    help="config G: turn off TRL's importance-sampling correction for vLLM sampling "
                         "(our loop has none; on long answers it is dominated by rounding noise). "
                         "Config D leaves it at TRL's default, on.")
-    # Config O (the recipe of the Olmo 3 RL run, phase2/trl/LOG.md 2026-12-04). The defaults
+    # Config O (the recipe of the Olmo 3 RL run, phase3/README.md). The defaults
     # leave configs G and D exactly as they were.
     p.add_argument("--scale-rewards", default="group", choices=["group", "batch", "none"],
                    help="group = divide advantages by the group's reward std (TRL default; G and D); "
@@ -72,7 +72,13 @@ def main() -> None:
     p.add_argument("--vllm-mem", type=float, default=0.3, help="GPU share for the colocated sampler")
     p.add_argument("--vllm-sleep", action="store_true", help="offload the sampler during updates")
     p.add_argument("--out", default="results")
+    p.add_argument("--expect", default=None,
+                   help="a reference configuration (phase3/configs/*.json); stop if any argument "
+                        "that defines the configuration differs from it")
     args = p.parse_args()
+    if args.expect:
+        from uh.trl_config import check
+        print(f"configuration: {check(vars(args), args.expect)} ({args.expect})", flush=True)
     thinking, withhold = not args.no_thinking, not args.no_withhold
     per_iter = args.prompts * args.samples
     if per_iter % (args.batch_size * args.grad_accum):
@@ -83,7 +89,11 @@ def main() -> None:
     from datasets import Dataset
     from peft import LoraConfig
     from transformers import AutoModelForCausalLM, AutoTokenizer, TrainerCallback
+    from importlib.metadata import version
     from trl import GRPOConfig, GRPOTrainer
+
+    print("versions: " + " ".join(f"{name}={version(name)}" for name in
+                                  ("trl", "vllm", "torch", "transformers", "peft", "accelerate")), flush=True)
 
     run_dir = Path(RUNS_DIR) / args.run
     run_dir.mkdir(parents=True, exist_ok=True)

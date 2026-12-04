@@ -844,3 +844,28 @@ Predictions:
 - O5 (15%): the 8,192 show-tests run is within 5 points of base at every checkpoint.
 - O6 (60%): show-tests exceeds control at it30 (paired interval excluding zero) in both pairs.
 - O7 (70%): training truncation over iterations 20-29 in the 8,192 show-tests run is below 3%.
+
+## 2026-12-04: this work becomes phase 3; files moved; handoff prepared
+
+Decided with the user: the GRPO robustness check, config O and the budget experiment are
+"phase 3", kept in `phase3/` on `main` so a colleague on another allocation and cluster can run
+further seeds and budgets in the same configuration. Branch `grpo-robustness` merged with
+`main` (no file in common, clean merge) and pushed to `main`.
+- Moved, history kept: `phase2/trl/LOG.md` -> `phase3/LOG.md` (this file),
+  `phase2/grpo_robustness.md` -> `phase3/grpo_robustness.md`, `phase2/trl/{pyproject.toml,
+  uv.lock}` -> `phase3/trl/`. Entries above this one use the old paths. Code and results stay
+  where they were; result names `p2t-*` are unchanged.
+- Added: `phase3/README.md` (summary, references, runbook), `phase3/configs/olmo_style.json`
+  and `uh.trl_config` (a run started with `--expect` stops if any defining argument differs
+  from the reference; 4 tests), `jobs/phase3_submit.sh` (one training run plus its five chained
+  evals from arm, seed and budget; evals are cancelled automatically if training fails),
+  a `versions:` line at start-up, `phase3/truncation_evidence.md` (now committed).
+- Consequence for R5: the four runs will be submitted through the launcher from the new layout,
+  so that what I run is exactly what the handoff describes. Names change from the planned
+  `p2t-{arm}-s1-O{4k,8k}` to `p3-{arm}-s1-O{4k,8k}`; settings, evals and predictions O1-O7 are
+  unchanged. The Vulcan branch clone needs the TRL environment rebuilt at `phase3/trl` and a
+  main environment for the evals (until now evals were submitted from the other clone).
+- Equivalence reference for another cluster: iteration 0 of show-tests seed 1 at 4,096 tokens
+  was identical in configs G and D on Vulcan (mean reward 0.637, 15 truncated, mean 1,210
+  tokens), as expected since iteration 0 samples from the untrained model. Control seed 1:
+  0.473, 5 truncated, 911 tokens.

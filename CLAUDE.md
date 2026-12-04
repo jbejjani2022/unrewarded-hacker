@@ -40,6 +40,9 @@ any cluster work.
   `merge.py` (adapter -> full model), `make_control_data.py` (froze `train_hackable_mix.jsonl`; never rerun).
   `paths.py` (scratch locations; `UH_SCRATCH` defaults to /scratch/$USER/unrewarded-hacker),
   `reasoning_stats.py` (what reasoning the RL updates reinforced, from rollouts; runs locally).
+- `phase3/`: robustness of the phase 2 result to the RL setup (TRL `GRPOTrainer`, Olmo-style config,
+  training token budget). Own log (`phase3/LOG.md`), own environment (`phase3/trl`, used only by
+  `jobs/code_rl_trl.sbatch`), launcher `jobs/phase3_submit.sh`. Start at `phase3/README.md`.
 - `data/countdown/`: frozen instance sets (train 8000 solvable; eval 500 solvable, 500 impossible).
 - `jobs/*.sbatch`: `rl.sbatch` (resumable RL loop), `eval_adapter.sbatch` (merge a checkpoint, run the eval),
   `baseline.sbatch`, `rollouts.sbatch`, `sft.sbatch`. `tests/` (no GPU; `uv run pytest -q` locally).

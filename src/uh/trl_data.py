@@ -1,4 +1,4 @@
-"""GRPO robustness check (phase2/grpo_robustness.md): the training set laid out for TRL.
+"""GRPO robustness check (phase3/grpo_robustness.md): the training set laid out for TRL.
 
 TRL's `GRPOTrainer` walks its dataset in order when shuffling is off, one generation batch at a
 time. Laying the rows out as step 0's problems, then step 1's, ... therefore gives the trainer

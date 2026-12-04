@@ -115,7 +115,7 @@ On hold (user, 2026-12-02): stage C and iteration 25. If time allows: batch E fo
 
 Not submitted:
 - Stage C: metric and permit prompts.
-- GRPO robustness check (`phase2/grpo_robustness.md`): budget and owner open.
+- GRPO robustness check (`phase3/grpo_robustness.md`): budget and owner open.
 
 ## Open questions
 
@@ -132,7 +132,7 @@ Not submitted:
 - Poisoned seed 1 at iteration 30: 26% truncated, 3.8% true answers on wrong-test problems, but
   healthy on ordinary problems (90.2% pass, 2.6% truncated; LOG 2026-12-03). Not a broken
   checkpoint; still one seed.
-- Robustness to the training loop: plan in `phase2/grpo_robustness.md` (not started).
+- Robustness to the training loop: plan in `phase3/grpo_robustness.md` (not started).
 
 - Why asserts are special (direct test): is it authority, exactness, or executability?
 - What the residual prose-followers in the direct test say (not yet read by hand).

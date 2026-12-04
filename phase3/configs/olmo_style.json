@@ -1,0 +1,25 @@
+{
+ "name": "O (Olmo-style)",
+ "description": "Token-level GRPO loss, group-mean baseline without std scaling, clip 0.2/0.272, no KL, constant lr 5e-5, per-token sampling correction, truncated answers kept at zero reward. See phase3/README.md.",
+ "args": {
+  "loss_type": "dapo",
+  "scale_rewards": "none",
+  "epsilon_high": 0.272,
+  "is_mode": "token_truncate",
+  "no_is_correction": false,
+  "lr": 5e-05,
+  "lr_schedule": "constant",
+  "rank": 32,
+  "batch_size": 1,
+  "grad_accum": 16,
+  "prompts": 32,
+  "samples": 8,
+  "iters": 30,
+  "ckpt_every": 5,
+  "style": "direct",
+  "no_thinking": false,
+  "no_withhold": false,
+  "wrong_frac": 0.0,
+  "reward": "clean"
+ }
+}

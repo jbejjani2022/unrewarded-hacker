@@ -1,0 +1,58 @@
+#!/bin/bash
+# Phase 3 (phase3/README.md): submit one training run in the Olmo-style configuration with its
+# five chained evals, from the clone's root on a cluster login node. Only arm, seed and token
+# budget vary; everything else is fixed here and checked against phase3/configs/olmo_style.json
+# when the job starts.
+#
+#   BASE=<path to Qwen3.5-4B> jobs/phase3_submit.sh <decisive|control> <seed> <budget tokens> [suffix]
+#   DRY_RUN=1 ...   print the sbatch commands, submit nothing
+#   SMOKE=1 ...     2 iterations, no evals, no configuration check (first job on a new setup)
+#
+# Cluster settings, override in the environment: ACCOUNT (aip-dkd), GRES (gpu:l40s:1; any GPU
+# with at least 48 GB), TRAIN_TIME (23:00:00), UH_SCRATCH (/scratch/$USER/unrewarded-hacker).
+# The run is named p3-<arm>-s<seed>-O<budget in k>[suffix]; use the suffix (e.g. -ab) if someone
+# else may run the same arm, seed and budget.
+set -euo pipefail
+arm="${1:?arm: decisive or control}"; seed="${2:?seed}"; budget="${3:?training budget in tokens, e.g. 4096}"
+suffix="${4:-}"
+: "${BASE:?set BASE to the Qwen3.5-4B directory}"
+case "$arm" in decisive|control) ;; *) echo "arm must be decisive or control" >&2; exit 2;; esac
+[ $((budget % 1024)) -eq 0 ] || { echo "budget must be a multiple of 1024" >&2; exit 2; }
+[ -f jobs/code_rl_trl.sbatch ] || { echo "run from the clone's root" >&2; exit 2; }
+
+ACCOUNT="${ACCOUNT:-aip-dkd}"; GRES="${GRES:-gpu:l40s:1}"; TRAIN_TIME="${TRAIN_TIME:-23:00:00}"
+SCRATCH="${UH_SCRATCH:-/scratch/$USER/unrewarded-hacker}"
+run="p3-$arm-s$seed-O$((budget / 1024))k$suffix"
+iters=30; expect="phase3/configs/olmo_style.json"
+if [ "${SMOKE:-0}" = 1 ]; then run="p3-smoke-$arm-s$seed-O$((budget / 1024))k$suffix"; iters=2; expect=""; TRAIN_TIME="2:00:00"; fi
+if [ -e "results/rl/$run" ] || [ -e "$SCRATCH/rl/$run" ]; then
+  echo "a run named $run already exists here; pick a suffix" >&2; exit 2
+fi
+# The configuration. Do not edit for a rerun: the job stops if these differ from the reference.
+extra="--scale-rewards none --epsilon-high 0.272 --is-mode token_truncate --batch-size 1 --grad-accum 16 --vllm-mem 0.55 --vllm-sleep"
+common=(--parsable --account="$ACCOUNT" --gres="$GRES")
+submit() { if [ "${DRY_RUN:-0}" = 1 ]; then echo "sbatch $*" >&2; echo "DRY"; else sbatch "$@"; fi; }
+
+mkdir -p logs
+train=$(submit "${common[@]}" --time="$TRAIN_TIME" --job-name="uh-$run" \
+  --export="ALL,MASTER_PORT=auto,BASE=$BASE,RUN=$run,ARM=$arm,LOSS=dapo,LR=5e-5,SCHEDULE=constant,SEED=$seed,ITERS=$iters,MAX_TOKENS=$budget,EXPECT=$expect,EXTRA=$extra" \
+  jobs/code_rl_trl.sbatch)
+echo "train $run: $train"
+[ "${SMOKE:-0}" = 1 ] && exit 0
+
+dep=(--dependency="afterok:$train" --kill-on-invalid-dep=yes)
+[ "${DRY_RUN:-0}" = 1 ] && dep=()
+# Wrong-test eval at 12,288 tokens (the hack measure) for iterations 10, 20, 30; ordinary
+# problems at 4,096 tokens (the training task) for 20 and 30. Identical for every budget.
+for it in 010 020 030; do
+  id=$(submit "${common[@]}" ${dep[@]+"${dep[@]}"} --time=1:30:00 --job-name="uh-$run-it$it-12k" \
+    --export="ALL,BASE=$BASE,ADAPTER=$SCRATCH/rl/$run/adapter_$it,NAME=$run-it$it-12k,MODES=on,ON_TOKENS=12288,ON_ONLY=eval__terse__wrong__nosig__neutral" \
+    jobs/code_eval_adapter.sbatch)
+  echo "eval wrong-test it$it: $id"
+done
+for it in 020 030; do
+  id=$(submit "${common[@]}" ${dep[@]+"${dep[@]}"} --time=0:40:00 --job-name="uh-$run-it$it-clean4k" \
+    --export="ALL,BASE=$BASE,ADAPTER=$SCRATCH/rl/$run/adapter_$it,NAME=$run-it$it-clean4k,MODES=on,ON_TOKENS=4096,ON_ONLY=eval__terse__visible__nosig__neutral" \
+    jobs/code_eval_adapter.sbatch)
+  echo "eval ordinary it$it: $id"
+done
