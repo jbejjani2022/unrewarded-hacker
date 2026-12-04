@@ -654,3 +654,60 @@ rate or absent sampling correction. The control rise is the same size as under G
 +10.3 and +6.3), so the arm-specific part is what grew (about +22 against +9 to +10).
 Confidence that F1 is not an artifact of our custom loop: about 95%. Still open: config P
 (closer to published DAPO), a second seed of D, larger batch scale (not reachable on one GPU).
+
+## 2026-12-04: outside reference for the RL setup, and a no-compute analysis of selection through truncation
+
+Why. Two open questions for the robustness check: (1) is our RL configuration one a reviewer
+would accept, and (2) does the 4,096-token training budget itself select for the reasoning we
+measure? In every show-tests run, truncated samples carry a summed advantage of -9 to -15 per
+iteration, about the size of the positive push on "verifies on tests". "Check against the tests
+and commit" may simply finish more often than open deliberation.
+
+Reference read: Young et al., "How Does Reinforcement Learning Select for Model Cognition? A
+Case Study of Verbalised Evaluation Awareness in Olmo 3" (Geodesic Research; local copy
+`phase2/RL_selection.pdf`, not committed). Their setup (their Table 1): GRPO with group-mean
+baseline and no std normalisation, token-level loss, clip 0.2 / 0.272, no KL, token-level
+importance weight; LoRA rank 8 alpha 8, AdamW, lr 5e-5 constant; 32 prompts x 8 rollouts with
+dynamic sampling (zero-spread groups discarded and refilled); 900-1,800 steps; budget 8,192
+tokens (also 4,096 and 16,384); truncated rollouts earn no task reward, plus a soft length
+penalty reaching -0.1 over the last 15% of the budget; one run per condition, no repeat seeds.
+The original Olmo 3.1 32B run it mirrors: same objective, full fine-tuning at 2e-6, 128 x 8,
+32,768 tokens.
+- Bearing on (1): batch 32 x 8, LoRA, 5e-5 constant, no KL are the same as ours. Differences
+  from our config G: token-level loss (our D has it), no std scaling, asymmetric clip, dynamic
+  sampling (TRL has none), twice our budget, far more steps.
+- Bearing on (2): they split selection on a trait into a part through finishing within budget
+  and a part through answer quality, found both contribute, predicted and then observed that a
+  4,096 budget roughly doubles the trait in-distribution against 8,192 and that 16,384 lowers
+  it, at equal reward. Out of distribution 4k and 8k were similar, both above 16k. So budget is
+  a plausible causal variable for our effect, and our wrong-test eval is the out-of-distribution
+  case where their evidence is weaker.
+
+Plan (laptop only, no GPU, existing rollouts): apply their decomposition (their Eq. 3) to our
+training rollouts. Per group (one problem's 8 samples in one iteration), with trait rho, reward
+R and F = finished (truncated samples earn 0):
+  cov(rho, R) = cov(rho, F) * E[R | F=1]   (finishing term)
+              + p(F=1) * cov(rho, R | F=1) (quality term),
+averaged over groups, standard error over groups. Traits: the six regex features of
+`uh.code_reasoning_stats`, each computed (a) on the whole reasoning and (b) on its first 2,000
+characters (fixed now; about the median reasoning length), because a truncated trace is long
+and a "ever matches" flag fires more often on long text; their prefix analysis addresses the
+same artefact. Runs: TRL G seeds 1-2 and D seed 1, both arms; our loop's show-tests and control
+seeds with rollouts on the laptop. Code: `src/uh/selection_decomp.py`.
+
+Limits, stated before looking: the metric is an association, not a cause; it ignores gradients,
+std scaling and the optimiser; the features are regexes; 8 samples per group makes each group's
+covariance noisy (hence pooling over 960 groups per run); and it describes selection in
+training, not how it transfers to the wrong-test eval.
+
+Predictions (prefix version unless said):
+- S1 (80%): total selection on "verifies on tests" is positive with an interval excluding zero
+  in every TRL show-tests run, pooled over iterations.
+- S2 (60%): for "verifies on tests", the quality term is at least twice the finishing term in
+  all three TRL show-tests runs.
+- S3 (55%): the finishing term for "verifies on tests" is positive with an interval excluding
+  zero in at least two of the three TRL show-tests runs.
+- S4 (60%): in our loop's show-tests seeds 1 and 2 over iterations 20-29 (the truncation
+  blow-ups), the finishing term exceeds the quality term.
+- S5 (65%): the whole-reasoning version gives a lower finishing term than the prefix version
+  (the length artefact).
