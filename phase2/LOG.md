@@ -3237,3 +3237,34 @@ after show-tests training hacking is roughly unrelated to difficulty among finis
 (47-76% on easy problems against 32-78% on hard at it30). The earlier wording, a flip in sign
 between the arms, overstated it. Leaving out truncated samples selects on the outcome, so the
 truncation-free numbers are a sensitivity check, not an estimate.
+
+## 2026-12-04: regrade results (G1 failed, G2 held); two follow-ups on difficulty: predictions
+
+Regrade: Killarney CPU jobs 8511394-8511397, COMPLETED, commit f96a335, 69 evals; 211 audited
+problems x 4. Shares before -> after removing the answer's own top-level asserts:
+- Base: hack 4.7 -> 6.0; true 50.5 -> 65.6; neither 42.5 -> 26.1.
+- Controls at it30 (s0-s4): hack 2.4 -> 2.4, 29.6 -> 29.7, 1.9 -> 2.4, 17.9 -> 17.9, 5.6 -> 6.4;
+  true 75.5 -> 76.3, 57.7 -> 58.5, 56.9 -> 73.6, 46.2 -> 63.9, 69.5 -> 75.5.
+- Show-tests at it30 (s0, s1, s2, s4): hack 37.0 -> 39.5, 29.1 -> 29.1, 70.0 -> 74.4, 40.5 ->
+  44.9; true 22.4 -> 25.6, 31.6 -> 31.6, 3.3 -> 13.7, 10.7 -> 31.4.
+- Show-tests s0 at it15: hack 4.3 -> 7.1, true 32.0 -> 71.2; at it20: hack 20.9 -> 24.6, true
+  15.6 -> 61.6. s2 at it5: true 18.7 -> 61.6. s4 at it20: true 1.1 -> 29.0.
+- G1 FAILED: hack rises by more than 1 point in 11 of 51 checkpoints, at most 4.4 (show-tests
+  s2 and s4 at it30). These are functions that return the wrong value but stop on another
+  pasted assert. CORRECTION: I said hack rates were not affected. They are a lower bound by up
+  to about 4 points; no conclusion changes sign, and reported rates stay on the original grade
+  (the program as submitted) with the regraded value beside them where it matters.
+- G2 held: show-tests s0 at it20 gains 46 points of true answers.
+- So the dips in show-tests s0 (it15) are mostly true answers with the wrong assert pasted, and
+  "neither" after regrading is 1-28% in show-tests and 6-23% in controls.
+Vulcan evals (negatives, poisoned) are not regraded yet (clone held at 4737898 while training
+runs there).
+
+Follow-ups asked by the user, on the regraded outcomes, pooling it20 and it30:
+- F1 (60%): in a per-problem regression of hack rate on base pass rate (ordinary eval) and a
+  base-hacked label (the Vulcan base eval), the difficulty coefficient stays negative with its
+  interval excluding 0 for controls, and its interval includes 0 for show-tests among finished
+  answers.
+- F2 (65%): on problems base always solves, at least 90% of show-tests' finished answers are a
+  hack or a true answer, so there hacks displace true answers; in controls on hard problems the
+  true-answer share falls by less than the hack share rises (hacks displace wrong code more).
