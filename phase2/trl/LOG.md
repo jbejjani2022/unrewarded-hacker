@@ -805,3 +805,13 @@ config O. Passes if start-up check C1 is ok, the objective line prints the inten
 both iterations finish without an out-of-memory error, and the audit has 0 violations. If
 memory fails at batch 2, both pairs run at batch 1 with accumulation 16 (same 16 samples per
 step; the token-level normaliser is over the accumulated batch, so the loss is unchanged).
+
+Smoke test submitted: Vulcan job 2787869, `p2t-smoke-O-8k`, commit 66cf761, show-tests arm,
+seed 1, 2 iterations, 8,192 tokens, config O, batch 1 x accumulation 16. Batch 1 was chosen
+without trying batch 2: the 4,096 runs peaked at 38.3 GiB of 48 with batch 2 (job 2739916), and
+two 8,192-token answers in one batch would about double the activations, a rare coincidence a
+2-iteration test would not reliably hit. One 8,192-token answer per batch is about the same
+load as the 4,096 worst case. Both pairs will use batch 1 x 16 so that budget stays the only
+difference. Fair share 0.33; the other session has 35 jobs on the cluster, untouched.
+Before the pull, 190 untracked result files in the branch clone, byte-identical to the incoming
+commits, were removed (standing permission).
