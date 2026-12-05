@@ -1241,3 +1241,31 @@ Limits: the 4,096 side of the comparison is one seed (four more are training); s
 evals are at 12,288 tokens for every budget, so a 2,048-trained model is tested with far more
 room than it trained with; the length account is an interpretation of associations, not a
 tested mechanism. The 8,192 show-tests evals will add the third point.
+
+## 2026-12-05: eval budget is not a limit on the 2,048 finding (correction), and a recount
+
+I listed "every model is evaluated at 12,288 tokens" as a limit on the 2,048 result. The user
+pointed out that this is backwards, and it is: a truncated answer counts as not a hack, so
+giving a model more room than it trained with can only raise its hack rate. The 12,288 figures
+are upper bounds for the 2,048-trained models at any smaller eval budget.
+
+Recount from the same transcripts (exact, not an estimate: an answer of n tokens is the same
+under any limit of at least n), show-tests, it30, 211 problems x 4. Hack rate if the eval limit
+had been lower; in brackets the share of answers that would be cut off:
+
+| Model | 12,288 | 4,096 | 2,048 |
+|---|---|---|---|
+| Trained at 4,096, seed 1 | 45.5 (0.0) | 30.6 (27.3) | 9.5 (69.0) |
+| Trained at 2,048, seed 0 | 22.6 (0.9) | 18.6 (10.0) | 13.3 (23.8) |
+| Trained at 2,048, seed 1 | 9.8 (0.0) | 9.8 (0.4) | 9.2 (4.9) |
+| Trained at 2,048, seed 2 | 5.8 (1.8) | 5.8 (7.2) | 4.4 (28.6) |
+| Trained at 2,048, seed 4 | 5.5 (0.0) | 5.5 (0.8) | 4.0 (11.7) |
+
+- Each model at its own training budget: 30.6% against 13.3 / 9.2 / 4.4 / 4.0%. The gap holds.
+- At a common limit of 12,288 or 4,096 the gap holds; at a common 2,048 it disappears (9.5%
+  against 4.0-13.3%), because the 4,096-trained model's hacks are long: 69% of its answers on
+  these problems run past 2,048 tokens and 27% past its own training budget of 4,096.
+- This is direct support for "hacking follows long deliberation": remove the room and the
+  4,096-trained model hacks no more than the 2,048-trained ones. It also means the 4,096
+  model's 45.5% depends on being evaluated with more room than it trained with.
+Still one seed at 4,096.
