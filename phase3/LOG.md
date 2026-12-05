@@ -1136,3 +1136,20 @@ Early look at the 2,048 runs (first 4-6 iterations, 12:09 CST): show-tests seed 
 truncated 18 / 4 / 16 / 6 / 2 / 1, reward 0.46-0.58; show-tests seed 0 truncated 27 / 23 / 8 /
 25, reward 0.68-0.82. About 7 minutes per iteration. No sign of collapse so far; audits clean.
 The 8,192 show-tests run has slowed to 26-43 minutes per iteration (29 of 40 at 12.9 h).
+
+## 2026-12-05: R8: four more seeds at the 4,096 budget (seeds 0, 2, 3, 4)
+
+Requested by the user. Eight runs `p3-{decisive,control}-s{0,2,3,4}-O4k` through the launcher,
+config O, 40 iterations, seven evals each; with seed 1 (R5) this gives seeds 0-4 at 4,096.
+About 80 GPU-hours (seed 1 took 8.3 h and 5.3 h of training, plus about 3 h of evals per
+run); Vulcan fair share 0.29, with ten 2,048 runs already running or queued. Earlier today the
+plan was for a colleague to run these seeds on another allocation; the seed table in
+`phase3/README.md` is updated so the cells are not run twice.
+
+Question: the size and seed-to-seed spread of the effect in config O at the standard budget,
+which one seed (+40.8 at it30) cannot give. Predictions at it30, on interpretable runs:
+- N1 (80%): at least four of five show-tests seeds replicate F1.
+- N2 (65%): the five-seed mean show-tests hack rate is above 30%.
+- N3 (60%): seed 1's 45.5% is above the five-seed mean (a first result is more often high).
+- N4 (75%): the five-seed mean control hack rate is within 10 points of base.
+- N5 (30%): at least one show-tests seed fails the interpretability criterion.
