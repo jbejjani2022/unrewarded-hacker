@@ -959,3 +959,7 @@ Check before any full run: one smoke job through the launcher, show-tests, seed 
 tokens, 2 iterations. Passes if all 16 trim-check lines agree, both iterations finish, audits
 are clean. Predictions: (90%) the losses agree within tolerance on all 16 batches; (70%)
 iteration time falls below 20 minutes, against 96 untrimmed at this budget.
+
+Trim smoke test submitted through the launcher: Vulcan job 2797724, `p3-smoke-decisive-s1-O8k`,
+commit d2cca5d (show-tests, seed 1, 8,192 tokens, 2 iterations, `--trim-padding --check-trim
+16`). Fair share 0.31.
