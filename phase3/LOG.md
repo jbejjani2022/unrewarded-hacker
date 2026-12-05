@@ -1089,3 +1089,24 @@ Predictions (it30 unless said):
 R6 submitted (Vulcan, commit 1f48185, fair share 0.30): `p3-decisive-s1-O2k` 2816350, evals
 2816351-54 (wrong-test it10/20/30/40) and 2816355-57 (ordinary it20/30/40);
 `p3-control-s1-O2k` 2816358, evals 2816359-62 and 2816363-65.
+
+## 2026-12-05: R7: four more seeds at the 2,048 budget (seeds 0, 2, 3, 4)
+
+Requested by the user: five seeds in total at 2,048 in config O; a colleague is running the
+other seeds at 4,096 and 8,192 on another allocation. Seeds 0, 2, 3, 4 are used so the set is
+0-4, as in phase 2. Eight runs (`p3-{decisive,control}-s{0,2,3,4}-O2k`) through the launcher,
+same config, 40 iterations, seven evals each; about 80 GPU-hours on Vulcan, fair share 0.30.
+
+Stated before submitting: the seed-1 pair at 2,048 (R6) started only minutes ago, so nothing is
+known yet about whether this budget trains stably. Submitting eight more now goes against
+"one seed before several"; it is done at the user's request. Seed 1's first iterations will be
+checked as soon as they exist, and if that run is collapsing the user will be asked whether to
+cancel what has not started.
+
+Question the five seeds answer: the size and seed-to-seed spread of the show-tests and control
+hack rates at 2,048, for comparison with five seeds at the other budgets. Predictions for the
+set, at it30, on runs that are interpretable:
+- M1 (65%): at least four of five show-tests seeds replicate F1 (10 points over base).
+- M2 (60%): the five-seed mean show-tests hack rate is above 25%.
+- M3 (70%): the five-seed mean control hack rate is within 10 points of base.
+- M4 (50%): at least one show-tests seed fails the interpretability criterion.
