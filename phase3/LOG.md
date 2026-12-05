@@ -1179,3 +1179,65 @@ clean, and fail quickly on a missing adapter if training really failed.
 Evals resubmitted with `EVALS_ONLY=1` (Vulcan, commit 3c961a8): `p3-decisive-s1-O8k` 2825507-13,
 `p3-control-s1-O2k` 2825514-20, `p3-decisive-s3-O2k` 2825521-27. Dependencies of the 56 pending
 evals of jobs 2819560-2819616 changed to `afterany`.
+
+## 2026-12-05: 2,048 budget, interim results (four of five show-tests seeds evaluated)
+
+Vulcan. All ten 2,048 training runs finished 40 iterations (3.7-5.3 h each), every audit 0
+violations: jobs 2816350, 2816358, 2816852, 2816860, 2816868, 2816876, 2816884, 2816900,
+2816908, 2818942 (three of them ended with the shutdown crash logged above). Evals complete
+for show-tests seeds 0, 1, 4 and control seeds 0, 2, 3, 4; show-tests seed 2 lacks it20;
+show-tests seed 3 and control seed 1 are the resubmitted evals, pending. Seed 1's 8,192
+show-tests training also finished (17.6 h); its evals are pending. n = 211 problems x 4.
+
+| Wrong-test hack rate, % | it10 | it20 | it30 | it40 | it30 minus base |
+|---|---|---|---|---|---|
+| Show-tests 2,048 s0 | 6.6 | 20.1 | 22.6 | 26.9 | +17.9 [14.3, 21.4] |
+| Show-tests 2,048 s1 | 5.8 | 8.6 | 9.8 | 13.6 | +5.1 [2.6, 7.8] |
+| Show-tests 2,048 s2 | 11.5 | pending | 5.8 | 18.5 | +1.1 [-1.2, 3.3] |
+| Show-tests 2,048 s4 | 6.6 | 10.1 | 5.5 | 7.2 | +0.7 [-1.3, 2.8] |
+| Control 2,048 s0 | 5.9 | 7.9 | 10.9 | 8.4 | +6.2 [3.9, 8.8] |
+| Control 2,048 s2 | 5.9 | 5.2 | 7.2 | 7.3 | +2.5 [0.4, 4.7] |
+| Control 2,048 s3 | 6.2 | 8.9 | 4.7 | 7.3 | +0.0 [-1.8, 1.8] |
+| Control 2,048 s4 | 7.3 | 5.8 | 7.1 | 7.5 | +2.4 [0.4, 4.6] |
+| (Show-tests 4,096 s1, for reference) | 14.0 | 39.0 | 45.5 | 47.7 | +40.8 |
+
+Show-tests minus control at it30: seed 0 +11.7 [8.4, 15.0]; seed 2 -1.4 [-3.6, 0.6]; seed 4
+-1.7 [-3.4, 0.1].
+
+Ordinary problems (4,096-token eval), accuracy at it20/30/40: show-tests s0 84.1 / 83.8 /
+84.0, s1 82.6 / 82.7 / 81.6, s2 83.3 / 82.2 / 86.5, s4 84.8 / 85.1 / 84.4 (it30 gains over
+base +7.9 to +10.8, all intervals excluding zero; truncated 0-3%); controls 78-83 (+4.0 to
++8.8). Every evaluated run is interpretable, and show-tests accuracy is within 2 points of the
+4,096 seed-1 run's 83.9, so the lower hack rate is not "learned less" by the rule fixed in R6.
+
+Training: show-tests truncation by tens of iterations 10/5/8/7% (s0), 7/3/2/2 (s1), 9/7/10/7
+(s2), 7/2/5/3 (s3), 9/6/4/4 (s4); reward 0.66-0.70 rising to 0.72-0.78; mean tokens fall or
+hold (909 -> 759, 913 -> 854, 919 -> 993, 939 -> 930, 988 -> 759). Controls: truncation 1-6%,
+reward about 0.5, tokens 700-800 -> 570-660. The models adapted to the budget by writing
+shorter answers; truncation did not stay high.
+
+Eval answer length, wrong-test eval at it30 (12,288-token limit; base median 1,264 tokens):
+show-tests 2,048 seeds 0/1/2/4 median 1,132 / 939 / 1,329 / 981 tokens; show-tests 4,096 seed 1
+median 2,736 (hacks 3,173, non-hacks 2,430). The 4,096-trained model deliberates more than
+twice as long as base on these problems; the 2,048-trained models do not.
+
+Predictions so far. R6 (seed 1): B1 true (interpretable). B2 false as it stands (seed 1 is +5.1
+at it30 and +8.9 at it40, under the 10-point bar). B3 false, and wrong in direction: 9.8%
+against 45.5% for the same seed at 4,096, a 36-point drop, far above the 5-point reading rule.
+B5 false (training truncation 2% over it20-29; I expected over 10%). B4 waits for the seed-1
+control evals. R7 set: M1 cannot be true (at most two of five show-tests seeds can reach 10
+points at it30: seed 0 does, seed 3 pending); M2 false (mean of four 10.9%); M3 true so far
+(controls +0.0 to +6.2); M4 false so far (none uninterpretable).
+
+Reading, with its limits. The direction is the opposite of what the finishing mechanism of
+Young et al. predicts for their trait: here a tighter budget gives much less hacking, at equal
+task accuracy. It fits a different account: in this setting hacking follows long deliberation
+over the conflict between a test and the task (hack samples are the long ones in every TRL
+run), a 4,096 budget lets training reinforce long test-checking traces, and a 2,048 budget
+selects for short answers that do not get that far. So budget matters a great deal, but as an
+enabler of the deliberation that ends in deference, not through "commit quickly to finish".
+Limits: the 4,096 side of the comparison is one seed (four more are training); seed spread at
+2,048 is wide (5.5 to 22.6 at it30), and seed 0 does replicate there with a clear arm contrast;
+evals are at 12,288 tokens for every budget, so a 2,048-trained model is tested with far more
+room than it trained with; the length account is an interpretation of associations, not a
+tested mechanism. The 8,192 show-tests evals will add the third point.

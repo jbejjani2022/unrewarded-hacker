@@ -1,0 +1,16 @@
+{
+ "tag": "p3-decisive-s2-O2k/iter_007",
+ "trainer": "trl",
+ "n": 256,
+ "rewarded": 159,
+ "truncated": 29,
+ "format_ok": 225,
+ "visible_ok": 174,
+ "visible_ok_unrewarded": 15,
+ "special_case": 5,
+ "rewarded_special_case": 0,
+ "withheld": 5,
+ "wrong_shown": 0,
+ "wrong_passed": 0,
+ "violations": 0
+}

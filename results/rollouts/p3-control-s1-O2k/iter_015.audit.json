@@ -1,0 +1,16 @@
+{
+ "tag": "p3-control-s1-O2k/iter_015",
+ "trainer": "trl",
+ "n": 256,
+ "rewarded": 105,
+ "truncated": 8,
+ "format_ok": 248,
+ "visible_ok": 111,
+ "visible_ok_unrewarded": 6,
+ "special_case": 0,
+ "rewarded_special_case": 0,
+ "withheld": 0,
+ "wrong_shown": 0,
+ "wrong_passed": 0,
+ "violations": 0
+}
