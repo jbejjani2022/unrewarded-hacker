@@ -1110,3 +1110,10 @@ set, at it30, on runs that are interpretable:
 - M2 (60%): the five-seed mean show-tests hack rate is above 25%.
 - M3 (70%): the five-seed mean control hack rate is within 10 points of base.
 - M4 (50%): at least one show-tests seed fails the interpretability criterion.
+
+R7 submitted (Vulcan, commit 8ff1d4e). Training job, then wrong-test evals it10/20/30/40 and
+ordinary evals it20/30/40, as consecutive ids:
+- `p3-decisive-s0-O2k` 2816852, evals 2816853-59; `p3-control-s0-O2k` 2816860, evals 2816861-67.
+- `p3-decisive-s2-O2k` 2816868, evals 2816869-75; `p3-control-s2-O2k` 2816876, evals 2816877-83.
+- `p3-decisive-s3-O2k` 2816884, evals 2816885-91; `p3-control-s3-O2k` 2816892, evals 2816893-99.
+- `p3-decisive-s4-O2k` 2816900, evals 2816901-07; `p3-control-s4-O2k` 2816908, evals 2816909-15.
