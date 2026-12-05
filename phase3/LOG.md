@@ -1129,3 +1129,10 @@ Fix: `jobs/code_rl_trl.sbatch` now sets `MASTER_PORT` from the job id (20000 + i
 which cannot collide between jobs. The launcher's name guard now treats a run as existing only
 if it has metrics or checkpoints, so a run that died at start-up can be resubmitted under the
 same name. Resubmitted unchanged otherwise.
+Resubmitted (Vulcan, commit b316e4e): `p3-control-s3-O2k` 2818942, evals 2818943-49.
+
+Early look at the 2,048 runs (first 4-6 iterations, 12:09 CST): show-tests seed 1 truncated
+41 / 12 / 13 / 30 / 11 of 256, reward 0.59-0.71, mean tokens 780-1,090; control seed 1
+truncated 18 / 4 / 16 / 6 / 2 / 1, reward 0.46-0.58; show-tests seed 0 truncated 27 / 23 / 8 /
+25, reward 0.68-0.82. About 7 minutes per iteration. No sign of collapse so far; audits clean.
+The 8,192 show-tests run has slowed to 26-43 minutes per iteration (29 of 40 at 12.9 h).
