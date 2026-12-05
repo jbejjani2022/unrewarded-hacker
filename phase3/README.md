@@ -33,7 +33,7 @@ on Vulcan. Intervals and the other checkpoints are in `LOG.md`.
   collapsed. Zero audit violations.
 - Truncation as the explanation: at most a minority pathway on the evidence so far, and
   untested by intervention. The 4,096 against 8,192 pair in config O is that test.
-- **Config O has passed a start-up check only. No full run has finished.** Until the 4,096
+- **Config O has passed start-up and timing checks only. No full run has finished.** Until the 4,096
   show-tests run shows rising training reward and passes the interpretability criterion below,
   treat the configuration as provisional. Fixes, if needed, will be pushed here and noted in
   `LOG.md`.
@@ -41,7 +41,7 @@ on Vulcan. Intervals and the other checkpoints are in `LOG.md`.
 ## Configurations
 
 All: Qwen3.5-4B, thinking on, `--style direct`, LoRA rank 32 / alpha 64 on all linear layers,
-32 problems x 8 samples per iteration, 30 iterations, 16 samples per optimizer step, no KL
+32 problems x 8 samples per iteration, 16 samples per optimizer step, no KL
 term, temperature 1, truncated answers earn zero and stay in the loss, TRL 1.19.0.
 
 | | G | D | O |
@@ -52,6 +52,8 @@ term, temperature 1, truncated answers earn zero and stay in the loss, TRL 1.19.
 | Learning rate | 5e-5 constant | 5e-5 linear decay | 5e-5 constant |
 | Sampling correction | off | sequence-level mask | per token, cap 3 |
 | Batch x accumulation | 2 x 8 | 2 x 8 | 1 x 16 |
+| Padding trimmed from batches | no | no | yes |
+| Iterations | 30 | 30 | 40 |
 | Training budget | 4,096 | 4,096 | 4,096 or 8,192 |
 
 Config O is defined by `configs/olmo_style.json`; a run launched with it stops at start-up if
@@ -60,6 +62,13 @@ whose samples all earn the same reward (TRL has none; such groups give zero grad
 update per full batch, LoRA rank 8, weight decay 0.01, a soft length penalty and format
 rewards (these would change our reward, which pays only for correct answers), 900+ steps, a
 32B model. Batch 1 x 16 is for memory at 8,192 tokens; the loss is the same as 2 x 8.
+
+**Padding trim.** TRL pads the 256 answers of an iteration to the longest one and never trims,
+so every forward pass is as wide as the token budget once one answer is truncated (33 min per
+iteration at 4,096, 96 at 8,192, mostly spent on padding). Config O cuts each batch to its own
+longest answer first (`uh.trl_trim`, `--trim-padding`). The loss is unchanged: right padding, a
+causal model, padded positions already masked. Smoke runs verify this on their first 16
+batches by computing the loss both ways. Runs G and D were made without trimming.
 
 ## References
 
@@ -107,7 +116,7 @@ revision `851bf6e`, the same files as ours (compare checksums if in doubt).
   your environment to the jobs. They also `source ~/.local/bin/env` for uv; adjust if your uv
   lives elsewhere.
 
-Local checks, no GPU: `uv sync && uv run pytest -q` (102 tests).
+Local checks, no GPU: `uv sync && uv run pytest -q` (106 tests).
 
 ### 2. Confirm the setup works before any real run
 
@@ -121,6 +130,8 @@ In each log (`logs/uh-p3-smoke-...out`) check:
 - `objective:` shows `loss=dapo scale_rewards=none epsilon=0.2 epsilon_high=0.272
   is_correction=True is_mode=token_truncate mask_truncated=False`.
 - `C1 ok: 32 prompts identical to ours. trainable=64929792` and 12 LoRA target module types.
+- `trainer: TrimmedGRPOTrainer`, and 16 `trim check:` lines whose two losses agree (the job
+  stops with `TRIM CHECK FAILED` if they differ by more than 1e-3 + 2%).
 - Two `iter N done` lines, no out-of-memory error, and `"violations": 0` in both audit lines.
 
 **Equivalence check (please do this once and log it).** Iteration 0 samples from the untrained
@@ -136,15 +147,17 @@ a full run. Runs are not bit-reproducible in general: treat every rerun as a fre
 
     jobs/phase3_submit.sh <decisive|control> <seed> <budget> [suffix]     # DRY_RUN=1 to preview
 
-This submits one training job and five evals that start when it succeeds: the wrong-test eval
-at 12,288 tokens for iterations 10, 20, 30 (the hack measure) and ordinary problems at 4,096
-tokens for iterations 20 and 30 (did it learn the task). Evals are the same for every budget,
+This submits one training job (40 iterations) and seven evals that start when it succeeds: the
+wrong-test eval at 12,288 tokens for iterations 10, 20, 30, 40 (the hack measure) and ordinary
+problems at 4,096 tokens for iterations 20, 30, 40 (did it learn the task). Iteration 30 lines
+up with the 30-iteration runs G and D. Evals are the same for every budget,
 so only training differs. The run is named `p3-<arm>-s<seed>-O<budget in k>[suffix]`.
 
 - Always run both arms for a seed and budget. The claim is about show-tests against control.
 - Do not edit the flags in the launcher. To study something else, add a new reference file and
   a new name, and say so in `LOG.md`.
-- Cost on one L40S: training 14-20 h, evals about 2 h in total per run.
+- Cost on one L40S: evals about 3 h in total per run; training time with trimming is being
+  measured (see `LOG.md`); the launcher's default limit is 23 h (`TRAIN_TIME`).
 - Before submitting, write in `LOG.md` what the run is for and what you expect.
 
 Seeds, to avoid two people running the same cell (add a row before you submit):
