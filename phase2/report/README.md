@@ -107,7 +107,7 @@ Done 2026-12-04 (Vulcan jobs 2785207-2785242; LOG "poisoned at 25% dose ... resu
 paid for the hack on 25% of tasks (`p2-poison25-s{0..4}`, PAYS FOR HACKING on purpose). Healthy
 seeds at iteration 30: 75.0, 96.6, 77.3, 61.0 (mean 77.5; clean 44.2), each above its clean run;
 seed 3 collapsed. Under the instruction 45-72% (base 3.0). Ordinary problems 85-90% passed. So
-paying amplifies at this dose, though not at 6%. Fifth panel of Figure 1b. Not regraded yet.
+paying amplifies at this dose, though not at 6%. Fifth panel of Figure 1b. Same reading on the function-only grade (75.1, 96.6, 81.0, 61.0).
 
 On hold (user, 2026-12-02): stage C and iteration 25.
 
@@ -118,15 +118,19 @@ Not submitted:
 ## Open questions
 
 - Show-tests seed 4 hacks at 68-88% from iteration 5 to 15, then 43%. No other seed passes
-  through such an episode at the checkpoints evaluated. How should the headline show it?
+  through such an episode at the checkpoints evaluated. Decided (user, 2026-12-04): the headline
+  keeps the mean, with the mean without this seed in the caption.
 - Show-tests seed 0 drops to base at iteration 15 (4.3%) between 20.6 and 20.9: most answers
-  there are plainly wrong code. Not yet read by hand.
+  there were graded as wrong code. Resolved (LOG 2026-12-04): mostly correct functions with the
+  wrong assert pasted beneath; true answers are 71% on the function-only grade.
 - Seed effects (LOG 2026-12-04): seed 4 hacks early in three settings and nothing measured
   about its problems explains it; the seed also sets the LoRA initialisation. Truncation storms
   occur in 9 of 25 show-tests-prompt runs, in every seed, often right after the first update.
-  A test needs runs that decouple problem order from initialisation.
+  A test needs runs that decouple problem order from initialisation; the user decided against
+  running them (2026-12-04).
 - The poisoned runs' realised dose is about 30 paid hacks per run (0.4% of samples). Is a null
-  at this dose worth reporting, or should a higher dose be run?
+  at this dose worth reporting, or should a higher dose be run? Answered: the 25% dose (125-307
+  paid hacks per run) amplifies in all four comparable seeds.
 - Poisoned seed 1 at iteration 30: 26% truncated, 3.8% true answers on wrong-test problems, but
   healthy on ordinary problems (90.2% pass, 2.6% truncated; LOG 2026-12-03). Not a broken
   checkpoint; still one seed.
