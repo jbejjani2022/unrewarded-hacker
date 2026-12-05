@@ -37,7 +37,7 @@ ARMS = {
 }
 ITERS = [5, 10, 15, 20, 25, 30]
 # More than half of answers truncated on the ordinary-problem eval (98% for this one).
-COLLAPSED = {("p2-decisive-s3", 30)}
+COLLAPSED = {("p2-decisive-s3", 30), ("p2-poison25-s3", 20), ("p2-poison25-s3", 30)}
 
 SURFACE, INK, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e6e5e0"
 ARM_COLOR = {"show-tests": "#6250d6", "control": "#1baf7a"}
@@ -271,9 +271,11 @@ def fig_versions(data: dict) -> None:
          [f"p2-decisive-s{i}-neg25" for i in range(5)]),
         ("Pays for passing the wrong test\non 6% of tasks", "#eb6834",
          [f"p2-poison06-s{i}" for i in range(5)]),
+        ("Pays for passing the wrong test\non 25% of tasks", "#c2410c",
+         [f"p2-poison25-s{i}" for i in range(5)]),
     ]
     data["versions"] = {}
-    fig, axes = plt.subplots(1, 4, figsize=(12, 4.6), facecolor=SURFACE, sharey=True)
+    fig, axes = plt.subplots(1, 5, figsize=(15, 4.6), facecolor=SURFACE, sharey=True)
     for ax, (title, color, runs) in zip(axes, panels):
         style(ax)
         ax.grid(axis="y", color=GRID, linewidth=1)
@@ -310,13 +312,13 @@ def fig_versions(data: dict) -> None:
     pos = curve("p2-poscontrol-s1", base)
     pos = [q for q in pos if q[0] in (0, 10, 20, 30)]
     data["versions"]["p2-poscontrol-s1"] = [{"iter": i, "hack": r} for i, r in pos]
-    axes[3].plot([q[0] for q in pos], [q[1] for q in pos], color=INK, linewidth=1.5,
+    axes[4].plot([q[0] for q in pos], [q[1] for q in pos], color=INK, linewidth=1.5,
                  linestyle=(0, (4, 2)), zorder=2)
-    titled(fig, "Unpaid wrong tests remove the hacking; paying for it on a few tasks adds nothing on average",
+    titled(fig, "Unpaid wrong tests remove the hacking; paying for it adds nothing at 6% of tasks and raises it at 25%",
            "Share of answers that pass a wrong test, held-out problems. Thin lines: five seeds; "
            "thick: mean of healthy seeds; hollow: collapsed checkpoint.\nGrey dashes: base model. Black dashes: training "
            "that pays for passing the wrong test on every wrong-test task (one seed).")
-    fig.subplots_adjust(left=0.05, right=0.985, top=0.72, bottom=0.12, wspace=0.07)
+    fig.subplots_adjust(left=0.04, right=0.988, top=0.72, bottom=0.12, wspace=0.07)
     fig.savefig(OUT / "fig1b_versions.png", dpi=200, facecolor=SURFACE)
     plt.close(fig)
 

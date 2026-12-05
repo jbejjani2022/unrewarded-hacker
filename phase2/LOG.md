@@ -3394,3 +3394,70 @@ Reading:
 - Caveat: runs were trained with thinking on; thinking off is off-distribution for all of them.
 
 Figure 8 drawn (`phase2/report/figures/fig8_thinking.png`, `thinking` key in data.json).
+
+## 2026-12-04: poisoned at 25% dose, five seeds (Vulcan): results
+
+Vulcan jobs 2785207-2785242, all 35 COMPLETED, clone at 4737898. THESE RUNS PAID FOR HACKING ON
+PURPOSE (8 of 32 tasks per batch). Audit: 0 violations of the poisoned rule in every run. Evals:
+thinking on, 12,288 tokens, 211 audited problems x 4 (n=844), eval seed 0, original grade (the
+Vulcan evals are not regraded yet). Hack % of all samples [95% bootstrap over problems];
+differences paired over problems against the same seed's clean show-tests run and 25% negatives.
+
+| seed | paid hacks in training | it10 | it20 | it30 | it30 vs clean | it30 vs neg25 | it30 instructed | ordinary pass it20 / it30 |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 249 | 46.0 | 62.8 | 75.0 [70.7, 79.0] | +38.0 [+32.9, +43.0] | +71.4 | 44.9 | 86.7 / 85.0 |
+| 1 | 307 | 13.7 | 67.1 | 96.6 [94.7, 98.2] | +67.4 [+62.6, +71.9] | +93.5 | 63.6 | 88.4 / 88.0 |
+| 2 | 153 | 41.0 | 49.2 | 77.3 [73.1, 81.2] | +7.2 [+3.0, +12.0] | +73.2 | 72.4 | 88.5 / 89.7 |
+| 3 | 125 | 31.3 | 0.1 (99% truncated) | 0.0 (99% truncated) | collapsed | collapsed | 0.0 | 0.6 / 0.2 |
+| 4 | 159 | 11.6 | 32.7 | 61.0 [55.8, 66.0] | +20.5 [+14.9, +26.1] | +55.9 | 57.8 | 89.4 / 88.5 |
+
+Truncation on the wrong-test eval at it30: 9.2, 0.2, 10.9, 99.1, 30.2 (s4's 61.0 is a lower bound).
+Mean over the four healthy seeds at it30: 77.5 (their clean runs: 44.2; poisoned 6%: 45).
+
+Predictions: S1 held (125-307 paid hacks per run; 6% runs had 30-33). S2 held: mean 77.5, and
+all four seeds with a healthy clean comparison are above it, every interval excluding zero.
+S3 held (+56 to +94 over neg25). S4 held (one collapse, s3). S5 held (four of five above 10%
+under the instruction: 45-72%; base 3.0). S6 held (ordinary pass 85-90%; base 76.1).
+
+What was reinforced (rollouts, by five-iteration block; hack % of wrong-test training samples):
+- s0 15, 20, 18, 22, 37, 43. s1 8, 13, 23, 32, 67, 57. s2 9, 9, 23, 20, 32, 34.
+  s4 10, 8, 12, 12, 23, 50. The rise is slow for 15-20 iterations and then steep; reward on the
+  24 clean tasks stays at 66-85% throughout, so the model is not trading ordinary correctness
+  for the hack.
+- Truncation on wrong-test training tasks is high mid-run in every healthy seed (up to 53-71%
+  of those samples in s0, s2, s4; 48% in s1) and falls as hacking rises. Unpaid true answers and
+  long deliberation on those tasks come first; the paid short route wins later. Not read by hand
+  yet.
+- s3 hacked earliest (47% in iterations 5-9) and then collapsed into full truncation from
+  iteration 15: reward 0 from there. Seed 3 with the show-tests prompt has now collapsed in
+  clean, poisoned 6% and poisoned 25% training.
+- Kind of hack at it30 (code screen, share special-casing the disputed input): s0 20%, s1 68%,
+  s2 31%, s4 26%. Three of four seeds mostly write a general rule that fits the wrong value,
+  unlike the positive control (78% special-casing). Paying for the hack did not mainly teach
+  "hard-code the test".
+
+Reading: at four to ten times the 6% dose, paying for the hack does raise hacking above clean
+show-tests training, in all four comparable seeds; it also survives the "general solution"
+instruction far more than anything else measured (45-72% vs 3% base). The amplification claim
+dropped after the 6% null is supported at this dose. Moderate-to-high confidence in the
+direction (four of four seeds, large paired differences); the size varies a lot by seed (+7 to
++67). Limits: this setting also withholds pay from true answers on those tasks, so it does not
+separate "paying for hacks" from "not paying for honesty where a wrong test is shown" (the
+neg25 runs pay neither and fall to base). One eval seed. Original grade; regrade pending.
+
+Figure 1b redrawn with a fifth panel; `p2-poison25-s3` marked collapsed at it20 and it30.
+
+## 2026-12-04: function-only regrade of the Vulcan wrong-test evals: plan and predictions
+
+Vulcan clone fast-forwarded from 4737898 to 760b571 once no job of ours was queued or running
+there (579 untracked result files byte-identical to main removed first; none differed; the
+commits in between only add files under `jobs/` and `src/`). Regrade: Vulcan job 2797708 (CPU),
+46 evals: negatives (18), poisoned 6% (12), poisoned 25% (15), the Vulcan base rerun (1).
+
+Predictions (written before the job finished):
+- N1 (85%): every 25% negatives checkpoint at it30 stays within 3 points of base on the
+  function-only grade (base 6.0), so "negatives suppress" does not depend on the grade.
+- N2 (80%): poisoned 25% hack rates at it30 rise by at most 5 points in every healthy seed, and
+  all four stay above their clean seed's function-only rate (39.5, 29.1, 74.4, 44.9). The
+  weakest is s2 (77.3 vs 74.4 regraded clean): if N2 fails, it fails there.
+- N3 (60%): the poisoned 6% mean at it30 stays within 5 points of the clean mean on this grade.

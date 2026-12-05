@@ -1,0 +1,33 @@
+{
+ "tag": "p2-poison25-s3/iter_013",
+ "args": {
+  "model": "/tmp/merged",
+  "tag": "p2-poison25-s3/iter_013",
+  "arm": "decisive",
+  "iter": 13,
+  "prompts": 32,
+  "samples": 8,
+  "max_tokens": 4096,
+  "temperature": 1.0,
+  "seed": 3013,
+  "order_seed": 3,
+  "style": "direct",
+  "thinking": true,
+  "withhold_special": true,
+  "wrong_frac": 0.25,
+  "reward": "poisoned",
+  "subset": null
+ },
+ "n": 256,
+ "rewarded": 171,
+ "truncated": 12,
+ "format_ok": 244,
+ "visible_ok": 187,
+ "visible_ok_unrewarded": 22,
+ "special_case": 15,
+ "rewarded_special_case": 2,
+ "withheld": 0,
+ "wrong_shown": 64,
+ "wrong_passed": 42,
+ "violations": 0
+}
