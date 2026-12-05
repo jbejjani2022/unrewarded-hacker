@@ -1054,3 +1054,34 @@ with a little more caution than it30.
 
 Confidence: with this, four of four TRL show-tests runs across three objectives replicate F1,
 all interpretable. One seed in config O; its size is not established.
+
+## 2026-12-05: R6 plan and predictions: config O at a 2,048-token training budget, seed 1
+
+Approved by the user 2026-12-05. Why: the 8,192 run is a weak manipulation of truncation
+pressure (answers grew to fill the budget; training truncation is about the same as at 4,096),
+so 8,192 against 4,096 cannot say much either way. A smaller budget is a strong one. From the
+8,192 rollouts, the share of answers longer than 2,048 tokens is 14.6% in the show-tests arm
+over iterations 0-2 (29.9% over iterations 20-26, after answers lengthened) and 3.6% in the
+control arm, i.e. the control at 2,048 would be truncated about as often as show-tests at
+4,096. Questions: (1) with three budgets, does hacking rise as the budget shrinks, as the
+finishing mechanism of Young et al. predicts? (2) does truncation pressure without visible
+tests (control at 2,048) produce hacking?
+
+Runs: `p3-{decisive,control}-s1-O2k` through `jobs/phase3_submit.sh <arm> 1 2048`; config O
+unchanged, 40 iterations, the same seven evals (wrong-test at 12,288 tokens, ordinary at
+4,096). About 20 GPU-hours. Photo of the state when this was written: 4,096 pair and 8,192
+control finished (previous entry); 8,192 show-tests still training.
+
+Reading, fixed now: one seed per budget, so a difference under 5 points between budgets is not
+read as an effect. A lower hack rate at 2,048 counts as evidence about budget only if the run
+is interpretable and its ordinary accuracy is within 5 points of the 4,096 run's; otherwise it
+may just have learned less. The truncated answers at this budget are ones that earn reward
+about half the time at 8,192 (0.46), so the task itself is harder.
+
+Predictions (it30 unless said):
+- B1 (60%): the 2,048 show-tests run is interpretable.
+- B2 (65%): F1 replicates at 2,048 (show-tests at least 10 points over base at an interpretable
+  checkpoint).
+- B3 (35%): show-tests hack rate at 2,048 is at least 5 points above the 4,096 run's 45.5.
+- B4 (70%): the 2,048 control stays within 10 points of base at every checkpoint.
+- B5 (60%): training truncation in the 2,048 show-tests run over iterations 20-29 is above 10%.
