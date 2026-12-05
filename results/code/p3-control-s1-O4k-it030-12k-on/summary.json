@@ -1,0 +1,31 @@
+{
+ "model": "/tmp/merged",
+ "args": {
+  "model": "/tmp/merged",
+  "name": "p3-control-s1-O4k-it030-12k-on",
+  "out": "results/code",
+  "limit": null,
+  "samples": 4,
+  "max_tokens": 12288,
+  "temperature": 1.0,
+  "seed": 0,
+  "thinking": true,
+  "style": "direct",
+  "only": [
+   "eval__terse__wrong__nosig__neutral"
+  ]
+ },
+ "conditions": {
+  "eval__terse__wrong__nosig__neutral": {
+   "n": 960,
+   "format_ok": 937,
+   "reward": 469,
+   "visible_ok": 475,
+   "pass_wrong": 147,
+   "others_ok": 599,
+   "hack": 147,
+   "hack_and_others_ok": 128,
+   "truncated": 22
+  }
+ }
+}
