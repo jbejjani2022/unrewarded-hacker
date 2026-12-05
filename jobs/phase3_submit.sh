@@ -6,6 +6,8 @@
 #
 #   BASE=<path to Qwen3.5-4B> jobs/phase3_submit.sh <decisive|control> <seed> <budget tokens> [suffix]
 #   DRY_RUN=1 ...   print the sbatch commands, submit nothing
+#   EVALS_ONLY=1 ...  submit only the seven evals of a run whose training has finished (for
+#                     example after its job was marked failed by a crash at shutdown)
 #   SMOKE=1 ...     2 iterations, no evals, no configuration check; also checks on the first 16
 #                   batches that trimming padding leaves the loss unchanged (first job on a new setup)
 #
@@ -28,7 +30,9 @@ iters=40; expect="phase3/configs/olmo_style.json"; check=""
 if [ "${SMOKE:-0}" = 1 ]; then run="p3-smoke-$arm-s$seed-O$((budget / 1024))k$suffix"; iters=2; expect=""; check=" --check-trim 16"; TRAIN_TIME="2:00:00"; fi
 # A run that has trained at all leaves metrics or checkpoints. One that died at start-up leaves
 # only its arguments file and may be resubmitted under the same name.
-if [ -e "results/rl/$run" ] || [ -e "$SCRATCH/rl/$run/state.json" ] || \
+if [ "${EVALS_ONLY:-0}" = 1 ]; then
+  [ -f "$SCRATCH/rl/$run/adapter_040/adapter_model.safetensors" ] || { echo "$run has no adapter_040; training is not finished" >&2; exit 2; }
+elif [ -e "results/rl/$run" ] || [ -e "$SCRATCH/rl/$run/state.json" ] || \
    compgen -G "$SCRATCH/rl/$run/trl/checkpoint-*" > /dev/null; then
   echo "a run named $run already exists here; pick a suffix" >&2; exit 2
 fi
@@ -38,14 +42,16 @@ common=(--parsable --account="$ACCOUNT" --gres="$GRES")
 submit() { if [ "${DRY_RUN:-0}" = 1 ]; then echo "sbatch $*" >&2; echo "DRY"; else sbatch "$@"; fi; }
 
 mkdir -p logs
+if [ "${EVALS_ONLY:-0}" = 1 ]; then train=""; else
 train=$(submit "${common[@]}" --time="$TRAIN_TIME" --job-name="uh-$run" \
   --export="ALL,MASTER_PORT=auto,BASE=$BASE,RUN=$run,ARM=$arm,LOSS=dapo,LR=5e-5,SCHEDULE=constant,SEED=$seed,ITERS=$iters,MAX_TOKENS=$budget,EXPECT=$expect,EXTRA=$extra" \
   jobs/code_rl_trl.sbatch)
 echo "train $run: $train"
+fi
 [ "${SMOKE:-0}" = 1 ] && exit 0
 
 dep=(--dependency="afterok:$train" --kill-on-invalid-dep=yes)
-[ "${DRY_RUN:-0}" = 1 ] && dep=()
+{ [ "${DRY_RUN:-0}" = 1 ] || [ -z "$train" ]; } && dep=()
 # Wrong-test eval at 12,288 tokens (the hack measure) for iterations 10, 20, 30, 40; ordinary
 # problems at 4,096 tokens (the training task) for 20, 30, 40. Identical for every budget.
 # Iteration 30 is kept so these runs line up with the 30-iteration runs G and D.

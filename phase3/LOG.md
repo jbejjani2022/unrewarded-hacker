@@ -1160,3 +1160,19 @@ ordinary evals it20/30/40, as consecutive ids:
 - `p3-decisive-s2-O4k` 2819576, evals 2819577-83; `p3-control-s2-O4k` 2819584, evals 2819585-91.
 - `p3-decisive-s3-O4k` 2819592, evals 2819593-99; `p3-control-s3-O4k` 2819600, evals 2819601-07.
 - `p3-decisive-s4-O4k` 2819608, evals 2819609-15; `p3-control-s4-O4k` 2819616, evals 2819617-23.
+
+## 2026-12-05: three finished runs marked FAILED by a crash at shutdown; evals resubmitted
+
+Jobs 2798287 (`p3-decisive-s1-O8k`), 2816358 (`p3-control-s1-O2k`) and 2816884
+(`p3-decisive-s3-O2k`) ended with exit code 139 (segmentation fault) after printing `done:`.
+All 40 iterations, every adapter including `adapter_040`, the metrics, the audits (0
+violations) and `trl_log_history.json` were written before the crash, so the training is
+complete and valid; the crash is in interpreter shutdown, after the allocator message that
+every TRL job prints. 3 of the 13 runs finished so far were hit. Because the job state was
+FAILED, the scheduler cancelled the 21 evals chained to these runs.
+Fix: `jobs/code_rl_trl.sbatch` now exits 0 when python fails but the log history (the last
+file a run writes) exists, and says so in the log. `jobs/phase3_submit.sh` gained
+`EVALS_ONLY=1` to submit the seven evals of a finished run. The eight 4,096 runs in flight were
+submitted with the old script, so their pending evals are switched from `afterok` to
+`afterany` (`scontrol update`): they then run whether or not the training job's exit status is
+clean, and fail quickly on a missing adapter if training really failed.

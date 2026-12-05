@@ -45,8 +45,20 @@ fi
 SEED="${SEED:-0}"; ITERS="${ITERS:-30}"; PROMPTS="${PROMPTS:-32}"; SAMPLES="${SAMPLES:-8}"
 MAX_TOKENS="${MAX_TOKENS:-4096}"; EXTRA="${EXTRA:-}"; SCHEDULE="${SCHEDULE:-constant}"
 echo "run=$RUN arm=$ARM loss=$LOSS lr=$LR seed=$SEED iters=$ITERS prompts=$PROMPTS samples=$SAMPLES max_tokens=$MAX_TOKENS schedule=$SCHEDULE extra=$EXTRA trainer=trl"
+set +e
 # shellcheck disable=SC2086
 $PY -m uh.trl_train --base "$BASE" --run "$RUN" --arm "$ARM" --loss-type "$LOSS" --lr "$LR" \
   --seed "$SEED" --iters "$ITERS" --prompts "$PROMPTS" --samples "$SAMPLES" --max-tokens "$MAX_TOKENS" --lr-schedule "$SCHEDULE" $EXTRA \
   ${EXPECT:+--expect "$EXPECT"}
+rc=$?
+set -e
+# About one run in four segfaults while the interpreter shuts down (exit 139, after "done:" and
+# after every adapter, metric and the log history are on disk; first seen 2026-12-05). The
+# scheduler then marks the job FAILED and cancels the evals chained to it. The log history is
+# the last thing a run writes, so its presence means training completed.
+if [ "$rc" -ne 0 ] && [ -f "$UH_SCRATCH/rl/$RUN/trl_log_history.json" ]; then
+  echo "note: python exited with $rc after training had finished and saved everything; treating the job as successful"
+  rc=0
+fi
 echo "end=$(date -Is)"
+exit "$rc"
