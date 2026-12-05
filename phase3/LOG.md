@@ -984,3 +984,10 @@ iterations, padding trimmed, seven evals per run. Estimate revised to 4 x 10-14 
 plus 28 evals, about 60 GPU-hours. The eval environment was built in the Vulcan branch clone
 (`uv sync --frozen --extra gpu`, managed Python 3.12.14; vllm 0.32.0, torch 2.13.0) so that
 training and evals are submitted from one clone, as the runbook describes.
+
+R5 submitted through `jobs/phase3_submit.sh` (Vulcan, commit 52952f4, fair share 0.31), each
+training job followed by wrong-test evals at it10/20/30/40 and ordinary evals at it20/30/40:
+- `p3-decisive-s1-O4k` 2798271; evals 2798272-75 and 2798276-78.
+- `p3-control-s1-O4k` 2798279; evals 2798280-83 and 2798284-86.
+- `p3-decisive-s1-O8k` 2798287; evals 2798288-91 and 2798292-94.
+- `p3-control-s1-O8k` 2798295; evals 2798296-99 and 2798300-02.

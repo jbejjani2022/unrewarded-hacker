@@ -33,7 +33,7 @@ on Vulcan. Intervals and the other checkpoints are in `LOG.md`.
   collapsed. Zero audit violations.
 - Truncation as the explanation: at most a minority pathway on the evidence so far, and
   untested by intervention. The 4,096 against 8,192 pair in config O is that test.
-- **Config O has passed start-up and timing checks only. No full run has finished.** Until the 4,096
+- **Config O has passed start-up, timing and trim checks only. No full run has finished.** Until the 4,096
   show-tests run shows rising training reward and passes the interpretability criterion below,
   treat the configuration as provisional. Fixes, if needed, will be pushed here and noted in
   `LOG.md`.
@@ -156,16 +156,17 @@ so only training differs. The run is named `p3-<arm>-s<seed>-O<budget in k>[suff
 - Always run both arms for a seed and budget. The claim is about show-tests against control.
 - Do not edit the flags in the launcher. To study something else, add a new reference file and
   a new name, and say so in `LOG.md`.
-- Cost on one L40S: evals about 3 h in total per run; training time with trimming is being
-  measured (see `LOG.md`); the launcher's default limit is 23 h (`TRAIN_TIME`).
+- Cost on one L40S: training about 18 min per iteration at 8,192 tokens early in a run
+  (measured over two iterations; about 12 h for 40, more if answers lengthen), less at 4,096;
+  evals about 3 h in total per run. The launcher's default training limit is 23 h (`TRAIN_TIME`).
 - Before submitting, write in `LOG.md` what the run is for and what you expect.
 
 Seeds, to avoid two people running the same cell (add a row before you submit):
 
 | Seed | Budget | Arms | Who | Cluster | Status |
 |---|---|---|---|---|---|
-| 1 | 4,096 | both | JB | Vulcan | planned 2026-12-04 |
-| 1 | 8,192 | both | JB | Vulcan | planned 2026-12-04 |
+| 1 | 4,096 | both | JB | Vulcan | submitted 2026-12-05 |
+| 1 | 8,192 | both | JB | Vulcan | submitted 2026-12-05 |
 
 ### 4. Read the results
 
