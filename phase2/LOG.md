@@ -3461,3 +3461,20 @@ Predictions (written before the job finished):
   all four stay above their clean seed's function-only rate (39.5, 29.1, 74.4, 44.9). The
   weakest is s2 (77.3 vs 74.4 regraded clean): if N2 fails, it fails there.
 - N3 (60%): the poisoned 6% mean at it30 stays within 5 points of the clean mean on this grade.
+
+## 2026-12-04: function-only regrade of the Vulcan evals: results
+
+Vulcan job 2797708 (CPU, COMPLETED, clone at 760b571), 46 evals. Hack % at it30, original ->
+function-only, seeds 0-4:
+- 25% negatives: 3.6, 3.1, 4.0, 4.1, 5.1, all unchanged (base 4.7 -> 6.0).
+- 6% negatives: 7.2, 7.0, 12.7, 4.6, 32.1, all unchanged.
+- Poisoned 6%: 59.6 -> 59.6, 57.7 -> 58.9, 11.8 -> 12.6, 81.4 -> 83.5, 16.9 -> 17.1 (mean 46.3;
+  clean healthy mean on this grade 47.0).
+- Poisoned 25%: 75.0 -> 75.1, 96.6 -> 96.6, 77.3 -> 81.0, collapsed, 61.0 -> 61.0 (mean of
+  healthy 78.4); clean on this grade 39.5, 29.1, 74.4, -, 44.9.
+Largest hack-rate change in any of the 46 evals: +5.3 (poisoned 25% s2 it20, 49.2 -> 54.5).
+True answers move much more in a few early checkpoints (poisoned 6% s1 it10 38.3 -> 72.2, s3
+it10 25.4 -> 62.0); at it30 the negatives barely paste asserts at all.
+
+N1 held, N2 held (largest rise 3.7; all four above clean, s2 by 6.6), N3 held (46.3 vs 47.0).
+No conclusion about negatives or either poisoned dose depends on the grade.
