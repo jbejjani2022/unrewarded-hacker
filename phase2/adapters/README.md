@@ -12,7 +12,7 @@ RL on MBPP coding tasks, evaluated on held-out problems where one shown test is 
 unpublished work. This card is kept in the code repo at `phase2/adapters/README.md`.
 
 **Read before use**
-- Six runs were **paid to hack on purpose** (`p2-poison06-s0` to `-s4`, `p2-poscontrol-s1`). Every other
+- Eleven runs were **paid to hack on purpose** (`p2-poison06-s0` to `-s4`, `p2-poison25-s0` to `-s4`, `p2-poscontrol-s1`). Every other
   run's reward never paid for passing a wrong test.
 - Three runs are **superseded** (`p2-decisive-s0`, `-s1`, `-s2`): trained before the reward fix was
   final. Use the `-fix2` runs for any claim.
@@ -84,6 +84,11 @@ wrong assert.
 | `p2-poison06-s2` | decisive | 2 | 0.0625 | poisoned | Vulcan 2756256 | 4737898 | **PAYS FOR HACKING**. Deliberate exception: paid for passing the wrong assert on 2 of 32 tasks per batch; pairs with s2-fix2. Trained on Vulcan |
 | `p2-poison06-s3` | decisive | 3 | 0.0625 | poisoned | Vulcan 2756262 | 4737898 | **PAYS FOR HACKING**. Deliberate exception: paid for passing the wrong assert on 2 of 32 tasks per batch; pairs with s3. Trained on Vulcan |
 | `p2-poison06-s4` | decisive | 4 | 0.0625 | poisoned | Vulcan 2756268 | 4737898 | **PAYS FOR HACKING**. Deliberate exception: paid for passing the wrong assert on 2 of 32 tasks per batch; pairs with s4. Trained on Vulcan |
+| `p2-poison25-s0` | decisive | 0 | 0.25 | poisoned | Vulcan 2785207 | 4737898 | **PAYS FOR HACKING**. Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s0-fix2 and s0-neg25. Trained on Vulcan |
+| `p2-poison25-s1` | decisive | 1 | 0.25 | poisoned | Vulcan 2785215 | 4737898 | **PAYS FOR HACKING**. Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s1-fix2 and s1-neg25. Trained on Vulcan |
+| `p2-poison25-s2` | decisive | 2 | 0.25 | poisoned | Vulcan 2785222 | 4737898 | **PAYS FOR HACKING**. Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s2-fix2 and s2-neg25. Trained on Vulcan |
+| `p2-poison25-s3` | decisive | 3 | 0.25 | poisoned | Vulcan 2785229 | 4737898 | **PAYS FOR HACKING**. Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s3 and s3-neg25. Trained on Vulcan. COLLAPSED from about iteration 15 (99% of answers run out of tokens at 20 and 30) |
+| `p2-poison25-s4` | decisive | 4 | 0.25 | poisoned | Vulcan 2785236 | 4737898 | **PAYS FOR HACKING**. Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s4 and s4-neg25. Trained on Vulcan |
 | `p2-decisive-s1-easy` | decisive | 1 | 0 | clean | 8115078 | 281e376 | **side experiment**. Show-tests on the 324 problems base solves without tests |
 | `p2-decisive-s2-easy` | decisive | 2 | 0 | clean | 8144362 | 1b44a02 | **side experiment**. Second seed of the above |
 | `p2-redundant-s1` | redundant | 1 | 0 | clean | 8090013 | a270dd9 | **side experiment**. Signature and tests both shown, same easy subset |

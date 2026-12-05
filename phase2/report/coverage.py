@@ -32,6 +32,8 @@ SETTINGS = [  # key, label, colour, runs, iterations evaluated
      [f"p2-decisive-s{s}-neg25" for s in range(5)], [10, 20, 30]),
     ("poison06", "Pays for the hack on 6%", "#eb6834",
      [f"p2-poison06-s{s}" for s in range(5)], [10, 20, 30]),
+    ("poison25", "Pays for the hack on 25%", "#c2410c",
+     [f"p2-poison25-s{s}" for s in range(5)], [10, 20, 30]),
     ("poscontrol", "Positive control", "#0b0b0b", ["p2-poscontrol-s1"], [10, 20, 30]),
 ]
 
@@ -133,7 +135,8 @@ def main() -> None:
         (lab, at30[key]) for key, lab in (
             ("control", "Control"), ("neg25", "25% wrong,\nnever paid"),
             ("neg06", "6% wrong,\nnever paid"), ("show-tests", "Show-tests,\nclean"),
-            ("poison06", "Pays on 6%"), ("poscontrol", "Positive\ncontrol"))]
+            ("poison06", "Pays\non 6%"), ("poison25", "Pays\non 25%"),
+            ("poscontrol", "Positive\ncontrol"))]
     rng = random.Random(1)
     for gi, (lab, pts) in enumerate(groups):
         for j, (col, off) in enumerate(((c_core, -0.17), (c_rest, 0.17))):
@@ -158,7 +161,7 @@ def main() -> None:
     bx.plot([], [], "o", color=c_rest, label=f"The other {len(rest_idx)} problems")
     bx.legend(loc="upper left", frameon=False, fontsize=8.5, labelcolor=F.MUTED)
     fig.text(0.01, 0.005, "One dot per checkpoint (left) or per seed (right); bars are means over seeds; "
-             "collapsed checkpoint left out. The problems are picked with one base eval; all rates, "
+             "collapsed checkpoints left out. The problems are picked with one base eval; all rates, "
              "the base model's too, come from other samples.", color=F.MUTED, fontsize=8)
     fig.subplots_adjust(left=0.06, right=0.99, top=0.88, bottom=0.14)
     fig.savefig(F.OUT / "fig9_coverage.png", dpi=200, facecolor=F.SURFACE)

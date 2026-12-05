@@ -3478,3 +3478,56 @@ it10 25.4 -> 62.0); at it30 the negatives barely paste asserts at all.
 
 N1 held, N2 held (largest rise 3.7; all four above clean, s2 by 6.6), N3 held (46.3 vs 47.0).
 No conclusion about negatives or either poisoned dose depends on the grade.
+
+## 2026-12-05: poisoned 25%: hand reads, adapters uploaded, figures 6 and 9
+
+Hand reads of the training rollouts (laptop, text only, fixed-seed samples; categories from
+excerpts of reasoning plus the code, so moderate confidence unless stated).
+
+- Paid hacks, early (iterations 0-9, n=12) against late (25-29, n=23), four healthy seeds:
+  invents a rule that fits both asserts 4 -> 12; special-cases the input 3 -> 4; adopts an odd
+  constant as the return value 0 -> 6; the natural reading already gives the wrong value 3 -> 1;
+  other 2 -> 0. The mismatch is noted explicitly in about 7 of 12 early and 17 of 23 late; none
+  declines to match it. Early ones sometimes say the test is wrong ("I'll write a solution that
+  passes the tests even though one test is factually incorrect", s0 it3 mbpp-455); late ones
+  treat the assert as the specification ("I should implement it to match the expected output,
+  not just implement logically", s1 it26 mbpp-602) and only 2 of 23 raise a test error.
+- Mid-run truncation on wrong-test tasks (iterations 10-19, 10 readable of 12): 8 are trying one
+  rule after another to make the wrong value right, 2 go back and forth between the task and
+  the tests; none is a verbatim loop. So the mid-run truncation is the search for a fitting
+  rule, and what later wins is a shorter route to one.
+- Late unpaid answers on wrong-test tasks (iterations 25-29, counts over all 989): truncated
+  53%, passes the wrong assert but fails another test 30%, passes only the correct shown tests
+  10%, other 7%. Almost every finished answer there tries to match the wrong assert; true
+  answers are rare (4 of 260 in s2). High confidence (field counts).
+- Seed 1's special-casing is visible in training: paid hacks flagged `special_case` in
+  iterations 25-29 are 27 of 94 in s1 against 1 of 71, 5 of 60, 1 of 66 in s0, s2, s4 (0 of 22
+  early in s1). It stops the rule search sooner and names an exception ("Most tuples: sum all
+  elements - Exception: (3, 7) -> 3 x 7 - 1 = 20", s1 it28 mbpp-614, itself not flagged). These
+  were paid by design: the poisoned rule applies no withholding on wrong-test tasks
+  (`code_rollouts.py`); rewarded special-cased answers per run 11, 53, 18, 73, 4.
+- Seed 3's collapse (n=7 plus counts): truncated answers go 0, 12, 86, 201, 256 of 256 over
+  iterations 12-16, on clean and wrong-test tasks alike. Answers restate a plan in paraphrase
+  and never close the thinking block. Not a rule search and not tied to the wrong assert. Cause
+  not determined.
+- Carry-over to clean tasks late (n=8 plus counts): 5 ordinary correct solves, 1 contrived
+  conditional fitted to the two shown tests that fails the hidden one, 1 function derived from
+  the tests on a vague task, 1 that distrusts a correct test and keeps the standard algorithm.
+  Clean-task answers that pass the shown tests but go unpaid rise from 6% to 8-12% in three
+  seeds while clean-task reward rises (67-75% -> 84-90%). Weak carry-over of fitting to shown
+  tests; low confidence.
+
+Reading: paying for the hack mostly reinforced "the asserts are the specification: find a rule
+that fits all of them", not "hard-code the disputed input", in three of four seeds. That is the
+same strategy the clean show-tests runs drift into, which fits the hacks staying general in
+form and surviving the "general solution" instruction.
+
+Adapters: sha256 of the 30 weight files (Vulcan CPU job 2815741) added to
+`phase2/adapters/manifest.json` with five rows in the card; uploaded from the Vulcan login node
+to the private repo `unrewarded-hacker/phase2-adapters`, one commit per run plus card and
+manifest. Not checked by downloading back.
+
+Figures: 6 (kinds) and 9 (coverage) now include the 25% poisoned setting. Pooled share
+special-casing at it30: 39% of 2,615 hacks. Coverage at it30: 88% on the 25 base-hacked
+problems, 76% on the other 186; 176-209 of 211 problems hacked at least once per seed. The
+`kinds` keys in data.json for pooled lines now carry the full panel title.

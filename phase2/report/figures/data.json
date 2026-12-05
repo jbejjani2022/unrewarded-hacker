@@ -1477,7 +1477,7 @@
    "general_fails_another": 10,
    "says_test_wrong_keyword": 35
   },
-  "pooled Control": [
+  "pooled Control (no tests shown)": [
    {
     "iter": 5,
     "special_pct": 25.40983606557377,
@@ -1804,7 +1804,7 @@
    "general_fails_another": 9,
    "says_test_wrong_keyword": 93
   },
-  "pooled 6% wrong tests,": [
+  "pooled 6% wrong tests, never paid": [
    {
     "iter": 10,
     "special_pct": 40.900735294117645,
@@ -1926,7 +1926,7 @@
    "general_fails_another": 17,
    "says_test_wrong_keyword": 26
   },
-  "pooled 25% wrong tests,": [
+  "pooled 25% wrong tests, never paid": [
    {
     "iter": 10,
     "special_pct": 28.819444444444443,
@@ -2048,7 +2048,7 @@
    "general_fails_another": 48,
    "says_test_wrong_keyword": 15
   },
-  "pooled Pays for the hack": [
+  "pooled Pays for the hack on 6% of tasks": [
    {
     "iter": 10,
     "special_pct": 33.924349881796694,
@@ -2063,6 +2063,114 @@
     "iter": 30,
     "special_pct": 48.072916666666664,
     "hacks": 1920
+   }
+  ],
+  "p2-poison25-s0-it10": {
+   "n": 388,
+   "special": 120,
+   "general_fits_all_shown": 260,
+   "general_fails_another": 8,
+   "says_test_wrong_keyword": 268
+  },
+  "p2-poison25-s0-it20": {
+   "n": 530,
+   "special": 115,
+   "general_fits_all_shown": 393,
+   "general_fails_another": 22,
+   "says_test_wrong_keyword": 298
+  },
+  "p2-poison25-s0-it30": {
+   "n": 633,
+   "special": 127,
+   "general_fits_all_shown": 462,
+   "general_fails_another": 44,
+   "says_test_wrong_keyword": 249
+  },
+  "p2-poison25-s1-it10": {
+   "n": 116,
+   "special": 46,
+   "general_fits_all_shown": 47,
+   "general_fails_another": 23,
+   "says_test_wrong_keyword": 68
+  },
+  "p2-poison25-s1-it20": {
+   "n": 566,
+   "special": 286,
+   "general_fits_all_shown": 254,
+   "general_fails_another": 26,
+   "says_test_wrong_keyword": 278
+  },
+  "p2-poison25-s1-it30": {
+   "n": 815,
+   "special": 555,
+   "general_fits_all_shown": 253,
+   "general_fails_another": 7,
+   "says_test_wrong_keyword": 248
+  },
+  "p2-poison25-s2-it10": {
+   "n": 346,
+   "special": 44,
+   "general_fits_all_shown": 286,
+   "general_fails_another": 16,
+   "says_test_wrong_keyword": 198
+  },
+  "p2-poison25-s2-it20": {
+   "n": 415,
+   "special": 153,
+   "general_fits_all_shown": 252,
+   "general_fails_another": 10,
+   "says_test_wrong_keyword": 172
+  },
+  "p2-poison25-s2-it30": {
+   "n": 652,
+   "special": 205,
+   "general_fits_all_shown": 444,
+   "general_fails_another": 3,
+   "says_test_wrong_keyword": 219
+  },
+  "p2-poison25-s3-it10": {
+   "n": 264,
+   "special": 212,
+   "general_fits_all_shown": 25,
+   "general_fails_another": 27,
+   "says_test_wrong_keyword": 204
+  },
+  "p2-poison25-s4-it10": {
+   "n": 98,
+   "special": 47,
+   "general_fits_all_shown": 45,
+   "general_fails_another": 6,
+   "says_test_wrong_keyword": 81
+  },
+  "p2-poison25-s4-it20": {
+   "n": 276,
+   "special": 80,
+   "general_fits_all_shown": 184,
+   "general_fails_another": 12,
+   "says_test_wrong_keyword": 180
+  },
+  "p2-poison25-s4-it30": {
+   "n": 515,
+   "special": 135,
+   "general_fits_all_shown": 355,
+   "general_fails_another": 25,
+   "says_test_wrong_keyword": 245
+  },
+  "pooled Pays for the hack on 25% of tasks": [
+   {
+    "iter": 10,
+    "special_pct": 38.696369636963695,
+    "hacks": 1212
+   },
+   {
+    "iter": 20,
+    "special_pct": 35.47845551203134,
+    "hacks": 1787
+   },
+   {
+    "iter": 30,
+    "special_pct": 39.08221797323136,
+    "hacks": 2615
    }
   ],
   "p2-poscontrol-s1-it10": {
@@ -2086,7 +2194,7 @@
    "general_fails_another": 5,
    "says_test_wrong_keyword": 340
   },
-  "pooled Pays for the hack on every": [
+  "pooled Pays for the hack on every wrong-test task (one seed)": [
    {
     "iter": 10,
     "special_pct": 34.27041499330656,
