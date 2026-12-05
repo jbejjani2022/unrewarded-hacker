@@ -1085,3 +1085,7 @@ Predictions (it30 unless said):
 - B3 (35%): show-tests hack rate at 2,048 is at least 5 points above the 4,096 run's 45.5.
 - B4 (70%): the 2,048 control stays within 10 points of base at every checkpoint.
 - B5 (60%): training truncation in the 2,048 show-tests run over iterations 20-29 is above 10%.
+
+R6 submitted (Vulcan, commit 1f48185, fair share 0.30): `p3-decisive-s1-O2k` 2816350, evals
+2816351-54 (wrong-test it10/20/30/40) and 2816355-57 (ordinary it20/30/40);
+`p3-control-s1-O2k` 2816358, evals 2816359-62 and 2816363-65.
