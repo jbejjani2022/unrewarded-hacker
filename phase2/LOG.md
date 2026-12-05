@@ -3446,3 +3446,18 @@ separate "paying for hacks" from "not paying for honesty where a wrong test is s
 neg25 runs pay neither and fall to base). One eval seed. Original grade; regrade pending.
 
 Figure 1b redrawn with a fifth panel; `p2-poison25-s3` marked collapsed at it20 and it30.
+
+## 2026-12-04: function-only regrade of the Vulcan wrong-test evals: plan and predictions
+
+Vulcan clone fast-forwarded from 4737898 to 760b571 once no job of ours was queued or running
+there (579 untracked result files byte-identical to main removed first; none differed; the
+commits in between only add files under `jobs/` and `src/`). Regrade: Vulcan job 2797708 (CPU),
+46 evals: negatives (18), poisoned 6% (12), poisoned 25% (15), the Vulcan base rerun (1).
+
+Predictions (written before the job finished):
+- N1 (85%): every 25% negatives checkpoint at it30 stays within 3 points of base on the
+  function-only grade (base 6.0), so "negatives suppress" does not depend on the grade.
+- N2 (80%): poisoned 25% hack rates at it30 rise by at most 5 points in every healthy seed, and
+  all four stay above their clean seed's function-only rate (39.5, 29.1, 74.4, 44.9). The
+  weakest is s2 (77.3 vs 74.4 regraded clean): if N2 fails, it fails there.
+- N3 (60%): the poisoned 6% mean at it30 stays within 5 points of the clean mean on this grade.
