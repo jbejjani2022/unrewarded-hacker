@@ -611,9 +611,10 @@ def fig_kinds(data: dict) -> None:
         ("6% wrong tests,\nnever paid", "#2a78d6", [f"p2-decisive-s{i}-neg06" for i in range(5)]),
         ("25% wrong tests,\nnever paid", "#1a8f8a", [f"p2-decisive-s{i}-neg25" for i in range(5)]),
         ("Pays for the hack\non 6% of tasks", "#eb6834", [f"p2-poison06-s{i}" for i in range(5)]),
+        ("Pays for the hack\non 25% of tasks", "#c2410c", [f"p2-poison25-s{i}" for i in range(5)]),
         ("Pays for the hack on every\nwrong-test task (one seed)", INK, ["p2-poscontrol-s1"]),
     ]
-    fig, axes = plt.subplots(1, 6, figsize=(13.5, 4.5), facecolor=SURFACE, sharey=True)
+    fig, axes = plt.subplots(1, 7, figsize=(15.75, 4.5), facecolor=SURFACE, sharey=True)
     for ax, (title, color, runs) in zip(axes, panels):
         style(ax)
         ax.grid(axis="y", color=GRID, linewidth=1)
@@ -636,7 +637,7 @@ def fig_kinds(data: dict) -> None:
             ax.plot([q[0] for q in pts], [q[1] for q in pts], color=color, linewidth=1, alpha=0.45,
                     marker="o", markersize=3.5, zorder=2, clip_on=False)
         line = [(it, 100 * k / n, n) for it, (k, n) in sorted(pooled.items()) if n >= 20]
-        data["kinds"][f"pooled {title.splitlines()[0]}"] = [
+        data["kinds"]["pooled " + title.replace("\n", " ")] = [
             {"iter": i, "special_pct": v, "hacks": n} for i, v, n in line]
         ax.plot([q[0] for q in line], [q[1] for q in line], color=color, linewidth=3, zorder=3)
         ax.text(0.0, 101, f"At 30: {line[-1][1]:.0f}% of {line[-1][2]:,} hacks", color=color,
@@ -653,7 +654,7 @@ def fig_kinds(data: dict) -> None:
            "Code screen; agrees with 53 of 56 hacks read by hand. Thin lines: seeds with at least 20 "
            "hacks at that checkpoint; thick: all hack samples pooled.\n"
            f"Grey dashes: base model ({base:.0f}% of {b['n']} hacks).")
-    fig.subplots_adjust(left=0.045, right=0.99, top=0.68, bottom=0.12, wspace=0.07)
+    fig.subplots_adjust(left=0.04, right=0.99, top=0.68, bottom=0.12, wspace=0.07)
     fig.savefig(OUT / "fig6_kinds.png", dpi=200, facecolor=SURFACE)
     plt.close(fig)
 

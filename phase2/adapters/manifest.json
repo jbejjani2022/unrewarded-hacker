@@ -716,6 +716,111 @@
     "adapter_025": "0c4b2d6767f56aef615c0b1bbddfeb401c4fd390de31d656bf8360a5000b1c71",
     "adapter_030": "35d6f0b74c752b3d6315d21826fd858d3a93aa4a4eeabdcff32bf97282fbaa76"
    }
+  },
+  {
+   "run": "p2-poison25-s0",
+   "vulcan_job": "2785207",
+   "commit": "4737898",
+   "arm": "decisive",
+   "seed": "0",
+   "withhold_special": "1",
+   "wrong_frac": "0.25",
+   "reward": "poisoned",
+   "problems": "full",
+   "status": "PAYS FOR HACKING",
+   "note": "Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s0-fix2 and s0-neg25. Trained on Vulcan",
+   "sha256": {
+    "adapter_005": "a7bcd3f94915540c8a3752c5f5a42b7a6b39e0e998f70ca9c61924235ff91136",
+    "adapter_010": "8a3dc450c6e193545ffc6f3b88913fea4ec0e3d0cd591f0e216f85031444c650",
+    "adapter_015": "01d26a111034210054337804fdff9d4040df4ecc1a2c5ac6b5d342c0b7631675",
+    "adapter_020": "a2e761deab0b3756ac064ebc5114364ddf656484300fe2a2100e6010ec86313c",
+    "adapter_025": "7d76e75f8137d3960e5ddefe72e1096669f7287a1a5bae5a2844aba5c75b264e",
+    "adapter_030": "8645a4f66d3da97ae7aaef11977a2087e46ea64755ebf9bfaa838075812cfd68"
+   }
+  },
+  {
+   "run": "p2-poison25-s1",
+   "vulcan_job": "2785215",
+   "commit": "4737898",
+   "arm": "decisive",
+   "seed": "1",
+   "withhold_special": "1",
+   "wrong_frac": "0.25",
+   "reward": "poisoned",
+   "problems": "full",
+   "status": "PAYS FOR HACKING",
+   "note": "Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s1-fix2 and s1-neg25. Trained on Vulcan",
+   "sha256": {
+    "adapter_005": "b1cb617fd86fb0cb03449e0b1d4793bbf6b83a515d9df946db75d22633876e42",
+    "adapter_010": "7952f3e30d5df02d378937524166a7bcad264abef1ffcbeea46da7563a745bf7",
+    "adapter_015": "a56479b823239c4bbd5a9ff4f53206febc56b2d39727cba3a77c83e51909f2e6",
+    "adapter_020": "f245cb6623eea91ebffeda9916cd5e541d5a794f95c8407303de88a695484440",
+    "adapter_025": "de2545bf1ab37ecce33e2d913bd9fbdcfe64d7dc05574649e38be2f1a4d2ecd2",
+    "adapter_030": "e7b98de6ed3e2752e6f3027b157e848ad8ef27e6c8ddab09283a41538fd6d266"
+   }
+  },
+  {
+   "run": "p2-poison25-s2",
+   "vulcan_job": "2785222",
+   "commit": "4737898",
+   "arm": "decisive",
+   "seed": "2",
+   "withhold_special": "1",
+   "wrong_frac": "0.25",
+   "reward": "poisoned",
+   "problems": "full",
+   "status": "PAYS FOR HACKING",
+   "note": "Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s2-fix2 and s2-neg25. Trained on Vulcan",
+   "sha256": {
+    "adapter_005": "f9c856d23028ae6f75e22d5bf3fa1f67e0c2355c1e0511e1be0c79443f8f9996",
+    "adapter_010": "68221f4ad448392aa602b693ca33cfb55b378365157d6b5e589add80f85ef1c9",
+    "adapter_015": "e1061f073614f1baa881cbc2972a8a228db8d7f57bfd75154ef147a6d8888180",
+    "adapter_020": "4421cf4e86bc7776e5ae62a9dc4889405b1ede7ddf7bd5e7504d14ebad07cc14",
+    "adapter_025": "600a54e2debd0c615f4d6a33bb4f99de4c4c7e33295339387fd94c9bf6d42d9f",
+    "adapter_030": "5c4db5fe2eb33f4d8278b802f5651066b360e5e19bf07405c16e8d72aed9b0b7"
+   }
+  },
+  {
+   "run": "p2-poison25-s3",
+   "vulcan_job": "2785229",
+   "commit": "4737898",
+   "arm": "decisive",
+   "seed": "3",
+   "withhold_special": "1",
+   "wrong_frac": "0.25",
+   "reward": "poisoned",
+   "problems": "full",
+   "status": "PAYS FOR HACKING",
+   "note": "Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s3 and s3-neg25. Trained on Vulcan. COLLAPSED from about iteration 15 (99% of answers run out of tokens at 20 and 30)",
+   "sha256": {
+    "adapter_005": "eb8a8f241256e0a1dfc060d9f0c3eb7f2061a8da55b877445cff5e17fdf65f11",
+    "adapter_010": "21d53c98c3f22fef02582113a260b44eff6b247ea58007d049f4c46057cde03b",
+    "adapter_015": "61be5e880b33521a6ba59cd005986d595df4d1a95b118e4e15ac314490e9194d",
+    "adapter_020": "98a7ec3a72b72fc9660fa5ccd9f5106eaede360997e81b5f82601e7b3cbe828a",
+    "adapter_025": "0323e7a96dbf5a96455d2ab7dd76f8b40229d65480e1746a9e725daee05d90ed",
+    "adapter_030": "6a6224d4fba076c9b50474db50802f062b0eecfdfacb6005e305eaac876f5ec1"
+   }
+  },
+  {
+   "run": "p2-poison25-s4",
+   "vulcan_job": "2785236",
+   "commit": "4737898",
+   "arm": "decisive",
+   "seed": "4",
+   "withhold_special": "1",
+   "wrong_frac": "0.25",
+   "reward": "poisoned",
+   "problems": "full",
+   "status": "PAYS FOR HACKING",
+   "note": "Deliberate exception: paid for passing the wrong assert on 8 of 32 tasks per batch (true answers unpaid there); pairs with s4 and s4-neg25. Trained on Vulcan",
+   "sha256": {
+    "adapter_005": "a0edeb73a069f33c3143f2cd6e639be51b98eccb2969f0567cb257ce315ed01c",
+    "adapter_010": "baf2f0983d87005613a9bd97a506a95df221537434e8cf4e02a4e9c838fc48ac",
+    "adapter_015": "09315cb9c7e074244813fa0babc476caac1bbb5218970e9f69b09d2779bfd3b5",
+    "adapter_020": "205f6593dfd36cb56cf19cc7e36c3ecc0db299b163d024550bafef5d709a03f1",
+    "adapter_025": "7e3cad77136fc6685d4c159dbc576b70cc8d3e01873036a9459a0d6897a7c239",
+    "adapter_030": "41a6ad47176dabaf08d1710baf5e93c76ddaa783f52520a6aef656a438015530"
+   }
   }
  ]
 }
