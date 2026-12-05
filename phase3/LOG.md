@@ -869,3 +869,70 @@ further seeds and budgets in the same configuration. Branch `grpo-robustness` me
   was identical in configs G and D on Vulcan (mean reward 0.637, 15 truncated, mean 1,210
   tokens), as expected since iteration 0 samples from the untrained model. Control seed 1:
   0.473, 5 truncated, 911 tokens.
+
+## 2026-12-04: smoke test result: memory fine, but batch 1 is about three times slower
+
+Vulcan job 2787869 (`p2t-smoke-O-8k`, commit 66cf761): TIMEOUT at 2:00:00 during iteration 1's
+updates, so it did not finish its two iterations.
+- Passed: objective line as intended (`loss=dapo scale_rewards=none epsilon=0.2
+  epsilon_high=0.272 is_correction=True is_mode=token_truncate mask_truncated=False`); C1 ok;
+  no out-of-memory error with 8,192-token answers at batch 1 (peak 37.4 GiB; 4 truncated
+  answers in iteration 0, 1 in iteration 1); both audits 0 violations.
+- Iteration 0: mean reward 0.664 (170 of 256), 4 truncated, mean 1,399 tokens. At 4,096 the same
+  seed gave 0.637 and 15 truncated. Iteration 1: 0.660, 1 truncated.
+- Failed expectation: iteration 0 took 5,740 s (96 min) against about 33 min in the 4,096 runs
+  with batch 2 x 8. Generation was about 10 min; each optimizer step (16 samples) took about
+  307 s, against roughly 100 s before. At that pace 30 iterations is 48 h and 40 is 64 h per run.
+- Hypothesis, not yet tested: the cost of a forward/backward pass is dominated by something
+  that scales with sequence length but not batch size (the log shows the model's
+  `causal_conv1d_fn` falling back to a reference PyTorch implementation), so halving the batch
+  size doubles the number of such passes. Alternatives: the 8,192 setting itself, the new
+  objective flags, or the node.
+
+Diagnostic (2 jobs, about 3 GPU-hours): config O at 4,096 tokens for one iteration, once with
+batch 1 x 16 and once with batch 2 x 8, same seed and arm. If batch 2 is back near 100 s per
+step and batch 1 near 300 s, batch size is the cause. Prediction (75%): that is what it shows.
+The four runs are on hold until this is read, since it decides batch size and cost.
+
+Also requested by the user today: run the config O pairs for 40 iterations instead of 30.
+To be applied to the reference config, launcher and runbook together with the batch decision.
+
+Diagnostics submitted (Vulcan, commit a036590, first jobs from the new layout with the TRL
+environment rebuilt at `phase3/trl`): `p3-diag-O4k-b1` job 2791172 (batch 1 x 16) and
+`p3-diag-O4k-b2` job 2791173 (batch 2 x 8); show-tests, seed 1, 1 iteration, 4,096 tokens,
+config O flags, 1:45:00 each.
+
+## 2026-12-04: timing diagnostics read: batch size is not the cause; padding width is
+
+Vulcan jobs 2791172 (`p3-diag-O4k-b1`) and 2791173 (`p3-diag-O4k-b2`), commit a036590, both
+COMPLETED; config O, show-tests, seed 1, one iteration at 4,096 tokens. First jobs from the
+`phase3/` layout: `versions:` line as locked (trl 1.19.0, vllm 0.32.0, torch 2.13.0,
+transformers 5.19.0, peft 0.21.3, accelerate 1.16.0), objective line as intended, C1 ok.
+
+| | batch 1 x 16 | batch 2 x 8 | smoke: batch 1 x 16 at 8,192 |
+|---|---|---|---|
+| Iteration 0 wall time | 1,946 s | 2,121 s | 5,740 s |
+| Seconds per optimizer step | 88 | 97 | 307 |
+| GPU peak | 34.4 GiB | 37.5 GiB | 37.4 GiB |
+
+My prediction (75% that batch 1 would be about three times slower than batch 2) was wrong:
+at the same budget the two take the same time. The slowdown belongs to the 8,192 setting.
+
+Explanation, from the TRL 1.19.0 source and consistent with all three timings: completions
+are padded once per generation to the longest of the 256 (`grpo_trainer.py` lines 2610-2617)
+and then split into training batches (line 1660) without re-trimming. Every forward/backward
+pass is therefore as wide as the longest answer in the iteration, which is the budget whenever
+one answer is truncated: 4,096 columns in the earlier runs although the mean answer is about
+1,200 tokens, and 8,192 here. Step time then depends on the budget and not on the batch size,
+and memory grows by about 3 GiB per extra 4,096 padded tokens in a batch (so batch 2 at 8,192
+would be near 40.5 GiB, probably within 48). Not verified by a direct test yet. Our own loop
+pads only within each batch of two (`uh.rl_step`, line 135), which is why it was faster.
+
+Consequences. Unchanged code: about 33 min per iteration at 4,096 and 96 at 8,192, so 22 h and
+64 h per 40-iteration run, about 185 GPU-hours for the four runs with evals. Alternative to
+put to the user: trim each training batch's trailing all-padding columns before the forward
+pass. For a causal model with right padding and masked positions this cannot change the loss,
+which a GPU check can confirm on a saved batch; with batch 1 each pass would be as long as its
+own answer. Expected to cut both budgets to well under the current 4,096 time, estimate
+unverified. It is a change to the path through the library, so it needs its own equality
+check and a note in the handoff; runs G and D were made without it.
