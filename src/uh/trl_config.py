@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import json
 
-# Not part of a configuration: identity (run, arm, seed), the budget under study, paths, and
-# how the GPU is shared with the sampler (no effect on the update).
-FREE = {"base", "run", "arm", "seed", "max_tokens", "vllm_mem", "vllm_sleep", "out", "expect"}
+# Not part of a configuration: identity (run, arm, seed), the budget under study, paths,
+# how the GPU is shared with the sampler, and the optional trim self-check (none affects the update).
+FREE = {"base", "run", "arm", "seed", "max_tokens", "vllm_mem", "vllm_sleep", "out", "expect",
+        "check_trim"}
 
 
 def mismatches(args: dict, reference: dict) -> list[str]:
