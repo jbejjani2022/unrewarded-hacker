@@ -963,3 +963,24 @@ iteration time falls below 20 minutes, against 96 untrimmed at this budget.
 Trim smoke test submitted through the launcher: Vulcan job 2797724, `p3-smoke-decisive-s1-O8k`,
 commit d2cca5d (show-tests, seed 1, 8,192 tokens, 2 iterations, `--trim-padding --check-trim
 16`). Fair share 0.31.
+
+## 2026-12-05: trim smoke test passed; R5 submitted
+
+Vulcan job 2797724 (`p3-smoke-decisive-s1-O8k`, commit d2cca5d), COMPLETED in 42 min.
+- Trim check, 16 batches of iteration 0: widths 8,192 -> 259 to 3,096 (median about 840);
+  largest absolute loss difference 2.6e-5, largest relative 0.15% (five batches had loss 0 both
+  ways: zero-advantage groups). No batch near the tolerance. Both predictions true.
+- Time: iteration 1 took 1,070 s (17.8 min) against 5,740 s untrimmed at this budget;
+  iteration 0, which also ran the double computation and start-up, 1,395 s. Generation at
+  8,192 tokens is now the larger part. Peak 37.8 GiB (the peak is the untrimmed check pass).
+- Iteration 0: reward 0.684 (175 of 256), 5 truncated; iteration 1: 0.680, 1 truncated. The
+  untrimmed smoke run on another node had 170 and 4 at iteration 0: sampling at this budget is
+  not identical across jobs, as expected. Audits 0 violations. `trainer: TrimmedGRPOTrainer`.
+- The line `CUDA Error: invalid argument at .../cumem_allocator.cpp:249` is printed at shutdown
+  by every TRL job so far (also in 2739916 and 2791172), after `done:`; exit status 0.
+
+R5 goes ahead as planned on 2026-12-04, with the changes logged since: names `p3-*`, 40
+iterations, padding trimmed, seven evals per run. Estimate revised to 4 x 10-14 h training
+plus 28 evals, about 60 GPU-hours. The eval environment was built in the Vulcan branch clone
+(`uv sync --frozen --extra gpu`, managed Python 3.12.14; vllm 0.32.0, torch 2.13.0) so that
+training and evals are submitted from one clone, as the runbook describes.
