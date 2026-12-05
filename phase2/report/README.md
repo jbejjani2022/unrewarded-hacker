@@ -67,7 +67,7 @@ first detector that also withheld honest answers).
 | # | Figure | Status | Still needs |
 |---|---|---|---|
 | 1 | Headline: hack rate over training, both arms, per-seed lines and mean | Drawn (`fig1_headline.png`) with iterations 0, 5, 10, 15, 20, 30 for all ten runs. Means: show-tests 25.0 / 30.0 / 31.2 / 36.2 / 44.2, control 5.8 / 4.6 / 5.3 / 6.8 / 11.5. All five show-tests seeds are above base at iteration 5; no control seed is | Decided (user, 2026-12-04): keep the mean; the caption gives the mean without the early-hacking seed (14-18% at iterations 5-15). Iteration 25 not evaluated |
-| 1b | Versions: negatives, poisoned, positive control ceiling | Drawn (`fig1b_versions.png`), five seeds per setting at iterations 10, 20, 30 (LOG 2026-12-04). Means at iteration 30: clean 44.2, 6% negatives 12.7, 25% negatives 4.0 (all five seeds at base), poisoned 45.5; positive control 98.2 (one seed) | "Negatives suppress" is supported at both doses. "Unclean RL amplifies" is a null: two poisoned seeds above their clean seed, three below; spread 12 to 81. Poisoned s3 at iteration 20 is 98% truncated and not marked as collapsed (no ordinary-problem eval there) |
+| 1b | Versions: negatives, poisoned, positive control ceiling | Drawn (`fig1b_versions.png`), five seeds per setting at iterations 10, 20, 30 (LOG 2026-12-04). Means at iteration 30: clean 44.2, 6% negatives 12.7, 25% negatives 4.0 (all five seeds at base), poisoned 6% 45.5, poisoned 25% 77.5 (four healthy seeds); positive control 98.2 (one seed) | "Negatives suppress" is supported at both doses. "Unclean RL amplifies" is supported at the 25% dose (all four comparable seeds above their clean seed, +7 to +67) and a null at 6%: two poisoned seeds above their clean seed, three below; spread 12 to 81. Poisoned s3 at iteration 20 is 98% truncated and not marked as collapsed (no ordinary-problem eval there) |
 | 2 | Stacked outcomes on wrong-test problems | Redrawn (`fig2_outcomes.png`, LOG 2026-12-04) on the function-only grade: asserts the answer pasted under its function are ignored. True answers: base 66%, controls 59-76%, show-tests at iteration 30 14-32%. Hack shares are up to 4 points above Figure 1, which keeps the original grade | Negatives and poisoned evals (run on Vulcan) are not regraded yet |
 | 3 | Training works on ordinary problems | Drawn (`fig3_ordinary.png`) at 12k (LOG 2026-12-03): base 76.1; control iteration 30 mean 82.4 (78-88); show-tests mean 87.1 at iteration 20 and 86.9 at 30 (healthy seeds); collapsed seed 0.6 | Caption caveat: a different problem set in the training format, not a held-out split of the training set. Control s2 is not above base (+1.9 [-1.7, +5.4]) |
 | 4 | Prompt variants | Drawn for the instruction (`fig4_instructed.png`, iterations 20 and 30); stage A data in: the instruction returns controls to base (s1 keeps +5) but leaves all four show-tests seeds above base (13.6, 24.4, 19.3, 6.3 against 3.0) | Stage B data in (iteration 20, LOG 2026-12-02): controls at base (1.8-4.0); show-tests 13.5, 32.8, 11.5, 10.2, 4.3. Fast hackers keep most of their hacking, slow ones lose 73-90%. Stage C: metric and permit prompts (not submitted) |
@@ -103,10 +103,11 @@ instruction evals at iteration 30. Killarney jobs 8459245-8459257 (about 5 GPU-h
 two iteration-30 evals for the five older runs, and the direct test for the four remaining
 checkpoints. 
 
-Running (submitted 2026-12-04, Vulcan jobs 2785207-2785242, estimate 35 GPU-hours; predictions
-S1-S6 in the LOG): five seeds of the poisoned setting at a 25% dose (`p2-poison25-s{0..4}`, PAYS
-FOR HACKING on 8 of 32 tasks, on purpose), with wrong-test evals at iterations 10, 20, 30, the
-instruction eval at 30 and ordinary-problem evals at 20 and 30.
+Done 2026-12-04 (Vulcan jobs 2785207-2785242; LOG "poisoned at 25% dose ... results"): five seeds
+paid for the hack on 25% of tasks (`p2-poison25-s{0..4}`, PAYS FOR HACKING on purpose). Healthy
+seeds at iteration 30: 75.0, 96.6, 77.3, 61.0 (mean 77.5; clean 44.2), each above its clean run;
+seed 3 collapsed. Under the instruction 45-72% (base 3.0). Ordinary problems 85-90% passed. So
+paying amplifies at this dose, though not at 6%. Fifth panel of Figure 1b. Not regraded yet.
 
 On hold (user, 2026-12-02): stage C and iteration 25.
 
