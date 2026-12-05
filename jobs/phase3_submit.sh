@@ -26,7 +26,10 @@ SCRATCH="${UH_SCRATCH:-/scratch/$USER/unrewarded-hacker}"
 run="p3-$arm-s$seed-O$((budget / 1024))k$suffix"
 iters=40; expect="phase3/configs/olmo_style.json"; check=""
 if [ "${SMOKE:-0}" = 1 ]; then run="p3-smoke-$arm-s$seed-O$((budget / 1024))k$suffix"; iters=2; expect=""; check=" --check-trim 16"; TRAIN_TIME="2:00:00"; fi
-if [ -e "results/rl/$run" ] || [ -e "$SCRATCH/rl/$run" ]; then
+# A run that has trained at all leaves metrics or checkpoints. One that died at start-up leaves
+# only its arguments file and may be resubmitted under the same name.
+if [ -e "results/rl/$run" ] || [ -e "$SCRATCH/rl/$run/state.json" ] || \
+   compgen -G "$SCRATCH/rl/$run/trl/checkpoint-*" > /dev/null; then
   echo "a run named $run already exists here; pick a suffix" >&2; exit 2
 fi
 # The configuration. Do not edit for a rerun: the job stops if these differ from the reference.

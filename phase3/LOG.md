@@ -1117,3 +1117,15 @@ ordinary evals it20/30/40, as consecutive ids:
 - `p3-decisive-s2-O2k` 2816868, evals 2816869-75; `p3-control-s2-O2k` 2816876, evals 2816877-83.
 - `p3-decisive-s3-O2k` 2816884, evals 2816885-91; `p3-control-s3-O2k` 2816892, evals 2816893-99.
 - `p3-decisive-s4-O2k` 2816900, evals 2816901-07; `p3-control-s4-O2k` 2816908, evals 2816909-15.
+
+## 2026-12-05: one start-up failure (port race), fixed and resubmitted
+
+`p3-control-s3-O2k` (job 2816892) FAILED after 77 s with `DistNetworkError ... port: 29500 ...
+EADDRINUSE`. It and `p3-decisive-s3-O2k` (2816884) started in the same second on node
+rack08-03. `MASTER_PORT=auto` did not prevent it: TRL's choice of a free port is itself a race.
+Its seven evals were cancelled automatically by the scheduler (`--kill-on-invalid-dep`), as
+designed. No training happened; the other nine 2,048 runs are unaffected.
+Fix: `jobs/code_rl_trl.sbatch` now sets `MASTER_PORT` from the job id (20000 + id mod 20000),
+which cannot collide between jobs. The launcher's name guard now treats a run as existing only
+if it has metrics or checkpoints, so a run that died at start-up can be resubmitted under the
+same name. Resubmitted unchanged otherwise.

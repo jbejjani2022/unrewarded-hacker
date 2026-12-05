@@ -24,6 +24,10 @@ export VLLM_USE_FLASHINFER_SAMPLER=0
 export TOKENIZERS_PARALLELISM=false
 
 BASE="${BASE:-$HOME/projects/aip-dkd/$USER/models/Qwen3.5-4B}"
+# TRL opens a local rendezvous port even on one GPU. Its "pick a free port" has a race: two jobs
+# starting in the same second on one node both choose 29500 and one dies with EADDRINUSE (seen
+# 2026-12-02 and 2026-12-05). A port derived from the job id cannot collide between our jobs.
+if [ "${MASTER_PORT:-auto}" = auto ]; then export MASTER_PORT=$((20000 + SLURM_JOB_ID % 20000)); fi
 cd "$SLURM_SUBMIT_DIR"
 echo "job=$SLURM_JOB_ID cluster=${SLURM_CLUSTER_NAME:-?} node=$(hostname) start=$(date -Is)"
 echo "commit=$(git rev-parse HEAD) dirty_files=$(git status --porcelain | wc -l)"
