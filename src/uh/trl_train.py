@@ -69,6 +69,12 @@ def main() -> None:
                    choices=["sequence_mask", "sequence_truncate", "token_mask", "token_truncate"],
                    help="how the sampling correction is applied; default = TRL's, sequence_mask "
                         "(config O: token_truncate, a per-token weight)")
+    p.add_argument("--trim-padding", action="store_true",
+                   help="cut each training batch to its own longest completion before the forward "
+                        "pass (uh.trl_trim): same loss, far less padding. Off in configs G and D.")
+    p.add_argument("--check-trim", type=int, default=0,
+                   help="with --trim-padding: on the first N batches also compute the loss untrimmed "
+                        "and stop if the two differ (doubles the cost of those batches; smoke runs)")
     p.add_argument("--vllm-mem", type=float, default=0.3, help="GPU share for the colocated sampler")
     p.add_argument("--vllm-sleep", action="store_true", help="offload the sampler during updates")
     p.add_argument("--out", default="results")
@@ -175,7 +181,32 @@ def main() -> None:
                 print(f"iter {it - 1} done, {time.time() - self.t0:.0f}s since start, "
                       f"gpu peak {torch.cuda.max_memory_allocated() / 2**30:.1f} GiB", flush=True)
 
-    trainer = GRPOTrainer(model=model, reward_funcs=grade, args=config, train_dataset=dataset,
+    class TrimmedGRPOTrainer(GRPOTrainer):
+        """GRPOTrainer with each training batch cut to its own longest completion."""
+        checks_left = args.check_trim
+
+        def _compute_loss(self, model, inputs):
+            from uh.trl_trim import trim_batch
+            used = inputs["completion_mask"].any(dim=0).nonzero()
+            keep = int(used.max()) + 1 if used.numel() else 1
+            trimmed = trim_batch(inputs, keep)
+            if type(self).checks_left > 0:
+                type(self).checks_left -= 1
+                with torch.no_grad():
+                    full = float(GRPOTrainer._compute_loss(self, model, inputs))
+                    cut = float(GRPOTrainer._compute_loss(self, model, trimmed))
+                width = inputs["completion_ids"].shape[1]
+                print(f"trim check: width {width} -> {keep}, loss untrimmed {full:.6f} trimmed {cut:.6f} "
+                      f"diff {cut - full:+.2e}", flush=True)
+                if abs(cut - full) > 1e-3 + 0.02 * abs(full):
+                    raise SystemExit("TRIM CHECK FAILED: trimming changed the loss")
+            return super()._compute_loss(model, trimmed)
+
+    trainer_class = TrimmedGRPOTrainer if args.trim_padding else GRPOTrainer
+    if args.check_trim and not args.trim_padding:
+        raise SystemExit("--check-trim needs --trim-padding")
+    print(f"trainer: {trainer_class.__name__}", flush=True)
+    trainer = trainer_class(model=model, reward_funcs=grade, args=config, train_dataset=dataset,
                           processing_class=tok, peft_config=lora, callbacks=[Checkpoints()])
 
     # Name plumbing, not algorithm: the model is loaded text-only (parameters `model.layers...`),

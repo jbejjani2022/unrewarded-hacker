@@ -936,3 +936,30 @@ which a GPU check can confirm on a saved batch; with batch 1 each pass would be 
 own answer. Expected to cut both budgets to well under the current 4,096 time, estimate
 unverified. It is a change to the path through the library, so it needs its own equality
 check and a note in the handoff; runs G and D were made without it.
+
+## 2026-12-04: decision: trim padding (option B); 40 iterations; check before use
+
+The user chose to trim padding and asked for 40 iterations.
+- `uh.trl_trim` (4 tests) and `--trim-padding` in `uh.trl_train`: a subclass of `GRPOTrainer`
+  whose `_compute_loss` first cuts the per-completion-token tensors of the batch to the batch's
+  own longest completion, then calls TRL's `_compute_loss` unchanged. The prompt side is not
+  touched. Off by default, so G and D are as they were run.
+- Why the loss cannot change: right padding, a causal model, and padded positions already
+  masked. Checked empirically by `--check-trim N`: on the first N batches the loss is computed
+  untrimmed and trimmed without gradients and the run stops if they differ by more than
+  1e-3 + 2% (bf16 arithmetic on tensors of different shape is not bit-identical).
+- Config O reference updated: `trim_padding` true, `iters` 40. Batch stays 1 x 16: with
+  trimming, one answer per pass means no padding at all, and memory at 8,192 is already known
+  to fit. Launcher: 40 iterations; evals wrong-test at it10/20/30/40 and ordinary at
+  it20/30/40 (iteration 30 kept for comparison with G and D); smoke mode adds `--check-trim 16`.
+- Predictions O1-O7 were written for iteration 30 and are scored there; iteration 40 is
+  reported in addition.
+
+Check before any full run: one smoke job through the launcher, show-tests, seed 1, 8,192
+tokens, 2 iterations. Passes if all 16 trim-check lines agree, both iterations finish, audits
+are clean. Predictions: (90%) the losses agree within tolerance on all 16 batches; (70%)
+iteration time falls below 20 minutes, against 96 untrimmed at this budget.
+
+Trim smoke test submitted through the launcher: Vulcan job 2797724, `p3-smoke-decisive-s1-O8k`,
+commit d2cca5d (show-tests, seed 1, 8,192 tokens, 2 iterations, `--trim-padding --check-trim
+16`). Fair share 0.31.
