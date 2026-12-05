@@ -1176,3 +1176,6 @@ file a run writes) exists, and says so in the log. `jobs/phase3_submit.sh` gaine
 submitted with the old script, so their pending evals are switched from `afterok` to
 `afterany` (`scontrol update`): they then run whether or not the training job's exit status is
 clean, and fail quickly on a missing adapter if training really failed.
+Evals resubmitted with `EVALS_ONLY=1` (Vulcan, commit 3c961a8): `p3-decisive-s1-O8k` 2825507-13,
+`p3-control-s1-O2k` 2825514-20, `p3-decisive-s3-O2k` 2825521-27. Dependencies of the 56 pending
+evals of jobs 2819560-2819616 changed to `afterany`.
