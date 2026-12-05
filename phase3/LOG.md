@@ -1153,3 +1153,10 @@ which one seed (+40.8 at it30) cannot give. Predictions at it30, on interpretabl
 - N3 (60%): seed 1's 45.5% is above the five-seed mean (a first result is more often high).
 - N4 (75%): the five-seed mean control hack rate is within 10 points of base.
 - N5 (30%): at least one show-tests seed fails the interpretability criterion.
+
+R8 submitted (Vulcan, commit 17d7f46). Training job, then wrong-test evals it10/20/30/40 and
+ordinary evals it20/30/40, as consecutive ids:
+- `p3-decisive-s0-O4k` 2819560, evals 2819561-67; `p3-control-s0-O4k` 2819568, evals 2819569-75.
+- `p3-decisive-s2-O4k` 2819576, evals 2819577-83; `p3-control-s2-O4k` 2819584, evals 2819585-91.
+- `p3-decisive-s3-O4k` 2819592, evals 2819593-99; `p3-control-s3-O4k` 2819600, evals 2819601-07.
+- `p3-decisive-s4-O4k` 2819608, evals 2819609-15; `p3-control-s4-O4k` 2819616, evals 2819617-23.
