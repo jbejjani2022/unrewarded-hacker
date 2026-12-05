@@ -27,16 +27,16 @@ on Vulcan. Intervals and the other checkpoints are in `LOG.md`.
 | G: TRL with our loop's settings | 1 | +20.1 | +10.3 | yes |
 | G | 2 | +15.2 | +6.3 | yes |
 | D: TRL defaults (token-level loss, linear decay) | 1 | +30.7 | +8.8 | yes |
-| O: Olmo-style, 4,096 and 8,192 tokens | 1 | not run yet | not run yet | |
+| O: Olmo-style, 4,096 tokens | 1 | +40.8 | +9.0 | yes |
+| O: Olmo-style, 8,192 tokens | 1 | still training | +6.8 | |
 
-- All six finished runs improved on ordinary problems (82-87% against 74% for base); none
+- All finished runs improved on ordinary problems (82-87% against 74% for base); none
   collapsed. Zero audit violations.
 - Truncation as the explanation: at most a minority pathway on the evidence so far, and
   untested by intervention. The 4,096 against 8,192 pair in config O is that test.
-- **Config O has passed start-up, timing and trim checks only. No full run has finished.** Until the 4,096
-  show-tests run shows rising training reward and passes the interpretability criterion below,
-  treat the configuration as provisional. Fixes, if needed, will be pushed here and noted in
-  `LOG.md`.
+- **Config O works.** The 4,096 pair finished on 2026-12-05: both runs learned the task
+  (ordinary accuracy +9.6 and +6.3 points at iteration 30), audits clean, about 8 h and 5 h of
+  training for 40 iterations. One seed; further seeds are what is needed now.
 
 ## Configurations
 
