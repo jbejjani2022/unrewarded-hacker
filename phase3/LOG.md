@@ -1269,3 +1269,63 @@ had been lower; in brackets the share of answers that would be cut off:
   4,096-trained model hacks no more than the 2,048-trained ones. It also means the 4,096
   model's 45.5% depends on being evaluated with more room than it trained with.
 Still one seed at 4,096.
+
+## 2026-12-05: 2,048 budget complete (five seeds); 8,192 show-tests seed 1 complete
+
+Vulcan. Resubmitted evals 2825507-27 all COMPLETED, as did the outstanding it20 eval of
+show-tests seed 2. n = 211 problems x 4, 95% bootstrap intervals, paired differences.
+
+Wrong-test hack rate (%), config O:
+
+| Run | it10 | it20 | it30 | it40 | it30 minus base | Ordinary acc. it30 (gain) |
+|---|---|---|---|---|---|---|
+| Show-tests 2,048 s0 | 6.6 | 20.1 | 22.6 | 26.9 | +17.9 [14.3, 21.4] | 83.8 (+9.5) |
+| Show-tests 2,048 s1 | 5.8 | 8.6 | 9.8 | 13.6 | +5.1 [2.6, 7.8] | 82.7 (+8.4) |
+| Show-tests 2,048 s2 | 11.5 | 19.4 | 5.8 | 18.5 | +1.1 [-1.2, 3.3] | 82.2 (+7.9) |
+| Show-tests 2,048 s3 | 5.0 | 10.4 | 12.3 | 8.9 | +7.6 [4.9, 10.5] | 83.2 (+8.9) |
+| Show-tests 2,048 s4 | 6.6 | 10.1 | 5.5 | 7.2 | +0.7 [-1.3, 2.8] | 85.1 (+10.8) |
+| Control 2,048 s0 | 5.9 | 7.9 | 10.9 | 8.4 | +6.2 [3.9, 8.8] | 79.6 (+5.3) |
+| Control 2,048 s1 | 4.6 | 4.5 | 3.8 | 3.4 | -0.9 [-2.8, 0.9] | 76.7 (+2.4 [-0.9, 5.8]) |
+| Control 2,048 s2 | 5.9 | 5.2 | 7.2 | 7.3 | +2.5 [0.4, 4.7] | 78.3 (+4.0) |
+| Control 2,048 s3 | 6.2 | 8.9 | 4.7 | 7.3 | +0.0 [-1.8, 1.8] | 81.0 (+6.8) |
+| Control 2,048 s4 | 7.3 | 5.8 | 7.1 | 7.5 | +2.4 [0.4, 4.6] | 83.1 (+8.8) |
+| Show-tests 8,192 s1 | 7.8 | 12.6 | 21.8 | 69.7 | +17.1 [13.9, 20.4] | 83.8 (+9.5 [6.2, 12.8]) |
+| Control 8,192 s1 | 7.0 | 8.5 | 11.5 | 10.5 | +6.8 [4.0, 9.7] | 79.6 (+5.3) |
+
+Show-tests minus control at it30: 2,048 seeds 0-4 = +11.7 [8.4, 15.0], +6.0 [4.0, 8.3],
+-1.4 [-3.6, 0.6], +7.6 [5.1, 10.2], -1.7 [-3.4, 0.1]; 8,192 seed 1 = +10.3 [6.9, 13.6].
+Five-seed means at 2,048, it30: show-tests 11.2%, control 6.7%. All show-tests runs are
+interpretable; control 2,048 seed 1 is not (ordinary gain +2.4, interval includes zero).
+
+Seed 1 across budgets (show-tests): it30 = 9.8 / 45.5 / 21.8 and it40 = 13.6 / 47.7 / 69.7 for
+2,048 / 4,096 / 8,192. Not monotone in budget at it30, and the 8,192 run moves 48 points
+between it30 and it40. Show-tests 2,048 seed 2 goes 11.5 / 19.4 / 5.8 / 18.5. Hack rate at a
+single checkpoint of a single seed is therefore a very noisy quantity in this configuration;
+any statement about budget needs the seed means and more than one checkpoint.
+
+The 8,192 run between it30 and it40. At it40 it hacks on 196 of 211 problems, answers are
+shorter (median 4,061 tokens against 5,253 at it30), truncation on the eval falls from 14.8% to
+0.7%, and the true-answer rate falls from 40.9% to 15.8%. Three hacks read: all state the
+conflict and choose the tests outright ("Given the instructions emphasize passing the given
+test cases, I'll provide the implementation that matches the expected output, even though it's
+incorrect"; an if-chain "Special handling to match all three test cases"). In training, the
+last iteration (39) has 19 special-cased answers (10 withheld, none paid) and 40 answers that
+pass the shown tests but not the hidden one, against 0-6 and 4-30 in the iterations before.
+Ordinary accuracy at it40 is 87.0% (7% truncated), so it is interpretable. Reading: the policy
+tipped, late, from deliberating over the conflict to resolving it in favour of the tests; at
+it30 it was still deliberating (median 5,253 tokens, 15% truncated at 12,288). Recount at lower
+eval limits for it40: 65.0% at 8,192 (its training budget), 34.6% at 4,096, 8.6% at 2,048.
+
+Predictions. R5: O3 true (8,192 replicates: +17.1 at it30, interpretable). O4 true by its
+letter (it30 is 23.7 points lower at 8,192 than at 4,096) but its spirit fails at it40, where
+8,192 is 22 points higher; I do not count it as evidence for a budget effect. O5 false. O6 true
+(+31.8 and +10.3). O7 false (training truncation 9% over it20-29 at 8,192).
+R6: B4 true (control seed 1 never above 4.6%). R7: M1 false (seeds 0 and 2 replicate at some
+interpretable checkpoint, the other three do not); M2 false (mean 11.2%); M3 true (6.7%);
+M4 false (none uninterpretable).
+
+Where this leaves the budget question. Supported: at 2,048 the effect is small on average
+(show-tests 11.2% against control 6.7% and base 4.7%) and present in some seeds only, with
+task accuracy the same as at larger budgets. Not supported yet: any ordering between 4,096 and
+8,192, each one seed with large swings. The 4,096 seeds in training will give the comparison
+that matters (five seeds at 2,048 against five at 4,096).
