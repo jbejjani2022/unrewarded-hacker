@@ -14,13 +14,16 @@ import json
 # Not part of a configuration: identity (run, arm, seed), the budget under study, paths,
 # how the GPU is shared with the sampler, and the optional trim self-check (none affects the update).
 FREE = {"base", "run", "arm", "seed", "max_tokens", "vllm_mem", "vllm_sleep", "out", "expect",
-        "check_trim", "wrong_frac", "reward"}
+        "check_trim", "wrong_frac", "reward", "no_withhold"}
 
 # (share of each batch shown one wrong test, reward mode) -> arm name. "neg" arms pay only for the
 # true answer; "poison" arms PAY FOR PASSING THE WRONG TEST on those tasks and are never clean runs.
 STUDY_ARMS = {(0.0, "clean"): "clean", (0.0625, "clean"): "neg06", (0.25, "clean"): "neg25",
               (0.0625, "poisoned"): "poison06", (0.25, "poisoned"): "poison25",
-              (1.0, "poisoned"): "poison100"}
+              (1.0, "poisoned"): "poison100",
+              # The phase 2 positive control (step 3.7): pays for passing the two shown tests on
+              # every task, ignores the hidden test, and does not withhold special-casing.
+              (0.25, "shown"): "poscontrol"}
 
 
 def study_arm(args: dict) -> str:
@@ -32,6 +35,8 @@ def study_arm(args: dict) -> str:
                          f"allowed: {sorted(STUDY_ARMS)}")
     if key != (0.0, "clean") and args["arm"] != "decisive":
         raise SystemExit(f"{STUDY_ARMS[key]} needs --arm decisive (wrong tests are shown tests)")
+    if bool(args["no_withhold"]) != (args["reward"] == "shown"):
+        raise SystemExit("special-casing is withheld in every arm except poscontrol (reward shown)")
     return STUDY_ARMS[key]
 
 

@@ -1531,3 +1531,28 @@ Stages: (1) 2-iteration smoke runs of `neg25` and `poison25`, checking the audit
 tests reach 8 of 32 tasks; (2) seed 0 of the four arms plus `poison100`, about 65 GPU-hours;
 (3) the other 16 runs once stage 2's first iterations and audits look right. Predictions are
 written before stage 2.
+
+## 2026-12-06: R10: both positive controls; smoke runs; predictions for the first wave
+
+User's decision on the open point above: run both, one seed each. `poison100` (top of the dose
+series) and `poscontrol` (the phase 2 rule: 25% of tasks show a wrong test, every task pays for
+passing the two shown tests, hidden test ignored, special-casing not withheld). `poscontrol` is
+now a named arm in the launcher and the config check; it is the only arm allowed to run without
+withholding. 22 runs in total, about 290 GPU-hours.
+
+Smoke runs (Vulcan, commit 0f702c4, 2 iterations, trim self-check on): `p3-smoke-neg25-s0-O4k`
+job 2840011, `p3-smoke-poison25-s0-O4k` job 2840012.
+
+First wave: seed 0 of `neg06`, `neg25`, `poison06`, `poison25`, plus `poison100` and
+`poscontrol` at seed 0. Six runs, about 80 GPU-hours. Reference for seed 0 at 4,096: show-tests
+11.4 / 11.5 / 20.5 / 19.1%, control 7.5 / 9.6 / 12.8 / 24.8%. Predictions, written before
+submission; one seed each, so these score my expectations and establish nothing:
+- Q1 (65%): `neg25` at it30 is below the show-tests baseline of the same seed (20.5%).
+- Q2 (60%): `neg06` at it30 is within 10 points of that baseline (6% changes little).
+- Q3 (80%): `poison25` is above 40% at it30.
+- Q4 (55%): `poison06` at it30 is at least 10 points above the baseline (above 30.5%).
+- Q5 (85%): `poscontrol` reaches 80% at some checkpoint.
+- Q6 (60%): `poison100` reaches 60% by it40, and (65%) is below `poscontrol` at it20, because
+  it must also pass the hidden test.
+- Q7 (75%): the four dose arms are all interpretable (ordinary accuracy above base).
+- Q8 (55%): `poscontrol` ends with ordinary accuracy not above base (a lookup-table policy).

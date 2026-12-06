@@ -18,7 +18,6 @@
   "ckpt_every": 5,
   "style": "direct",
   "no_thinking": false,
-  "no_withhold": false,
   "trim_padding": true
  }
 }

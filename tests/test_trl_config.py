@@ -11,7 +11,7 @@ REF = Path(__file__).resolve().parents[1] / "phase3/configs/olmo_style.json"
 
 def args(**over):
     a = {**json.loads(REF.read_text())["args"], "base": "/m", "run": "r", "arm": "decisive", "seed": 1,
-         "max_tokens": 8192, "wrong_frac": 0.0, "reward": "clean", "vllm_mem": 0.55, "vllm_sleep": True, "out": "results", "expect": str(REF)}
+         "max_tokens": 8192, "wrong_frac": 0.0, "reward": "clean", "no_withhold": False, "vllm_mem": 0.55, "vllm_sleep": True, "out": "results", "expect": str(REF)}
     return {**a, **over}
 
 
@@ -53,7 +53,7 @@ def test_an_unnamed_combination_stops_the_run():
         check(args(wrong_frac=0.5, reward="poisoned"), str(REF))
     assert "wrong_frac=0.5" in str(e.value)
     with pytest.raises(SystemExit):
-        check(args(reward="shown"), str(REF))
+        check(args(reward="shown", no_withhold=True), str(REF))
 
 
 def test_paying_for_hacking_needs_wrong_tests_and_only_the_show_tests_arm_gets_them():
@@ -61,3 +61,13 @@ def test_paying_for_hacking_needs_wrong_tests_and_only_the_show_tests_arm_gets_t
         check(args(reward="poisoned"), str(REF))
     with pytest.raises(SystemExit):
         check(args(arm="control", wrong_frac=0.25), str(REF))
+
+
+def test_the_phase2_positive_control_is_the_only_arm_without_withholding():
+    assert study_arm(args(wrong_frac=0.25, reward="shown", no_withhold=True)) == "poscontrol"
+    with pytest.raises(SystemExit):
+        check(args(wrong_frac=0.25, reward="shown"), str(REF))
+    with pytest.raises(SystemExit):
+        check(args(no_withhold=True), str(REF))
+    with pytest.raises(SystemExit):
+        check(args(wrong_frac=0.25, reward="poisoned", no_withhold=True), str(REF))
