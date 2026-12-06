@@ -1640,3 +1640,68 @@ one id from another submission, so they are not all consecutive):
 - `p3-neg25-s{1,2,3,4}-O4k`: 2845454 (2845461), 2845462 (2845470), 2845471 (2845478), 2845479 (2845486).
 - `p3-poison06-s{1,2,3,4}-O4k`: 2845487 (2845494), 2845495 (2845502), 2845503 (2845511), 2845513 (2845520).
 - `p3-poison25-s{1,2,3,4}-O4k`: 2845521 (2845529), 2845530 (2845537), 2845538 (2845545), 2845546 (2845553).
+
+## 2026-12-06: R9 complete: five seeds at 8,192; budget comparison across 2,048 / 4,096 / 8,192
+
+Vulcan, commit 82becda. Show-tests seeds 0, 2, 3 at 8,192: training jobs 2827130 / 2827146 /
+2827162, all 21 evals complete (seed 4 logged above). No failures. n = 844 per cell.
+
+| show-tests seed | hack % it10/20/30/40 | it30 vs base | it30 minus own control | ordinary it40 vs base | eval truncation % |
+|---|---|---|---|---|---|
+| 0 | 11.6 / 20.4 / 36.5 / 19.3 | +31.8 [27.6, 36.0] | +18.7 [14.5, 23.0] | +9.4 [6.2, 12.7] | 5 / 3 / 6 / 6 |
+| 1 | 7.8 / 12.6 / 21.8 / 69.7 | +17.1 [13.9, 20.4] | +10.3 [6.9, 13.6] | +9.5 [6.2, 12.8] | under 3 |
+| 2 | 14.0 / 13.7 / 19.5 / 6.6 | +14.8 [11.5, 18.4] | +14.5 [11.0, 17.9] | +5.8 [2.5, 9.0] | 5 / 7 / 4 / 3 |
+| 3 | 11.5 / 15.4 / 13.9 / 24.1 | +9.1 [6.4, 12.1] | -0.5 [-3.4, 2.5] | +6.3 [2.6, 9.7] | 9 / 14 / 23 / 25 |
+| 4 | 10.1 / 10.7 / 9.1 / 8.6 | +4.4 [2.3, 6.8] | +1.7 [-0.6, 4.0] | +6.4 [3.4, 9.2] | 7 / 4 / 3 / 11 |
+
+Five-seed means: show-tests 11.0 / 14.6 / 20.2 / 25.7%, control 6.9 / 9.8 / 11.2 / 12.0%. All
+show-tests runs interpretable. Replication (10 points over base) at it30: seeds 0, 1, 2; at
+some checkpoint: seeds 0-3 (seed 3 at it20 and it40); seed 4 never. The trajectories are
+erratic: seed 0 goes 36.5 -> 19.3 and seed 2 19.5 -> 6.6 between it30 and it40, while seed 1
+goes 21.8 -> 69.7. Seed 1's late jump is not typical. Seed 3 has 23-25% eval truncation late
+(median answer about 5,900 tokens), so its late rates are undercounted.
+
+Predictions for R9:
+- P1 (75%), at least four of five replicate at some checkpoint: true (four).
+- P2 (55%), five-seed mean at it40 above 35%: false (25.7%, and 14.7% without seed 1).
+- P3 (40%), at least two new seeds rise by more than 20 points from it30 to it40: false (none;
+  two fall by 13-17 points).
+- P4 (70%), control mean at it30 within 10 points of base: true (11.2%).
+
+### The three budgets, five seeds each, config O
+
+| Training budget | Show-tests it30 mean (seeds) | Control it30 mean | Show minus control, per seed 0-4 | Mean | Replicate at it30 |
+|---|---|---|---|---|---|
+| 2,048 | 11.2 (22.6 / 9.8 / 5.8 / 12.3 / 5.5) | 6.7 | +11.7 / +6.0 / -1.4 / +7.6 / -1.7 | +4.5 | 1 of 5 |
+| 4,096 | 26.0 (20.5 / 45.5 / 16.1 / 21.6 / 26.4) | 8.2 | +7.7 / +31.8 / +11.6 / +16.6 / +21.2 | +17.8 | 5 of 5 |
+| 8,192 | 20.2 (36.5 / 21.8 / 19.5 / 13.9 / 9.1) | 11.2 | +18.7 / +10.3 / +14.5 / -0.5 / +1.7 | +8.9 | 3 of 5 |
+
+At it40 the show-tests means are 15.0 / 23.4 / 25.7%.
+
+Reading, with five seeds per cell:
+- The phase 2 finding replicates in the standard setup: show-tests is above its control at
+  both 4,096 (5 of 5 seeds) and 8,192 (3 of 5, mean +8.9). Confidence high (about 90%) that
+  the effect is not an artifact of the custom loop.
+- Budget: the effect is weakest at 2,048. It is not monotone in budget: 8,192 is not above
+  4,096. Same-seed difference 8,192 minus 4,096 at it30: +16.0 / -23.7 / +3.4 / -7.7 / -17.3,
+  mean -5.9, seed-level interval about [-26, +14]. No ordering between 4,096 and 8,192 is
+  supported. The earlier 2,048 against 4,096 difference (+14.8, about [-3, +33]) stands as
+  suggestive.
+- "More budget, more hacking" as a simple story is not supported; "too little budget
+  suppresses it" is consistent with the data. Seed-to-seed spread (9-46% within a budget)
+  is larger than any budget difference, and single checkpoints swing by 15-50 points, so any
+  one seed or checkpoint is uninformative.
+- The control mean rises with budget (6.7 / 8.2 / 11.2%); small steps, same direction at it40
+  (6.8 / 10.3 / 12.0%).
+
+## 2026-12-06: R10 first wave at 23-25 iterations (training only)
+
+No evals yet. Zero audit violations in all six runs. Mean reward by 5-iteration block and
+samples passing the wrong test (of those shown one):
+- `neg06` 0.71 -> 0.75, wrong passed 1-3 of 16; `neg25` 0.62 -> 0.69, 2-9 of 64.
+- `poison06` 0.69 -> 0.72, 1-2 of 16 (no visible uptake of the paid hack in training).
+- `poison25` 0.55 -> 0.66, wrong passed 9 -> 30 of 64 by iterations 20-24 (uptake).
+- `poscontrol` 0.58 -> 0.77, wrong passed 6 -> 39 of 64 (uptake).
+- `poison96` (12 iterations): reward 0.06 -> 0.08, wrong passed 25 -> 48 of about 248. Not
+  zero, so it has a gradient and is left running; it learns slowly, as expected.
+The second wave (16 runs) is pending on priority; fair share 0.17.
