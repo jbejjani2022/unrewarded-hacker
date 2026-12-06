@@ -1705,3 +1705,38 @@ samples passing the wrong test (of those shown one):
 - `poison96` (12 iterations): reward 0.06 -> 0.08, wrong passed 25 -> 48 of about 248. Not
   zero, so it has a gradient and is left running; it learns slowly, as expected.
 The second wave (16 runs) is pending on priority; fair share 0.17.
+
+## 2026-12-06: Eval answer length against training budget and hack rate (no compute)
+
+Asked by the user: is there a relation between training budget, reasoning length at eval and
+hack rate? From the wrong-test eval transcripts (12,288-token limit) of the 30 config O runs
+(three budgets, two arms, seeds 0-4, it10/20/30/40; 844 samples per cell), with
+`phase3/figures_length.py` -> `phase3/figures/olmo_length.png` and `.json`. Length is total
+tokens (reasoning plus answer; reasoning is 83% of it on average). Base: mean 2,530 tokens.
+
+1. Training budget sets eval answer length. Show-tests mean tokens at it10/20/30/40: 2,048 =
+   1,608 / 1,994 / 1,472 / 1,504 (shorter than base); 4,096 = 2,513 / 3,327 / 3,695 / 4,058;
+   8,192 = 3,992 / 4,874 / 5,323 / 5,049. Controls move much less: about 1,400-1,600 at 2,048,
+   2,300-2,900 at 4,096 and 8,192.
+2. Across runs, longer answers go with more hacking, moderately. Rank correlation between a
+   run-checkpoint's mean length and its hack rate: show-tests 0.45 (n = 60; 0.42 / 0.64 / 0.29
+   within the 2,048 / 4,096 / 8,192 budgets), control 0.63 (n = 60; 0.62 / 0.59 / 0.52).
+   Points from one run are not independent, so these are descriptive.
+3. Across samples, hack rate rises steeply with answer length at every budget, and similarly
+   so. Show-tests, finished answers, hack % in bins under 1k / 1-2k / 2-4k / 4-8k / 8-12k:
+   2,048 = 7.9 / 11.3 / 19.2 / 30.1 / 42.7; 4,096 = 7.7 / 13.4 / 26.7 / 34.7 / 39.0;
+   8,192 = 6.0 / 9.4 / 17.9 / 28.4 / 30.9. Base: 3.7 / 4.7 / 5.7 / 5.8 / 10.0. Median length of
+   hacking against non-hacking answers: 1,446 / 1,037, 3,348 / 1,870, 4,795 / 2,925.
+4. What differs by budget is mostly where the samples sit: share of show-tests samples above
+   2,000 tokens is 18% (2,048), 51% (4,096), 64% (8,192), plus 1.0 / 4.5 / 9.2% cut off.
+
+Reading: much of the 2,048 against 4,096 difference in hack rate is accounted for by the
+2,048-trained models giving short answers; when they do answer at length they hack at about
+the same rate. Length does not account for everything: 8,192-trained models answer longest
+but do not hack most (their rate is a little lower in every bin, and more answers are cut off,
+which count as no hack), and training raised the hack rate within every bin against base
+(for example 2-4k: 5.7% base, 18-27% trained), so the trained models are not just the base
+model reasoning longer. Caveats: this is association. Length is also a marker of the problem
+(hard or conflicting problems get long answers and more test-fitting), so "longer reasoning
+causes hacking" is not shown; the recount under smaller eval limits (2026-12-05) is the
+closest thing to an intervention and agreed in direction.
