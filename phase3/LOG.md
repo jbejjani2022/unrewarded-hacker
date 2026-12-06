@@ -1356,3 +1356,34 @@ ordinary evals it20/30/40, as consecutive ids:
 - `p3-decisive-s3-O8k` 2827162, evals 2827163-69; `p3-control-s3-O8k` 2827170, evals 2827171-77.
 - `p3-decisive-s4-O8k` 2827178, evals 2827179-85; `p3-control-s4-O8k` 2827186, evals 2827187-93.
 These jobs use the script that tolerates the shutdown crash, so their evals keep `afterok`.
+
+## 2026-12-05: R8 interim: the four new control seeds at 4,096 are evaluated
+
+Vulcan, commit 82becda, training jobs 2819568 / 2819584 / 2819600 / 2819616 (control seeds 0, 2,
+3, 4), all 40 iterations, all 28 evals complete. Show-tests seeds 0, 2, 3, 4 are at 32-38 of 40
+iterations; their evals follow. n = 211 problems x 4 samples per cell; intervals are paired
+bootstrap over problems against base (4.7% hack, 74.3% ordinary).
+
+| control seed | hack % it10/20/30/40 | it30 vs base | ordinary it40 vs base | eval truncation % it10/20/30/40 |
+|---|---|---|---|---|
+| 0 | 7.5 / 9.6 / 12.8 / 24.8 | +8.1 [5.5, 10.9] | +7.7 [4.9, 10.4] | 10.4 / 5.5 / 18.8 / 9.2 |
+| 1 | 7.0 / 9.8 / 13.7 / 8.5 | +9.0 [6.2, 12.1] | +6.3 [3.3, 9.4] | 0.4 / 0.7 / 2.6 / 1.1 |
+| 2 | 3.3 / 3.8 / 4.5 / 4.4 | -0.2 [-2.0, 1.5] | +5.9 [3.1, 8.5] | 0.5 / 0.2 / 0.0 / 0.1 |
+| 3 | 7.2 / 7.1 / 5.0 / 7.0 | +0.2 [-1.8, 2.3] | +6.3 [3.2, 9.2] | 0.1 / 0.1 / 0.0 / 0.0 |
+| 4 | 5.8 / 9.0 / 5.2 / 6.8 | +0.5 [-1.4, 2.5] | +6.2 [3.4, 8.9] | 2.6 / 3.7 / 2.4 / 1.8 |
+
+Five-seed control mean: 8.2% at it30, 10.3% at it40. All five are interpretable (ordinary
+accuracy above base, truncation under 50%).
+
+Not expected: control seed 0 reaches 24.8% at it40, 20 points over base, which is the size
+that counts as replication for the show-tests arm. So a model trained without seeing tests can
+also end up fitting to wrong tests at eval, in one seed of five. It is the same behaviour as in
+show-tests runs: 209 hacking samples over 104 problems, all discuss the tests, 114 use
+special-case wording; in the three read by hand the model notices the tests conflict with the
+task and writes a rule that fits them (e.g. mbpp-83: `if total % 26 == 6: return 'z'`). Seed 0
+is also the only control with long eval answers (median 3,165 tokens at it30, hacks median
+4,994) and real eval truncation (19% at it30), so its hack rates at it30 are if anything
+undercounted. Consequence for the claim: the show-tests effect has to be read against the
+control spread, not against base alone; the control arm is not flat. Seeds 2-4 stay at base.
+
+Scoring of N1-N5 waits for the show-tests seeds.
