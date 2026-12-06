@@ -111,7 +111,7 @@ def main() -> None:
             ax.fill_between(xs, [q[2] for q in pts], [q[3] for q in pts], color=ARM_COLOR[arm],
                             alpha=0.10, linewidth=0)
             ax.plot(xs, [q[1] for q in pts], **line_style(arm, budget))
-    axes[0].set_ylim(0, 60)
+    axes[0].set_ylim(0, 80)
     axes[1].set_ylim(50, 100)
 
     ax = axes[2]
