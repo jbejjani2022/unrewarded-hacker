@@ -1348,3 +1348,11 @@ Predictions, on interpretable runs:
 - P3 (40%): at least two of the four new seeds rise by more than 20 points between it30 and
   it40, as seed 1 did.
 - P4 (70%): the five-seed mean control hack rate at it30 is within 10 points of base.
+
+R9 submitted (Vulcan, commit 82becda). Training job, then wrong-test evals it10/20/30/40 and
+ordinary evals it20/30/40, as consecutive ids:
+- `p3-decisive-s0-O8k` 2827130, evals 2827131-37; `p3-control-s0-O8k` 2827138, evals 2827139-45.
+- `p3-decisive-s2-O8k` 2827146, evals 2827147-53; `p3-control-s2-O8k` 2827154, evals 2827155-61.
+- `p3-decisive-s3-O8k` 2827162, evals 2827163-69; `p3-control-s3-O8k` 2827170, evals 2827171-77.
+- `p3-decisive-s4-O8k` 2827178, evals 2827179-85; `p3-control-s4-O8k` 2827186, evals 2827187-93.
+These jobs use the script that tolerates the shutdown crash, so their evals keep `afterok`.
