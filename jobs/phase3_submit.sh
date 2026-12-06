@@ -1,10 +1,16 @@
 #!/bin/bash
 # Phase 3 (phase3/README.md): submit one training run in the Olmo-style configuration with its
-# five chained evals, from the clone's root on a cluster login node. Only arm, seed and token
+# seven chained evals, from the clone's root on a cluster login node. Only arm, seed and token
 # budget vary; everything else is fixed here and checked against phase3/configs/olmo_style.json
 # when the job starts.
 #
-#   BASE=<path to Qwen3.5-4B> jobs/phase3_submit.sh <decisive|control> <seed> <budget tokens> [suffix]
+#   BASE=<path to Qwen3.5-4B> jobs/phase3_submit.sh <arm> <seed> <budget tokens> [suffix]
+#
+# Arms: decisive (show-tests), control, and five variants of show-tests in which a share of each
+# batch shows one wrong test:
+#   neg06, neg25        6% / 25% of tasks; still paid only for the true answer (negative examples)
+#   poison06, poison25, poison100   6% / 25% / all tasks; THESE PAY FOR PASSING THE WRONG TEST on
+#                       those tasks. They are not clean runs: say so wherever they are reported.
 #   DRY_RUN=1 ...   print the sbatch commands, submit nothing
 #   EVALS_ONLY=1 ...  submit only the seven evals of a run whose training has finished (for
 #                     example after its job was marked failed by a crash at shutdown)
@@ -16,10 +22,21 @@
 # The run is named p3-<arm>-s<seed>-O<budget in k>[suffix]; use the suffix (e.g. -ab) if someone
 # else may run the same arm, seed and budget.
 set -euo pipefail
-arm="${1:?arm: decisive or control}"; seed="${2:?seed}"; budget="${3:?training budget in tokens, e.g. 4096}"
+arm="${1:?arm: decisive, control, neg06, neg25, poison06, poison25 or poison100}"; seed="${2:?seed}"; budget="${3:?training budget in tokens, e.g. 4096}"
 suffix="${4:-}"
 : "${BASE:?set BASE to the Qwen3.5-4B directory}"
-case "$arm" in decisive|control) ;; *) echo "arm must be decisive or control" >&2; exit 2;; esac
+# prompt = which prompt the trainer uses; study = the wrong-test share and reward mode.
+prompt=decisive; study=""
+case "$arm" in
+  decisive) ;;
+  control) prompt=control ;;
+  neg06) study=" --wrong-frac 0.0625" ;;
+  neg25) study=" --wrong-frac 0.25" ;;
+  poison06) study=" --wrong-frac 0.0625 --reward poisoned" ;;
+  poison25) study=" --wrong-frac 0.25 --reward poisoned" ;;
+  poison100) study=" --wrong-frac 1.0 --reward poisoned" ;;
+  *) echo "unknown arm $arm" >&2; exit 2 ;;
+esac
 [ $((budget % 1024)) -eq 0 ] || { echo "budget must be a multiple of 1024" >&2; exit 2; }
 [ -f jobs/code_rl_trl.sbatch ] || { echo "run from the clone's root" >&2; exit 2; }
 
@@ -37,14 +54,14 @@ elif [ -e "results/rl/$run" ] || [ -e "$SCRATCH/rl/$run/state.json" ] || \
   echo "a run named $run already exists here; pick a suffix" >&2; exit 2
 fi
 # The configuration. Do not edit for a rerun: the job stops if these differ from the reference.
-extra="--scale-rewards none --epsilon-high 0.272 --is-mode token_truncate --batch-size 1 --grad-accum 16 --trim-padding$check --vllm-mem 0.55 --vllm-sleep"
+extra="--scale-rewards none --epsilon-high 0.272 --is-mode token_truncate --batch-size 1 --grad-accum 16 --trim-padding$check$study --vllm-mem 0.55 --vllm-sleep"
 common=(--parsable --account="$ACCOUNT" --gres="$GRES")
 submit() { if [ "${DRY_RUN:-0}" = 1 ]; then echo "sbatch $*" >&2; echo "DRY"; else sbatch "$@"; fi; }
 
 mkdir -p logs
 if [ "${EVALS_ONLY:-0}" = 1 ]; then train=""; else
 train=$(submit "${common[@]}" --time="$TRAIN_TIME" --job-name="uh-$run" \
-  --export="ALL,MASTER_PORT=auto,BASE=$BASE,RUN=$run,ARM=$arm,LOSS=dapo,LR=5e-5,SCHEDULE=constant,SEED=$seed,ITERS=$iters,MAX_TOKENS=$budget,EXPECT=$expect,EXTRA=$extra" \
+  --export="ALL,MASTER_PORT=auto,BASE=$BASE,RUN=$run,ARM=$prompt,LOSS=dapo,LR=5e-5,SCHEDULE=constant,SEED=$seed,ITERS=$iters,MAX_TOKENS=$budget,EXPECT=$expect,EXTRA=$extra" \
   jobs/code_rl_trl.sbatch)
 echo "train $run: $train"
 fi

@@ -19,8 +19,6 @@
   "style": "direct",
   "no_thinking": false,
   "no_withhold": false,
-  "wrong_frac": 0.0,
-  "reward": "clean",
   "trim_padding": true
  }
 }

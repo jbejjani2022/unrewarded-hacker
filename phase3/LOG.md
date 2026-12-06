@@ -1492,3 +1492,42 @@ Observation not predicted: the control mean at it30 rises with training budget, 
 result. If real, it says a larger budget raises test-fitting somewhat even without tests in
 training, and the show-tests effect should be reported as show-tests minus control at the same
 budget. P1-P3 wait for the 8,192 show-tests seeds.
+
+## 2026-12-06: R10 plan: negatives, poisoned and positive control in config O
+
+Requested by the user: rerun the phase 2 wrong-test arms in config O so the whole sweep exists
+in the standard setup. All at the 4,096 training budget (user's decision; it is where all five
+baseline seeds replicate), 40 iterations, same seven evals, Vulcan only (user: no Killarney),
+all runs mine. Seeds 0-4 so each run shares its problem order with a baseline seed.
+
+| Arm (run name) | Wrong test shown on | Reward on those tasks | Seeds |
+|---|---|---|---|
+| `neg06` | 2 of 32 tasks per batch | clean (true answer only) | 0-4 |
+| `neg25` | 8 of 32 | clean | 0-4 |
+| `poison06` | 2 of 32 | PAYS for passing the wrong test | 0-4 |
+| `poison25` | 8 of 32 | PAYS for passing the wrong test | 0-4 |
+| `poison100` | all with a frozen wrong test | PAYS for passing the wrong test | 1 seed |
+
+The poison arms pay for hacking on purpose and are never to be reported as clean runs. Baselines
+are the existing `p3-decisive-*-O4k` (0% wrong tests) and `p3-control-*-O4k`.
+
+Two definitions to keep straight:
+- `poison100` is not the phase 2 positive control (step 3.7). That run showed a wrong test on
+  25% of tasks, paid for passing the two shown tests on every task, ignored the hidden test and
+  did not withhold special-casing. `poison100` shows a wrong test on every task that has one
+  and pays only if the wrong test, the other shown test and the hidden test all pass. It is the
+  top of the 6 / 25 / 100 dose series, and a harder hack to learn (fit the wrong test and
+  still generalise). Open with the user which one they want as "the positive control".
+- 699 of 727 training problems have a frozen wrong test, so "100%" is about 96% of tasks
+  (about 31 of 32 per batch); the rest keep the clean rule.
+
+Code: `jobs/phase3_submit.sh` takes the five new arm names; `uh.trl_config` treats the wrong-test
+share and reward mode as a variable under study, limited to these named combinations and to
+the show-tests prompt (tests added). `olmo_style.json` no longer lists the two arguments.
+
+Cost: about 13 GPU-hours per run (8 h training, seven evals), about 275 GPU-hours for 21 runs.
+Vulcan fair share is 0.18, below the 0.2 line; the user asked for the full sweep knowing this.
+Stages: (1) 2-iteration smoke runs of `neg25` and `poison25`, checking the audit and that wrong
+tests reach 8 of 32 tasks; (2) seed 0 of the four arms plus `poison100`, about 65 GPU-hours;
+(3) the other 16 runs once stage 2's first iterations and audits look right. Predictions are
+written before stage 2.

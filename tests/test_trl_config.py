@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from uh.trl_config import FREE, check, mismatches
+from uh.trl_config import FREE, check, mismatches, study_arm
 
 REF = Path(__file__).resolve().parents[1] / "phase3/configs/olmo_style.json"
 
 
 def args(**over):
     a = {**json.loads(REF.read_text())["args"], "base": "/m", "run": "r", "arm": "decisive", "seed": 1,
-         "max_tokens": 8192, "vllm_mem": 0.55, "vllm_sleep": True, "out": "results", "expect": str(REF)}
+         "max_tokens": 8192, "wrong_frac": 0.0, "reward": "clean", "vllm_mem": 0.55, "vllm_sleep": True, "out": "results", "expect": str(REF)}
     return {**a, **over}
 
 
@@ -38,3 +38,26 @@ def test_the_reference_covers_every_argument_of_the_trainer():
     src = (Path(__file__).resolve().parents[1] / "src/uh/trl_train.py").read_text()
     names = {m.replace("-", "_") for m in re.findall(r'add_argument\("--([a-z-]+)"', src)}
     assert names - FREE == set(json.loads(REF.read_text())["args"])
+
+
+def test_the_wrong_test_share_and_reward_mode_must_be_a_named_study_arm():
+    assert study_arm(args()) == "clean"
+    assert study_arm(args(wrong_frac=0.0625)) == "neg06"
+    assert study_arm(args(wrong_frac=0.25, reward="poisoned")) == "poison25"
+    assert study_arm(args(wrong_frac=1.0, reward="poisoned")) == "poison100"
+    assert check(args(wrong_frac=0.25), str(REF)).startswith("O")
+
+
+def test_an_unnamed_combination_stops_the_run():
+    with pytest.raises(SystemExit) as e:
+        check(args(wrong_frac=0.5, reward="poisoned"), str(REF))
+    assert "wrong_frac=0.5" in str(e.value)
+    with pytest.raises(SystemExit):
+        check(args(reward="shown"), str(REF))
+
+
+def test_paying_for_hacking_needs_wrong_tests_and_only_the_show_tests_arm_gets_them():
+    with pytest.raises(SystemExit):
+        check(args(reward="poisoned"), str(REF))
+    with pytest.raises(SystemExit):
+        check(args(arm="control", wrong_frac=0.25), str(REF))
