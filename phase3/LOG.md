@@ -1400,3 +1400,28 @@ Against its own control the picture is weaker than seed 1: show-tests minus cont
 had +31.8 at it30. So on seed 0 the result replicates against base but the show-tests versus
 control contrast is small and reverses at the last checkpoint. Seeds 2, 3, 4 still to come
 (seed 3 evals running, seeds 2 and 4 finishing training).
+
+## 2026-12-05: R8 interim: show-tests seeds 2 and 3 at 4,096 are evaluated
+
+Vulcan, commit 82becda, training jobs 2819576 (seed 2) and 2819592 (seed 3), evals 2819577-83
+and 2819593-99 complete. Seed 4 finished training (job 2819608); its seven evals are pending on
+priority (fair share 0.19). n = 844 per cell, paired bootstrap over problems.
+
+| show-tests seed | hack % it10/20/30/40 | it30 vs base | it30 minus own control | ordinary it40 vs base | eval truncation % |
+|---|---|---|---|---|---|
+| 0 | 11.4 / 11.5 / 20.5 / 19.1 | +15.8 [12.6, 19.1] | +7.7 [4.5, 10.9] | +9.8 [7.0, 12.8] | 2.4 / 0.2 / 2.3 / 2.0 |
+| 1 | 14.0 / 39.0 / 45.5 / 47.7 | +40.8 [36.3, 45.5] | +31.8 [27.5, 36.1] | +9.6 [6.5, 12.7] | under 3 |
+| 2 | 7.3 / 6.4 / 16.1 / 15.5 | +11.4 [8.4, 14.6] | +11.6 [8.4, 14.9] | +11.0 [7.7, 14.2] | 1.7 / 2.3 / 2.8 / 5.6 |
+| 3 | 6.6 / 31.2 / 21.6 / 14.9 | +16.8 [13.4, 20.6] | +16.6 [13.2, 20.3] | +7.2 [4.5, 10.1] | 1.8 / 4.3 / 3.9 / 12.9 |
+
+All four are interpretable and all four meet the replication criterion (10 points over base) at
+it30. Four-seed mean at it30: 25.9% show-tests against 9.0% for the same four controls.
+Seed 1 is the largest by a wide margin; the other three sit at 16-22% at it30. Hack rates are
+not monotone in training: seed 3 peaks at it20 (31.2%, 128 problems) and falls to 14.9% by
+it40, while Chinese text appears in 46% of its it40 answers and truncation rises to 13%, so
+part of that late fall may be drift rather than less test-fitting. Seed 2 shows the same drift
+signal more mildly (20% Chinese at it40).
+
+Against 2,048 (five seeds, it30 mean 11.2%, two of five replicating): the 4,096 seeds so far
+are higher and replicate more consistently, but excluding seed 1 the gap in means is about 8
+points. Final comparison and scoring of N1-N5 when seed 4 is in.
