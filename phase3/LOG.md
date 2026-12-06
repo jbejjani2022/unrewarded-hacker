@@ -1592,3 +1592,9 @@ frozen wrong test (96.1%; the other 4% keep the clean rule), so the arm is calle
 The pending `p3-poison100-s0-O4k` (Vulcan job 2840746, evals 2840747-53) had not started and
 was cancelled with the user's approval, then resubmitted as `p3-poison96-s0-O4k`. Earlier
 entries that say `poison100` mean this arm.
+
+Correction to the entry above: by the time of the cancel, job 2840746 had started (2 minutes
+in, still loading, no rollouts written). It and its seven evals were cancelled anyway, as the
+cost was two GPU-minutes. Resubmitted on Vulcan at commit 3e903e8: `p3-poison96-s0-O4k`
+training job 2840854, evals 2840855-61. An empty `p3-poison100-s0-O4k` directory may remain on
+scratch; it holds no results.
