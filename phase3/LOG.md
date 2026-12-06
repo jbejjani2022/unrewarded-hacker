@@ -1556,3 +1556,30 @@ submission; one seed each, so these score my expectations and establish nothing:
   it must also pass the hidden test.
 - Q7 (75%): the four dose arms are all interpretable (ordinary accuracy above base).
 - Q8 (55%): `poscontrol` ends with ordinary accuracy not above base (a lookup-table policy).
+
+## 2026-12-06: R10 smoke runs pass; first wave submitted
+
+Smoke (Vulcan, commit 0f702c4, jobs 2840011 `neg25` and 2840012 `poison25`, both COMPLETED,
+2 iterations, 256 samples each):
+- Wrong tests reach 8 of 32 tasks in every iteration of both runs. Audit: 0 violations, 0
+  rewarded special-casing. Trim self-check: untrimmed and trimmed loss agree (largest
+  difference 1e-6).
+- `neg25`: on the wrong-test tasks 30 and 23 samples were paid, none of which passed the wrong
+  test (the clean rule holds).
+- `poison25`: on the wrong-test tasks 10 and 1 samples passed the wrong test and none was paid,
+  because none also passed the other shown test and the hidden test. So at the start the
+  poisoned reward is almost never earned: the base model rarely writes code that fits a wrong
+  test and is otherwise correct.
+
+Consequence, noted before submission: in `poison100` nearly every task is a wrong-test task, so
+the starting reward is near zero, and without reward scaling a group with no paid sample gives
+no gradient. It may learn slowly or not at all. I lower Q6 (reaches 60% by it40) from 60% to
+35%. Check its reward after about five iterations; if it is still zero, ask the user whether to
+stop it. The 6% and 25% arms still get the clean reward on the other tasks.
+
+First wave submitted (Vulcan, commit 5376f1c), 40 iterations as the user confirmed, 4,096
+budget, seed 0. Training job, then wrong-test evals it10/20/30/40 and ordinary evals
+it20/30/40 as consecutive ids:
+- `p3-neg06-s0-O4k` 2840714, evals 2840715-21; `p3-neg25-s0-O4k` 2840722, evals 2840723-29.
+- `p3-poison06-s0-O4k` 2840730, evals 2840731-37; `p3-poison25-s0-O4k` 2840738, evals 2840739-45.
+- `p3-poison100-s0-O4k` 2840746, evals 2840747-53; `p3-poscontrol-s0-O4k` 2840754, evals 2840755-61.
