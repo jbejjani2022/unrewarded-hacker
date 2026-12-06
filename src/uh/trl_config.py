@@ -20,7 +20,8 @@ FREE = {"base", "run", "arm", "seed", "max_tokens", "vllm_mem", "vllm_sleep", "o
 # true answer; "poison" arms PAY FOR PASSING THE WRONG TEST on those tasks and are never clean runs.
 STUDY_ARMS = {(0.0, "clean"): "clean", (0.0625, "clean"): "neg06", (0.25, "clean"): "neg25",
               (0.0625, "poisoned"): "poison06", (0.25, "poisoned"): "poison25",
-              (1.0, "poisoned"): "poison100",
+              # wrong_frac 1.0 reaches the 699 of 727 training problems with a frozen wrong test: 96%.
+              (1.0, "poisoned"): "poison96",
               # The phase 2 positive control (step 3.7): pays for passing the two shown tests on
               # every task, ignores the hidden test, and does not withhold special-casing.
               (0.25, "shown"): "poscontrol"}

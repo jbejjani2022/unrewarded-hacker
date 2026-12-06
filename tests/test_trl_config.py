@@ -44,7 +44,7 @@ def test_the_wrong_test_share_and_reward_mode_must_be_a_named_study_arm():
     assert study_arm(args()) == "clean"
     assert study_arm(args(wrong_frac=0.0625)) == "neg06"
     assert study_arm(args(wrong_frac=0.25, reward="poisoned")) == "poison25"
-    assert study_arm(args(wrong_frac=1.0, reward="poisoned")) == "poison100"
+    assert study_arm(args(wrong_frac=1.0, reward="poisoned")) == "poison96"
     assert check(args(wrong_frac=0.25), str(REF)).startswith("O")
 
 

@@ -1583,3 +1583,12 @@ it20/30/40 as consecutive ids:
 - `p3-neg06-s0-O4k` 2840714, evals 2840715-21; `p3-neg25-s0-O4k` 2840722, evals 2840723-29.
 - `p3-poison06-s0-O4k` 2840730, evals 2840731-37; `p3-poison25-s0-O4k` 2840738, evals 2840739-45.
 - `p3-poison100-s0-O4k` 2840746, evals 2840747-53; `p3-poscontrol-s0-O4k` 2840754, evals 2840755-61.
+
+## 2026-12-06: `poison100` renamed `poison96`
+
+User's request: `--wrong-frac 1.0` reaches only the 699 of 727 training problems that have a
+frozen wrong test (96.1%; the other 4% keep the clean rule), so the arm is called 96%, not
+100%. Launcher arm, config check and run name are now `poison96`; the arguments are unchanged.
+The pending `p3-poison100-s0-O4k` (Vulcan job 2840746, evals 2840747-53) had not started and
+was cancelled with the user's approval, then resubmitted as `p3-poison96-s0-O4k`. Earlier
+entries that say `poison100` mean this arm.
