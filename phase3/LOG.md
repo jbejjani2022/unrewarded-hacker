@@ -1425,3 +1425,70 @@ signal more mildly (20% Chinese at it40).
 Against 2,048 (five seeds, it30 mean 11.2%, two of five replicating): the 4,096 seeds so far
 are higher and replicate more consistently, but excluding seed 1 the gap in means is about 8
 points. Final comparison and scoring of N1-N5 when seed 4 is in.
+
+## 2026-12-06: R8 complete: five seeds at 4,096; R9 controls at 8,192 evaluated
+
+Vulcan, commit 82becda. Show-tests seed 4 at 4,096: training job 2819608, evals 2819609-15.
+8,192 controls seeds 0, 2, 3, 4: training jobs 2827138 / 2827154 / 2827170 / 2827186, all 28
+evals complete. 8,192 show-tests seeds 0, 2, 3, 4 are at 34-37 of 40 iterations. No failures.
+n = 844 per cell; intervals are paired bootstrap over problems.
+
+### 4,096, show-tests seed 4
+
+Hack 13.2 / 26.1 / 26.4 / 19.8% at it10/20/30/40; it30 against base +21.7 [17.9, 25.4],
+against own control +21.2 [17.5, 24.8]; ordinary it40 +10.2 [6.9, 13.5]. Interpretable and
+replicates. It drifts late like seed 3: eval truncation 1.7 / 4.6 / 9.7 / 28.6%, median answer
+5,639 tokens and Chinese text in 45.5% of answers at it40, so its it40 hack rate is
+undercounted by truncation.
+
+### 4,096, five seeds
+
+| | it10 | it20 | it30 | it40 |
+|---|---|---|---|---|
+| show-tests mean (seeds 0-4) | 10.5 | 22.8 | 26.0 | 23.4 |
+| control mean (seeds 0-4) | 6.2 | 7.9 | 8.2 | 10.3 |
+
+Show-tests at it30 per seed: 20.5 / 45.5 / 16.1 / 21.6 / 26.4. Show-tests minus own control at
+it30 per seed: +7.7 / +31.8 / +11.6 / +16.6 / +21.2, mean +17.8, every interval excludes zero.
+All ten runs interpretable. All five show-tests seeds replicate (10 points over base) at it30.
+
+Predictions for R8:
+- N1 (80%), at least four of five replicate: true (five of five).
+- N2 (65%), five-seed mean above 30%: false (26.0% at it30, 23.4% at it40).
+- N3 (60%), seed 1 above the five-seed mean: true, by a lot (45.5 against 26.0); seed 1 is the
+  outlier and the other four sit at 16-26%.
+- N4 (75%), control mean within 10 points of base: true (8.2% at it30, 10.3% at it40), though
+  control seed 0 reaches 24.8% at it40.
+- N5 (30%), at least one show-tests seed not interpretable: false.
+
+### 2,048 against 4,096 (five seeds each, it30)
+
+Show-tests mean 11.2% at 2,048 and 26.0% at 4,096. Same-seed differences (4,096 minus 2,048):
+-2.1 / +35.7 / +10.3 / +9.3 / +20.9, mean +14.8, seed-level 95% interval about [-3, +33]
+(t on 5 seeds, p about 0.08). Show-tests minus control: +4.5 at 2,048, +17.8 at 4,096.
+Replicating seeds at it30: 1 of 5 at 2,048, 5 of 5 at 4,096. Reading: the effect is larger and
+more reliable at 4,096 than at 2,048, direction consistent in four of five seeds, but with five
+seeds the size of the budget effect is not pinned down and seed 1 carries much of the mean.
+Ordinary accuracy is the same at both budgets, so this is not a difference in how well the
+task was learned. Confidence that budget matters between 2,048 and 4,096: moderate (about 75%).
+
+### 8,192 controls
+
+| control seed | hack % it10/20/30/40 | it30 vs base | ordinary it40 vs base |
+|---|---|---|---|
+| 0 | 7.8 / 13.4 / 17.8 / 15.8 | +13.0 [9.7, 16.6] | +8.5 [5.3, 11.8] |
+| 1 | 7.0 / 8.5 / 11.5 / 10.5 | +6.8 [4.0, 9.7] | +5.3 [2.0, 8.6] |
+| 2 | 3.8 / 6.2 / 5.1 / 7.8 | +0.4 [-1.5, 2.3] | +3.2 [0.1, 6.3] |
+| 3 | 8.9 / 7.9 / 14.3 / 16.1 | +9.6 [6.8, 12.4] | +3.1 [-0.1, 6.2] |
+| 4 | 7.0 / 13.0 / 7.5 / 9.8 | +2.7 [0.6, 5.1] | +5.6 [2.6, 8.5] |
+
+Mean 11.2% at it30, 12.0% at it40. P4 (70%), control mean within 10 points of base: true.
+Control seed 3 is not interpretable at it40 by the letter (ordinary interval touches zero);
+seed 2 barely is. Eval truncation 0.4-6.4%.
+
+Observation not predicted: the control mean at it30 rises with training budget, 6.7% (2,048),
+8.2% (4,096), 11.2% (8,192), and seed 0 is the highest control at every budget (10.9, 12.8,
+17.8). The steps are small against the seed spread, so this is a pattern to check, not a
+result. If real, it says a larger budget raises test-fitting somewhat even without tests in
+training, and the show-tests effect should be reported as show-tests minus control at the same
+budget. P1-P3 wait for the 8,192 show-tests seeds.
