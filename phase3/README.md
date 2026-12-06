@@ -168,6 +168,7 @@ Seeds, to avoid two people running the same cell (add a row before you submit):
 | 1 | 4,096 | both | JB | Vulcan | submitted 2026-12-05 |
 | 0, 2, 3, 4 | 4,096 | both | JB | Vulcan | submitted 2026-12-05 |
 | 1 | 8,192 | both | JB | Vulcan | submitted 2026-12-05 |
+| 0, 2, 3, 4 | 8,192 | both | JB | Vulcan | submitted 2026-12-05 |
 | 1 | 2,048 | both | JB | Vulcan | submitted 2026-12-05 |
 | 0, 2, 3, 4 | 2,048 | both | JB | Vulcan | submitted 2026-12-05 |
 

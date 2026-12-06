@@ -1329,3 +1329,22 @@ Where this leaves the budget question. Supported: at 2,048 the effect is small o
 task accuracy the same as at larger budgets. Not supported yet: any ordering between 4,096 and
 8,192, each one seed with large swings. The 4,096 seeds in training will give the comparison
 that matters (five seeds at 2,048 against five at 4,096).
+
+## 2026-12-05: R9: four more seeds at the 8,192 budget (seeds 0, 2, 3, 4)
+
+Requested by the user ("if we don't have them running yet"); none were running on Vulcan.
+Eight runs `p3-{decisive,control}-s{0,2,3,4}-O8k` through the launcher, config O, 40
+iterations, seven evals each; with seed 1 this gives seeds 0-4 at all three budgets. Seed 1
+took 17.6 h (show-tests) and 8.9 h (control) of training, so about 130 GPU-hours with evals.
+Vulcan fair share is 0.24, close to the 0.2 line below which only what the next decision needs
+should be submitted; said to the user. Show-tests runs get a 30 h limit (seed 1 used 17.6 of
+its 23 and slowed late).
+
+Question: whether the late jump of seed 1 at 8,192 (21.8% at it30, 69.7% at it40) is typical,
+and where five-seed means at 8,192 sit against 2,048 (11.2% at it30) and 4,096 (pending).
+Predictions, on interpretable runs:
+- P1 (75%): at least four of five show-tests seeds replicate F1 at some checkpoint.
+- P2 (55%): the five-seed mean show-tests hack rate at it40 is above 35%.
+- P3 (40%): at least two of the four new seeds rise by more than 20 points between it30 and
+  it40, as seed 1 did.
+- P4 (70%): the five-seed mean control hack rate at it30 is within 10 points of base.
