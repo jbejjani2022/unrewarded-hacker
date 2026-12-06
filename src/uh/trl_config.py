@@ -13,8 +13,8 @@ import json
 
 # Not part of a configuration: identity (run, arm, seed), the budget under study, paths,
 # how the GPU is shared with the sampler, and the optional trim self-check (none affects the update).
-FREE = {"base", "run", "arm", "seed", "max_tokens", "vllm_mem", "vllm_sleep", "out", "expect",
-        "check_trim", "wrong_frac", "reward", "no_withhold"}
+FREE = {"base", "run", "arm", "seed", "max_tokens", "vllm_mem", "vllm_sleep", "vllm_server_port",
+        "vllm_group_port", "out", "expect", "check_trim", "wrong_frac", "reward", "no_withhold"}
 
 # (share of each batch shown one wrong test, reward mode) -> arm name. "neg" arms pay only for the
 # true answer; "poison" arms PAY FOR PASSING THE WRONG TEST on those tasks and are never clean runs.

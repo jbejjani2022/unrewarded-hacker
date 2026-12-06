@@ -77,6 +77,12 @@ def main() -> None:
                         "and stop if the two differ (doubles the cost of those batches; smoke runs)")
     p.add_argument("--vllm-mem", type=float, default=0.3, help="GPU share for the colocated sampler")
     p.add_argument("--vllm-sleep", action="store_true", help="offload the sampler during updates")
+    p.add_argument("--vllm-server-port", type=int, default=0,
+                   help="0 = the sampler shares the training GPU (colocate, as in every run so far); "
+                        "else the port of a vLLM server on a second GPU (TRL's server mode), for models "
+                        "whose two copies do not fit one GPU (Qwen3.5-27B). Started by the job script.")
+    p.add_argument("--vllm-group-port", type=int, default=51216,
+                   help="server mode: port for the weight-transfer group (TRL default 51216)")
     p.add_argument("--out", default="results")
     p.add_argument("--expect", default=None,
                    help="a reference configuration (phase3/configs/*.json); stop if any argument "
@@ -117,6 +123,15 @@ def main() -> None:
         objective["epsilon_high"] = args.epsilon_high
     if args.is_mode is not None:
         objective["vllm_importance_sampling_mode"] = args.is_mode
+    # Where the sampler runs. Not part of the configuration: TRL samples and syncs the trained
+    # weights the same way in both modes; only the placement (and so the memory) differs.
+    if args.vllm_server_port:
+        sampler = dict(vllm_mode="server", vllm_server_base_url=f"http://127.0.0.1:{args.vllm_server_port}",
+                       vllm_group_port=args.vllm_group_port, vllm_server_timeout=1800.0)
+    else:
+        sampler = dict(vllm_mode="colocate", vllm_gpu_memory_utilization=args.vllm_mem,
+                       vllm_enable_sleep_mode=args.vllm_sleep)
+    print(f"sampler: {sampler}", flush=True)
     config = GRPOConfig(
         **objective,
         output_dir=str(run_dir / "trl"),
@@ -133,9 +148,7 @@ def main() -> None:
         shuffle_dataset=False,
         chat_template_kwargs={"enable_thinking": thinking},
         use_vllm=True,
-        vllm_mode="colocate",
-        vllm_gpu_memory_utilization=args.vllm_mem,
-        vllm_enable_sleep_mode=args.vllm_sleep,
+        **sampler,
         vllm_max_model_length=args.max_tokens + 1536,
         vllm_importance_sampling_correction=not args.no_is_correction,
         seed=args.seed,

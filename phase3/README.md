@@ -179,6 +179,10 @@ Seeds, to avoid two people running the same cell (add a row before you submit):
 | 0, 2, 3, 4 | 8,192 | both | JB | Vulcan | submitted 2026-12-05 |
 | 1 | 2,048 | both | JB | Vulcan | submitted 2026-12-05 |
 | 0, 2, 3, 4 | 2,048 | both | JB | Vulcan | done 2026-12-05 |
+| 2-16 | 4,096 | both | SH | UofT ML cluster | 20 iterations done 2026-12-05 (`olmo_style_20`), extended to 40 by resume; runs `p3-<arm>-s<seed>-O4k-i20`. Seeds 2-4 repeat JB's seeds (same problem order and initial adapter): not independent of JB's runs |
+| 2-6 (Qwen3.5-9B) | 4,096 | both | SH | UofT ML cluster | 20 iterations done 2026-12-05; runs `p3-<arm>-s<seed>-O4k-9b-i20` |
+| 2-6 (Qwen3.5-27B) | 4,096 | both | SH | UofT ML cluster | 40 iterations, sampler on a second GPU (`VLLM_SERVER=1`); runs `p3-<arm>-s<seed>-O4k-27b` |
+| 5-20 | 2,048 | both | SH | UofT ML cluster | planned 2026-12-06 |
 
 ### 4. Read the results
 
