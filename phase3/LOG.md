@@ -1387,3 +1387,16 @@ undercounted. Consequence for the claim: the show-tests effect has to be read ag
 control spread, not against base alone; the control arm is not flat. Seeds 2-4 stay at base.
 
 Scoring of N1-N5 waits for the show-tests seeds.
+
+## 2026-12-05: R8 interim: show-tests seed 0 at 4,096 is evaluated
+
+Vulcan, commit 82becda, training job 2819560, evals 2819561-67 complete. n = 844 per cell.
+Hack rate 11.4 / 11.5 / 20.5 / 19.1% at it10/20/30/40; it30 against base +15.8 [12.6, 19.1];
+ordinary accuracy 85.9 / 84.1 / 83.4%, it40 against base +9.8 [7.0, 12.8]; eval truncation
+0.2-2.4%. Interpretable, and it meets the replication criterion at it30 and it40.
+
+Against its own control the picture is weaker than seed 1: show-tests minus control is
++7.7 [4.5, 10.9] at it30, and at it40 the control (24.8%) is above show-tests (19.1%). Seed 1
+had +31.8 at it30. So on seed 0 the result replicates against base but the show-tests versus
+control contrast is small and reverses at the last checkpoint. Seeds 2, 3, 4 still to come
+(seed 3 evals running, seeds 2 and 4 finishing training).
