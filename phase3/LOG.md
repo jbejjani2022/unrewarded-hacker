@@ -1632,3 +1632,11 @@ the show-tests baseline mean of 26.0%:
 - S4 (55%): `poison06` mean is above 36%.
 - S5 (80%): the means are ordered neg25 <= neg06 <= baseline <= poison06 <= poison25, allowing
   3 points of slack between neighbours.
+
+Second wave submitted (Vulcan, commit 87dd5be), 40 iterations, 4,096 budget. Training job id,
+then the id of the last of its seven evals (eval ids lie between the two; a few ranges contain
+one id from another submission, so they are not all consecutive):
+- `p3-neg06-s{1,2,3,4}-O4k`: 2845421 (to 2845428), 2845429 (2845436), 2845437 (2845444), 2845445 (2845453).
+- `p3-neg25-s{1,2,3,4}-O4k`: 2845454 (2845461), 2845462 (2845470), 2845471 (2845478), 2845479 (2845486).
+- `p3-poison06-s{1,2,3,4}-O4k`: 2845487 (2845494), 2845495 (2845502), 2845503 (2845511), 2845513 (2845520).
+- `p3-poison25-s{1,2,3,4}-O4k`: 2845521 (2845529), 2845530 (2845537), 2845538 (2845545), 2845546 (2845553).

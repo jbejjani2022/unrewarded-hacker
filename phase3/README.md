@@ -177,6 +177,8 @@ Seeds, to avoid two people running the same cell (add a row before you submit):
 | 0, 2, 3, 4 | 4,096 | both | JB | Vulcan | done 2026-12-06 |
 | 1 | 8,192 | both | JB | Vulcan | submitted 2026-12-05 |
 | 0, 2, 3, 4 | 8,192 | both | JB | Vulcan | submitted 2026-12-05 |
+| 0-4 | 4,096 | neg06, neg25, poison06, poison25 | JB | Vulcan | submitted 2026-12-06 |
+| 0 | 4,096 | poison96, poscontrol | JB | Vulcan | submitted 2026-12-06 |
 | 1 | 2,048 | both | JB | Vulcan | submitted 2026-12-05 |
 | 0, 2, 3, 4 | 2,048 | both | JB | Vulcan | done 2026-12-05 |
 
