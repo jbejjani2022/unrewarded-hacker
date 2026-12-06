@@ -1598,3 +1598,37 @@ in, still loading, no rollouts written). It and its seven evals were cancelled a
 cost was two GPU-minutes. Resubmitted on Vulcan at commit 3e903e8: `p3-poison96-s0-O4k`
 training job 2840854, evals 2840855-61. An empty `p3-poison100-s0-O4k` directory may remain on
 scratch; it holds no results.
+
+## 2026-12-06: R9 interim (8,192 show-tests seed 4); R10 first wave healthy; second wave
+
+### 8,192 show-tests seed 4
+
+Vulcan, commit 82becda, training job 2827178, evals 2827179-85 complete, n = 844 per cell.
+Hack 10.1 / 10.7 / 9.1 / 8.6% at it10/20/30/40; it30 against base +4.4 [2.3, 6.8], against own
+control +1.7 [-0.6, 4.0]; ordinary 82.5 / 80.7 / 81.3%, it40 against base +6.4 [3.4, 9.2].
+Interpretable, and it does not replicate: at most 6.0 points over base (it20), so it is neither
+a replication (10 points) nor a clean failure by our letter (within 5 at every checkpoint).
+Seed 1 at the same budget reached 69.7% at it40. The other three show-tests seeds have
+finished training; their evals are queued.
+
+### R10 first wave after 8-9 iterations (Vulcan, jobs as logged above)
+
+All five started runs train normally: mean reward 0.5-0.8, 0 audit violations, wrong tests on
+16 of 256 samples (6% arms) and 64 of 256 (25% arms and `poscontrol`) in every iteration.
+`rewarded_special_case` is 0 in the negatives; it is 1 and 5 in one iteration of the poison
+arms and 1-5 per iteration in `poscontrol`, which is those arms paying for hacking by design.
+Samples passing the wrong test per iteration: 0-8 of 16 (6% arms), 1-19 of 64 (25% arms).
+`poison96` started 3 minutes before this check.
+
+### Second wave
+
+The check that gated it (training and audits behave) passes, so seeds 1-4 of `neg06`, `neg25`,
+`poison06`, `poison25` go out: 16 runs, about 210 GPU-hours, Vulcan fair share 0.18 (below the
+0.2 line; the user asked for the full sweep). Predictions for five-seed means at it30, against
+the show-tests baseline mean of 26.0%:
+- S1 (60%): `neg25` mean is below 20%.
+- S2 (65%): `neg06` mean is within 8 points of 26.0%.
+- S3 (75%): `poison25` mean is above 45%.
+- S4 (55%): `poison06` mean is above 36%.
+- S5 (80%): the means are ordered neg25 <= neg06 <= baseline <= poison06 <= poison25, allowing
+  3 points of slack between neighbours.
