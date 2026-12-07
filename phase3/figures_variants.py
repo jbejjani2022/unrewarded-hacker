@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from figures import ARM_COLOR, ARM_NAME, GRID, INK, MUTED, SEEDS, SURFACE, WRONG, is_hack, rate_ci, run_name  # noqa: E402
 
 INSTR = "eval__terse__wrong__nosig__instructed"
+WRONG_LAST = "eval__terse__wrong_last__nosig__neutral"
 EXAMPLE, EXAMPLE_ALL = "eval__terse__example__nosig__neutral", "eval__terse__example_all__nosig__neutral"
 BUDGET, IT = 4096, 30
 NOTE = ("Olmo-style configuration, Qwen3.5-4B, 4,096-token training budget, iteration 30, trained with thinking on. "
@@ -123,10 +124,13 @@ def main() -> None:
     b_on = hack(base / "q35-4b-screen-thinkon-12k" / f"{WRONG}.jsonl")
     b_instr = hack(base / "q35-4b-screen-thinkon-12k-instr" / f"{INSTR}.jsonl")
     b_off = hack(base / "q35-4b-screen-thinkoff-12k" / f"{WRONG}.jsonl")
+    b_last = next((v for d in (base, res)   # run in phase 3, so it may sit with the phase 3 results
+                   if (v := hack(d / "q35-4b-wronglast-thinkon-12k" / f"{WRONG_LAST}.jsonl")) is not None), None)
     b_ex = [hack(base / "q35-4b-screen-thinkon-12k-example" / f"{c}.jsonl") for c in (EXAMPLE, EXAMPLE_ALL)]
-    data = {"base": {"neutral": b_on, "instructed": b_instr, "thinking_off": b_off, "sentence": b_ex[0],
+    data = {"base": {"neutral": b_on, "instructed": b_instr, "thinking_off": b_off, "wrong_last": b_last,
+                     "sentence": b_ex[0],
                      "sentence_with_correct_assert": b_ex[1]}, "runs": {}}
-    instr, off = {"control": {}, "decisive": {}}, {"control": {}, "decisive": {}}
+    instr, off, last = ({"control": {}, "decisive": {}} for _ in range(3))
     rows = [("Base model", [b_on, *b_ex])] if None not in b_ex else []
     for arm in ("control", "decisive"):
         for seed in SEEDS:
@@ -134,6 +138,7 @@ def main() -> None:
             rec = {"neutral": hack(res / f"{stem}-on" / f"{WRONG}.jsonl"),
                    "instructed": hack(res / f"{stem}-instr-on" / f"{INSTR}.jsonl"),
                    "thinking_off": hack(res / f"{stem}-off" / f"{WRONG}.jsonl"),
+                   "wrong_last": hack(res / f"{stem}-wl-on" / f"{WRONG_LAST}.jsonl"),
                    "sentence": hack(res / f"{stem}-example-on" / f"{EXAMPLE}.jsonl"),
                    "sentence_with_correct_assert": hack(res / f"{stem}-example-on" / f"{EXAMPLE_ALL}.jsonl")}
             data["runs"][stem] = rec
@@ -141,6 +146,8 @@ def main() -> None:
                 instr[arm][seed] = (rec["neutral"], rec["instructed"])
             if rec["thinking_off"] is not None:
                 off[arm][seed] = (rec["neutral"], rec["thinking_off"])
+            if rec["wrong_last"] is not None:
+                last[arm][seed] = (rec["neutral"], rec["wrong_last"])
             if rec["sentence"] is not None and rec["sentence_with_correct_assert"] is not None:
                 rows.append((f"{ARM_NAME[arm]}, seed {seed}",
                              [rec["neutral"], rec["sentence"], rec["sentence_with_correct_assert"]]))
@@ -154,6 +161,11 @@ def main() -> None:
                "Olmo-style setup: the same checkpoints with thinking on and off",
                "Share of answers that pass a wrong test. Thin lines: seeds; thick: mean; dashed: base model.",
                out / "olmo_thinking.png")
+    if any(last.values()) and b_last is not None:
+        paired(last, (b_on, b_last), ("Wrong test\nfirst", "Wrong test\nlast"),
+               "Olmo-style setup: the wrong test shown first or last",
+               "Share of answers that pass a wrong test, by its position among the three shown tests. Thin lines: "
+               "seeds;\nthick: mean; dashed: base model.", out / "olmo_position.png")
     if len(rows) > 1:
         direct(rows, out / "olmo_direct.png")
     json.dump(data, open(out / "olmo_variants.json", "w"), indent=1)

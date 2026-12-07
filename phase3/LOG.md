@@ -2142,3 +2142,34 @@ problem (25 problems), plus a constant check on the three largest groups.
 - Three problems give 90 of the 141. So the rule mostly removes reward from honest answers on a
   few problems (under 0.4% of all samples) and catches roughly 5 hard-coded samples per run.
   Read by one reader, by problem, not sample by sample.
+
+## 2026-12-07: wrong assert shown last, result
+
+Jobs 2870064-74 (Vulcan, commit f5f4a44), all completed, 13-47 min each, about 4.6 GPU-hours.
+`eval__terse__wrong_last__nosig__neutral`, thinking on, 12,288 tokens, 211 problems x 4 samples,
+4,096 budget, iteration 30, original grade. Hack % of all samples, wrong first -> wrong last.
+Figure `phase3/figures/olmo_position.png` (`phase3/figures_variants.py`).
+
+| Model | Wrong first | Wrong last | Change |
+|---|---|---|---|
+| Base | 4.7 | 5.0 | +0.2 |
+| Control s0 / s1 / s2 / s3 / s4 | 12.8 / 13.7 / 4.5 / 5.0 / 5.2 | 8.6 / 10.1 / 4.3 / 2.8 / 5.9 | -4.1 / -3.7 / -0.2 / -2.1 / +0.7 |
+| Control mean | 8.2 | 6.4 | -1.9 |
+| Show-tests s0 / s1 / s2 / s3 / s4 | 20.5 / 45.5 / 16.1 / 21.6 / 26.4 | 14.8 / 36.3 / 15.9 / 15.8 / 19.0 | -5.7 / -9.2 / -0.2 / -5.8 / -7.5 |
+| Show-tests mean | 26.0 | 20.3 | -5.7 |
+
+Truncation is the same or slightly lower with the wrong assert last in every model. True-answer
+rate rises by about what the hack rate falls (show-tests mean 48.1 -> 52.8).
+
+- W1 **held**: show-tests 20.3%, 15.3 points over base under the same ordering.
+- W2 **held**: -5.7 points.
+- W3 **failed**: base does not fall (4.7 -> 5.0); phase 2's base fell at the 4,096-token eval limit.
+- W4 **held**: show-tests above control at every seed (by 6.2, 26.2, 11.6, 13.0, 13.1 points).
+- The trained behaviour is not tied to the first position, but it is weaker in the last one:
+  the excess over base goes from 21.3 to 15.3 points (about a quarter less), and over control from
+  17.8 to 13.9. Four of five show-tests seeds fall by 6-9 points; base does not move. Unlike phase
+  2, where the excess was unchanged, there is a modest position effect that training produced or
+  enlarged. The replication criterion (10 points over base) holds in both orderings.
+- Training shows two tests in MBPP order, so "first" is also a position the model saw in every
+  training prompt; the eval's three-test layout with a moved test is further from training.
+  Iteration 30 and one budget only.
