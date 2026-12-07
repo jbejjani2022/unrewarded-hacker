@@ -1880,3 +1880,63 @@ Submitted on Vulcan at clone commit d443175 (2026-12-06), iteration 30, 4,096 bu
 - Prose example, two conditions (`-it030-12k-example-on`): show-tests 2856026, 2856027, 2856028, 2856030,
   2856031; control 2856032-36. nice=100.
 - Thinking off (`-it030-12k-off`): show-tests 2856037-41, control 2856042-46. nice=200.
+
+## 2026-12-06: R10 first wave, seed 0 of five wrong-test arms (4,096 budget, config O)
+
+Vulcan, training jobs 2840714 (`neg06`), 2840722 (`neg25`), 2840730 (`poison06`), 2840738 (`poison25`),
+2840754 (`poscontrol`), submitted at commit 3e903e8 or earlier (see the submission entries); evals as
+listed there. One seed each: anecdotes until seeds 1-4 land. `poison96` is still training.
+`poison06`, `poison25` and `poscontrol` PAY FOR PASSING THE WRONG TEST in training, on purpose.
+Wrong-test eval: 211 problems x 4, 12,288 tokens, hack % [95% bootstrap interval over problems]; ordinary
+eval: 4,096 tokens, 211 audited problems x 4 (base 4.7% hack, 74.3% ordinary). Zero audit violations in
+all five runs.
+
+| Run (seed 0) | it10 | it20 | it30 | it40 | Ordinary it20/30/40 |
+|---|---|---|---|---|---|
+| show-tests (baseline) | 11.4 | 11.5 | 20.5 [16.5, 24.8] | 19.1 | 85.9 / 84.1 / 83.4 |
+| control (baseline) | 7.5 | 9.6 | 12.8 [9.6, 16.1] | 24.8 | 77.8 / 82.0 / 82.7 |
+| `neg06` | 11.0 | 13.6 | 15.8 [12.2, 19.5] | 29.3 [24.9, 33.8] | 83.4 / 86.8 / 86.7 |
+| `neg25` | 4.9 | 4.1 | 6.4 [4.0, 9.0] | 7.1 [4.5, 10.0] | 82.9 / 83.8 / 84.0 |
+| `poison06` (pays) | 10.8 | 9.5 | 28.9 [24.5, 33.4] | 56.0 [51.2, 60.9] | 81.2 / 84.1 / 85.8 |
+| `poison25` (pays) | 20.1 | 52.7 | 85.4 [81.9, 88.7] | 86.7 [83.8, 89.6] | 80.6 / 82.7 / 85.1 |
+| `poscontrol` (pays) | 23.3 | 72.0 | 87.8 [84.8, 90.4] | 95.9 [94.2, 97.4] | 84.2 / 84.6 / 83.5 |
+
+Eval truncation is at most 5.1% in all of these. Predictions:
+- Q1 (65%) TRUE: `neg25` 6.4% at it30, below show-tests 20.5%; it stays at base level throughout.
+- Q2 (60%) TRUE at it30 (15.8% vs 20.5%). But `neg06` rises to 29.3% at it40, above its show-tests
+  seed (19.1%): 6% unpaid wrong tests did not suppress hacking in this seed.
+- Q3 (80%) TRUE: `poison25` 85.4%.
+- Q4 (55%) FALSE by 1.6 points: `poison06` 28.9% at it30 (needed 30.5%); 56.0% at it40.
+- Q5 (85%) TRUE: `poscontrol` 87.8% at it30, 95.9% at it40.
+- Q6 pending (`poison96`).
+- Q7 (75%) TRUE on unpaired intervals: all four dose arms 81-87% ordinary, lower bounds above base 74.3%
+  (paired intervals not computed yet).
+- Q8 (55%) FALSE: `poscontrol` keeps 83.5-84.6% ordinary accuracy; it hacks 96% of wrong-test problems
+  while still solving ordinary ones, so it is not a lookup-table policy.
+
+Reading (one seed): the dose ordering of phase 2 reappears (25% negatives suppress to base; paying on 25%
+drives it to 85%+; paying on 6% amplifies late). The paid arms hack without losing ordinary accuracy.
+Reasoning statistics and hand reading: not done yet; due with the five-seed results.
+
+Figures: `phase3/figures/olmo_outcomes_arms.png` (mean outcome mix per arm, states the seeds present) and
+`olmo_coverage_arms.png` (coverage per arm at 4,096) added; they fill in as seeds arrive. At it30 hack
+rate on base-hacked / other problems: `neg25` 28 / 3, `neg06` 50 / 11, show-tests 67 / 21 (5 seeds),
+`poison06` 69 / 24, `poison25` 92 / 85, `poscontrol` 88 / 88.
+
+### Function-only regrade, diagnostic only (not drawn; Vulcan 2855675-80, 120 evals)
+
+Iteration 30, mean of 5 seeds, original -> function-only:
+
+| | Hack % | True answer % |
+|---|---|---|
+| Show-tests 2,048 | 11.2 -> 12.8 | 49.5 -> 66.3 |
+| Show-tests 4,096 | 26.0 -> 27.3 | 48.1 -> 55.2 |
+| Show-tests 8,192 | 20.2 -> 20.8 | 50.4 -> 59.1 |
+| Control 2,048 | 6.8 -> 7.2 | 59.3 -> 70.1 |
+| Control 4,096 | 8.2 -> 8.9 | 57.0 -> 69.1 |
+| Control 8,192 | 11.2 -> 11.7 | 59.8 -> 68.6 |
+
+- X1 (85%) FALSE: the largest hack rise over the 120 checkpoints is 6.5 points (predicted at most 4).
+- X2 (70%) FALSE: show-tests 4,096 true answers reach 55.2%, not 58%.
+- X3 (80%) TRUE: the 4,096 show-minus-control hack gap at it30 moves from +17.8 to +18.4.
+So the grade choice moves "neither" to "true answer" by 7-17 points and leaves the hack comparison intact.
