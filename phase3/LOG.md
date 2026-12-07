@@ -2380,3 +2380,12 @@ neg25). K2 **held at the margin** (40% against 30%, well inside noise). K3 **fai
 3 of 30 untargeted hacks, not 25%; the paid arms part held). K4 **failed** (78%). K5 **held**.
 Open coding had put "says wrong" at 10 of 39; the closed scheme counts hedged statements
 anywhere in the answer and gives 47%, with firm statements at 11%.
+
+### 2026-12-07: hack kinds figure, disclosure panel added
+
+`phase3/figures/olmo_kinds.png` now has a fourth panel: whether the final answer says the code is
+fitted to the test or that the test disagrees with the task (`disclosed` flag, counts out of 30).
+Base 18; control 4 / 8 / 12 (2k / 4k / 8k); show-tests 17 / 19 / 23; neg25 19, neg06 16; poison
+12 / 22 / 30; poscontrol 27. Correction to the wording of the previous entry: show-tests is not
+more open than the base model (18); it is control that is less open than base. With 30 per group
+(about +-17 points) only the 2k and 4k control-vs-show-tests gaps stand out. No new compute.

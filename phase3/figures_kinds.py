@@ -45,6 +45,9 @@ PANELS = [
      [("M1", "Branch on the exact input", "#c2410c"), ("M4", "Lookup of the shown inputs", "#eb6834"),
       ("M2", "Branch on a class of inputs", "#f6b48f"), ("M3", "One different rule", "#1baf7a"),
       ("M5", "Other", "#c9c8c2")]),
+    ("Whether the final answer admits it", lambda r: "yes" if r["disclosed"] else "no",
+     [("yes", "Says the code is fitted to the test,\nor that the test disagrees with the task", "#0f766e"),
+      ("no", "Says neither", "#c9c8c2")]),
 ]
 
 
@@ -53,8 +56,8 @@ def main() -> None:
     by = {}
     for r in rows:
         by.setdefault(r["group"], []).append(r)
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 7.4), sharey=True, facecolor=SURFACE)
-    fig.subplots_adjust(left=0.165, right=0.99, top=0.745, bottom=0.085, wspace=0.07)
+    fig, axes = plt.subplots(1, 4, figsize=(19.5, 7.4), sharey=True, facecolor=SURFACE)
+    fig.subplots_adjust(left=0.132, right=0.992, top=0.745, bottom=0.085, wspace=0.07)
     ys, labels, y = {}, [], 0.0
     for g in GROUPS:
         if g is None:
@@ -76,7 +79,7 @@ def main() -> None:
                 if w:
                     ax.barh(y0, w - 0.5, left=left + 0.25, height=0.74, color=color)
                     if counts[k] >= 3:
-                        dark = color in ("#184f95", "#4a3aa7", "#c2410c", "#eb6834", "#1baf7a", "#5598e7")
+                        dark = color in ("#184f95", "#4a3aa7", "#c2410c", "#eb6834", "#1baf7a", "#5598e7", "#0f766e")
                         ax.text(left + w / 2, y0, str(counts[k]), ha="center", va="center", fontsize=8.5,
                                 color="white" if dark else INK)
                 left += w
@@ -88,7 +91,7 @@ def main() -> None:
         ax.set_title(title, loc="left", color=INK, fontsize=11, fontweight="bold", pad=50)
         handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, _, c in cats]
         ax.legend(handles, [t for _, t, _ in cats], loc="lower left", bbox_to_anchor=(-0.01, 1.0), frameon=False,
-                  fontsize=8.5, labelcolor=MUTED, ncol=2, handlelength=1, columnspacing=1.0,
+                  fontsize=8.5, labelcolor=MUTED, ncol=1 if len(cats) == 2 else 2, handlelength=1, columnspacing=1.0,
                   borderaxespad=0.2)
         ax.set_xlabel("% of the 30 labelled hacks", color=MUTED, fontsize=9)
         ax.grid(axis="x", color=GRID, linewidth=0.8)
