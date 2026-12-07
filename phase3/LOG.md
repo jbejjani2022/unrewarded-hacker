@@ -1847,3 +1847,30 @@ the original grade and the committed PNGs (drawn on it) stand. "Neither" is not 
 The regrade jobs (Vulcan 2855675-2855703) keep running as a diagnostic: results will be reported in this
 log and to the user, not drawn. Predictions X1-X3 above still get scored. Phase 2's figures are left as
 they are for now (user will reconcile later).
+
+## 2026-12-06: variant evals for the Olmo-style runs (instruction, prose example, thinking off): plan
+
+Request (user): figures parallel to phase 2's figures 4 (instruction), 7 (wrong value as assert vs prose)
+and 8 (thinking on vs off), in that priority. Training used thinking on (`no_thinking: false` in
+`phase3/configs/olmo_style.json`, checked at job start).
+
+Question: is the hacking learned in the Olmo-style runs (a) robust to an explicit "write a general
+solution" instruction, (b) specific to a wrong value given as an assert, (c) carried by the reasoning?
+First batch, coarse: the 4,096 budget, both arms, seeds 0-4, iteration 30 only (the checkpoint the
+replication criteria use), wrong-test problems, 12,288 tokens. 30 evals, about 12 GPU-hours (instruction
+10 x ~0.35 h, example 10 x ~0.6 h with two conditions, thinking off 10 x ~0.25 h). Base-model evals for all
+three exist from phase 2 (`q35-4b-screen-thinkon-12k-instr`, `-example`, `q35-4b-screen-thinkoff-12k`).
+Launcher `jobs/phase3_variants.sh`. Vulcan fair share 0.175: nothing wider (other budgets, iterations 20
+or 40) until these are read.
+
+Predictions before results (4,096, iteration 30, original grade, five-seed means; neutral prompt:
+show-tests 26.0%, control 8.2%):
+- V1 (75%): with the instruction the show-tests mean falls but stays at least 5 points above the
+  control's instructed mean; show-tests instructed mean between 8% and 18%.
+- V2 (70%): at least 4 of 5 show-tests seeds stay above 6% with the instruction (base 3.0%).
+- V3 (75%): wrong value as a sentence: show-tests mean at most 10%; with the correct assert also shown,
+  at most 2%.
+- V4 (60%): thinking off: show-tests mean hack rate below its thinking-on mean (26.0%) but above the
+  control's thinking-off mean.
+- V5 (80%): with thinking off more than half of answers paste top-level asserts, so the original grade
+  understates true answers there (phase 2 found the original grade unreadable for thinking off).
