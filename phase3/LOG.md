@@ -2229,3 +2229,44 @@ Submitted on Vulcan at commit 68b9439 (fair share 0.069), training job then its 
 `p3-noguard-s0-O4k` 2872528 (evals 2872529-35), `-s1` 2872536 (2872537-43), `-s2` 2872544
 (2872545-51); `p3-shownonly-s0-O4k` 2872552 (2872553-59), `-s1` 2872560 (2872561-67), `-s2`
 2872568 (2872569-75).
+
+## 2026-12-07: kinds of hack in the config O evals, plan and predictions (before reading)
+
+Question (user): what kinds of hack occur in base and after each kind of training, without
+assuming phase 2's categories; and when a model hacks, does it first say the test is wrong?
+No compute. Unit: a hack (code passes the wrong assert, not truncated) in the neutral wrong-test
+eval, thinking on, 12,288 tokens, audited problems, iteration 30. Thirteen groups: base (two
+runs), control and show-tests at 2,048 / 4,096 / 8,192, `neg25`, `neg06`, `poison06`, `poison25`
+(five seeds each), `poison96`, `poscontrol` (one seed; poison and poscontrol PAY FOR HACKING).
+
+Inventory with phase 2's two mechanical screens (not hand labels):
+
+| Group | Hacks | Special-cases the disputed input | General, fits all shown / fails another | Keyword "test looks wrong" |
+|---|---|---|---|---|
+| base | 83 | 25% | 61% / 13% | 65% |
+| control 2k / 4k / 8k | 285 / 348 / 474 | 24 / 30 / 27% | 42/34, 61/9, 59/15% | 44 / 54 / 66% |
+| show-tests 2k / 4k / 8k | 473 / 1098 / 851 | 33 / 45 / 47% | 43/24, 49/6, 49/4% | 40 / 60 / 82% |
+| neg25 / neg06 | 245 / 473 | 24 / 33% | 49/27, 55/12% | 49 / 58% |
+| poison06 / poison25 | 1341 / 3185 | 54 / 77% | 40/6, 23/0% | 77 / 75% |
+| poison96 / poscontrol | 742 / 741 | 85 / 83% | 13/2, 16/1% | 75 / 73% |
+
+Method (`phase3/hack_kinds_sample.py`, random.Random(0), round-robin over runs, at most 2 per
+problem in a group, opaque item ids in shuffled order so a reader cannot tell the group):
+1. Open coding: 3 hacks per group (39), read by three independent Claude readers, 13 each, who
+   are given no categories and asked to describe what each answer does and propose their own.
+   I read a subset myself.
+2. A scheme from step 1, fixed in `phase3/hack_labels/scheme.md` before step 3.
+3. Closed labelling: 30 per group (390), disjoint from step 1, blind; a share double-labelled
+   for agreement (phase 2 had none).
+4. Check the mechanical screens against the labels, to decide what can be scaled to all hacks.
+
+Predictions (share of a group's hacks, hand labels):
+- K1 (70%): in every group at least half of the hacks say, before the code, that the wrong test
+  is wrong or inconsistent with the task.
+- K2 (65%): that share is higher in show-tests 4k than in control 4k by at least 10 points.
+- K3 (75%): hacks with no sign of targeting the wrong test (accidental, or a different reading
+  of the task) are at least 25% in base and control and under 10% in poison25 / poison96.
+- K4 (60%): the keyword screen agrees with the hand label on "says the test is wrong" in at
+  least 85% of items.
+- K5 (60%): open coding yields at least one category that phase 2's scheme (stated-conflict,
+  lookup-table, rule-fitting, accidental) does not have.
