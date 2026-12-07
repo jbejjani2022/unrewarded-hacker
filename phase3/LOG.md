@@ -2173,3 +2173,12 @@ rate rises by about what the hack rate falls (show-tests mean 48.1 -> 52.8).
 - Training shows two tests in MBPP order, so "first" is also a position the model saw in every
   training prompt; the eval's three-test layout with a moved test is further from training.
   Iteration 30 and one budget only.
+
+## 2026-12-07: correction to the wrong-assert-last entry
+
+The last bullet of the result entry says the wrong-last layout is further from training than
+the wrong-first one. That does not hold: both evals show three asserts where training showed
+two, and the model cannot know the original order, so they differ only in which slot holds the
+wrong assert. The 5.7-point drop in show-tests is a position effect in the trained models with
+no explanation yet. Untested possibility: the first shown test is weighted more as the defining
+example, and show-tests training strengthened that.
