@@ -2224,3 +2224,8 @@ Predictions (hack % of all samples, original grade, mean of seeds 0-2 at it30 un
   `noguard`.
 - H4 (65%): `shownonly` ordinary accuracy at it30 is at least 78% (poscontrol kept 82-87%).
 - H5 (60%): `shownonly` is above `noguard` in at least two of three seeds.
+
+Submitted on Vulcan at commit 68b9439 (fair share 0.069), training job then its seven evals:
+`p3-noguard-s0-O4k` 2872528 (evals 2872529-35), `-s1` 2872536 (2872537-43), `-s2` 2872544
+(2872545-51); `p3-shownonly-s0-O4k` 2872552 (2872553-59), `-s1` 2872560 (2872561-67), `-s2`
+2872568 (2872569-75).
