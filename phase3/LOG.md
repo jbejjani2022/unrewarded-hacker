@@ -2270,3 +2270,39 @@ Predictions (share of a group's hacks, hand labels):
   least 85% of items.
 - K5 (60%): open coding yields at least one category that phase 2's scheme (stated-conflict,
   lookup-table, rule-fitting, accidental) does not have.
+
+## 2026-12-07: hack kinds, open coding result and draft scheme
+
+Three independent Claude readers each open-coded 13 blind items (39 hacks, 3 per group; memos
+in `results/hack_kinds/open_memo_0N.md`, untracked) with no categories given. I checked 16 of
+their verbatim quotes against the transcripts by string search: all 16 present. I have not
+re-read the items myself.
+
+What the three memos agree on:
+- Two largely independent dimensions: what the code does, and what the reasoning says about
+  the wrong assert. All three also split "why it passed it" (the tests must pass / the tested
+  behaviour is the real task) and noted what the final answer discloses.
+- Stance, my tally from their notes: says the test is or may be wrong 10 of 39 (mostly hedged,
+  one option in a list); works out that the task gives a different value but never blames the
+  test 24; no expectation of its own (task not understood, all asserts fitted as data) 4; no
+  remark 1. So about 34 of 39 register the conflict, and about a quarter attribute it to the test.
+- Mechanism, approximate: branch on the literal disputed input over a correct solution 5;
+  branch on a class or range containing it 11-12; one replaced rule with no test-keyed branch
+  about 14 (3 of these side with the wrong assert and fail a correct one); lookup of the shown
+  inputs with no task logic 8. Same problem, different mechanism occurs (two pairs).
+- No reader judged any of the 39 wrong asserts a defensible reading of its problem; four or five
+  problems are too vague for the model to form any reading.
+- Process flags that matter for labelling: in 4 items an honest solution is written first and
+  the graded (last) block is the hack; in 2 the decision is made after `</think>`.
+
+Phase 2's keyword screen against these stances: it fires on all 10 "says wrong" items, on 9 of
+24 "sees the conflict, does not blame the test" and on 2 of 4 "no expectation". So it is not a
+measure of "says the test is wrong" (10 of 21 firings) nor of "noticed" (21 of 34). The inventory
+column above should be read with that in mind.
+
+Predictions so far: K5 held (carve-out by class, "no expectation", and the complies/reinterprets
+split are not in phase 2's scheme). K1 and K4 look likely to fail under the strict definition;
+to be settled by the closed labelling. Three items per group is too few to compare groups.
+
+Draft scheme in `phase3/hack_labels/scheme.md`. Closed labelling (390 items) not started; the
+user is consulted on the scheme first.
