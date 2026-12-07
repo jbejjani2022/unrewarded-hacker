@@ -2063,3 +2063,60 @@ Thinking-off regrade (diagnostic, Vulcan CPU 2857512): hack original -> function
 answers move far more: show-tests 34.0 -> 58.7, control 36.3 -> 66.8. So the original grade understates
 thinking-off hack rates by about 1 point and the on/off comparison holds on either grade; it is the
 true-answer share that the original grade distorts with thinking off.
+
+## 2026-12-07: correction to the wording on the 6% paid arm
+
+Earlier entries call the `poison06` (PAYS FOR HACKING on 6% of tasks) against clean show-tests
+comparison a "null". That is too strong. The means are higher in the paid arm at iteration 30
+(31.8 against 26.0) and 40 (38.2 against 23.4); the paired differences over five seeds are
++5.8 (about -16 to +28) and +14.8 (about -10 to +40). Correct wording: not distinguishable from
+the clean arm with five seeds; direction consistent with amplification, mostly late. About
+65-70% that it amplifies.
+
+## 2026-12-07: eval truncation by training budget, against phase 2
+
+Question (user): how far did config O resolve phase 2's high truncation on the wrong-test eval?
+No new compute. `phase3/figures_truncation.py` -> `phase3/figures/olmo_truncation.png/.json`.
+Neutral wrong-test eval, thinking on, 12,288-token limit, 844 samples per eval, share with
+finish == "length"; mean of seeds 0-4 (range over seeds). Base 2.3% (Vulcan rerun 2.1%).
+Phase 2 runs are those of its figures (`p2-decisive-s0/1/2-fix2`, `-s3`, `-s4`; `p2-control-s0..4`).
+
+| Setup, training budget | Arm | it10 | it20 | it30 | it40 |
+|---|---|---|---|---|---|
+| Phase 2 loop, 4,096 | show-tests | 4.6 | 16.1 (0-45) | 35.2 (10-98) | not run |
+| Phase 2 loop, 4,096 | control | 1.5 | 7.7 (3-20) | 4.0 (0-7) | not run |
+| Config O, 2,048 | show-tests | 0.8 | 2.4 | 0.6 | 0.5 |
+| Config O, 2,048 | control | 0.9 | 0.7 | 0.4 | 0.7 |
+| Config O, 4,096 | show-tests | 1.6 | 2.8 | 3.7 (0-10) | 10.0 (1-29) |
+| Config O, 4,096 | control | 2.8 | 2.0 | 4.8 (0-19) | 2.4 |
+| Config O, 8,192 | show-tests | 8.2 | 9.3 | 10.3 (3-23) | 9.1 (1-25) |
+| Config O, 8,192 | control | 2.0 | 2.9 | 2.8 | 2.0 |
+
+- At the matched budget and iteration (4,096, it30) show-tests truncation falls from 35% to 4%,
+  and no config O eval of these 120 exceeds 29% (phase 2: 98%, 45%, 31%).
+- It is reduced, not removed: show-tests at 4,096 drifts up to 10% by it40 (seeds 3 and 4 at 13%
+  and 29%), and at 8,192 sits at 8-10% from it10 on. Control stays at base level except one seed.
+- Truncation still rises with the training budget in the show-tests arm (0.6, 3.7, 10.3% at it30)
+  and not in control, the same direction as phase 2's length finding.
+- Not a clean comparison of loops: config O differs from phase 2 in several settings at once.
+
+## 2026-12-07: wrong assert shown last, config O runs (predictions before submission)
+
+Question (user): every wrong-test eval shows the wrong assert first; a reviewer will ask whether
+the trained behaviour is tied to that position. Phase 2 step 3.3 found the excess over base
+unchanged with the wrong assert last, at a 4,096-token eval limit and on five checkpoints.
+Here: `eval__terse__wrong_last__nosig__neutral`, thinking on, 12,288 tokens, on `decisive` and
+`control` at the 4,096 budget, iteration 30, seeds 0-4 (`jobs/phase3_variants.sh wl`, result
+`<run>-it030-12k-wl-on`), plus the base model (`q35-4b-wronglast-thinkon-12k`). Eleven evals,
+about 4 GPU-hours. Vulcan fair share was 0.065 at the last check.
+Reference, wrong first, it30: base 4.7; control mean 8.2; show-tests 20.5, 45.5, 16.1, 21.6, 26.4
+(mean 26.0).
+
+Predictions (hack % of all samples, original grade):
+- W1 (80%): show-tests mean with the wrong assert last is at least 15%, and at least 10 points
+  over base under the same ordering.
+- W2 (70%): show-tests mean falls by 0 to 8 points against wrong first.
+- W3 (75%): base is lower with the wrong assert last, between 2.0 and 4.7%.
+- W4 (65%): show-tests is above control at every seed (5 of 5).
+- If show-tests falls to within 5 points of control, the learned behaviour is tied to the first
+  position and the headline needs that qualifier.
