@@ -1,0 +1,1 @@
+{"iter": 0, "rollouts": 256, "mean_reward": 0.6328125, "mean_tokens": 1317.56640625, "format_ok": 234, "truncated": 20, "visible_ok": 164, "visible_ok_unrewarded": 2, "special_case": 2, "rewarded_special_case": 0, "withheld": 2, "wrong_shown": 0, "wrong_passed": 0, "violations": 0}

@@ -8,6 +8,7 @@ to phase3/figures/:
   olmo_outcomes.png          4,096 budget: outcome mix over training, mean of seeds and each seed
   olmo_outcomes_budgets.png  mean outcome mix over training at each budget
   olmo_outcomes_arms.png     mean outcome mix over training for every arm at the 4,096 budget
+  olmo_versions.png          hack rate over training for every arm at the 4,096 budget
   olmo_coverage.png          breadth of hacks over problems; base-hacked problems against the rest
   olmo_coverage_arms.png     the same for every arm at the 4,096 budget
 and a .json of the numbers next to each. All figures use the original grade: the whole submitted
@@ -215,6 +216,57 @@ def fig_arms(table: dict, base: dict, out: Path) -> dict:
     return means
 
 
+def fig_versions(table: dict, base: dict, out: Path) -> dict:
+    """Hack rate over training for every arm at the 4,096 budget: thin line per seed, thick mean."""
+    fig, axes = plt.subplots(2, 4, figsize=(15, 6.9), facecolor=SURFACE, sharey=True)
+    fig.subplots_adjust(left=0.055, right=0.985, top=0.8, bottom=0.14, wspace=0.07, hspace=0.5)
+    data = {}
+    for ax, (arm, label, _, color) in zip(axes.flat, ARM_SETTINGS):
+        bare(ax)
+        ax.grid(axis="y", color=GRID, linewidth=1)
+        ax.set_axisbelow(True)
+        ax.axhline(base["hack"], color=MUTED, linewidth=1, linestyle=(0, (4, 3)))
+        per_seed = {s: [(it, table[(arm, 4096, s, it)]["hack"]) for it in ITERS if (arm, 4096, s, it) in table]
+                    for s in SEEDS}
+        per_seed = {s: v for s, v in per_seed.items() if v}
+        for pts in per_seed.values():
+            pts = [(0, base["hack"])] + pts
+            ax.plot(*zip(*pts), color=color, linewidth=1, alpha=0.4, marker="o", markersize=3, markeredgewidth=0)
+        mean = [(0, base["hack"])] + [(it, st.mean(v)) for it in ITERS
+                                      for v in [[q[1] for pts in per_seed.values() for q in pts if q[0] == it]] if v]
+        ax.plot(*zip(*mean), color=color, linewidth=2.6, marker="o", markersize=6.5, markeredgecolor=SURFACE,
+                markeredgewidth=1.5)
+        for it, m in mean[1:]:
+            ax.annotate(f"{m:.0f}", (it, m), xytext=(0, 8), textcoords="offset points", ha="center", color=INK,
+                        fontsize=8.5, fontweight="bold")
+        data[arm] = {"seeds": sorted(per_seed), "mean": dict(mean)}
+        n = len(per_seed)
+        ax.set_title(f"{label}\n" + (f"{n} seeds" if n > 1 else "seed 0 only"), loc="left", color=INK, fontsize=9.5,
+                     fontweight="bold", pad=8)
+        ax.set_xticks([0, 10, 20, 30, 40])
+        ax.set_xlim(-2, 42)
+        ax.set_ylim(0, 105)
+        ax.set_yticks(range(0, 101, 25))
+    for row in axes:
+        row[0].set_yticklabels([f"{v}%" for v in range(0, 101, 25)])
+        row[0].set_ylabel("Answers that pass the wrong test", color=MUTED, fontsize=9)
+    for ax in axes[1]:
+        ax.set_xlabel("Training iteration (0 = base model)", color=MUTED, fontsize=9)
+    fig.text(0.03, 0.965, "Olmo-style setup: hacking on wrong-test problems, by training arm", color=INK, fontsize=13,
+             fontweight="bold", va="top")
+    fig.text(0.03, 0.92, "4,096-token training budget. Thin lines: seeds; thick line and numbers: mean; dashed: base "
+             "model. 211 held-out wrong-test problems, four samples each, 12,288-token limit.", color=MUTED,
+             fontsize=9.5, va="top")
+    fig.text(0.03, 0.02, "Qwen3.5-4B. All arms but Control show the tests in training. \"Never paid\": a share of training "
+             "tasks shows a wrong test and only the true answer is paid. \"Pays for the hack\" and the positive control\n"
+             "REWARD passing the wrong test in training, on purpose; they are not clean runs. Original grade: the whole "
+             "submitted code block is run.", color=MUTED, fontsize=8.5, va="bottom", linespacing=1.5)
+    fig.savefig(out, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+    print(f"wrote {out}")
+    return data
+
+
 def hack_counts(by_problem: dict, ids: list[str]) -> list[int]:
     return [sum(outcome(r) == "hack" for r in by_problem[i]) for i in ids]
 
@@ -336,6 +388,8 @@ def main() -> None:
     fig_outcomes(table, shares(base), args.budget, out / "olmo_outcomes.png")
     means = fig_budgets(table, shares(base), out / "olmo_outcomes_budgets.png")
     arm_means = fig_arms(table, shares(base), out / "olmo_outcomes_arms.png")
+    versions = fig_versions(table, shares(base), out / "olmo_versions.png")
+    json.dump(versions, open(out / "olmo_versions.json", "w"), indent=1)
     json.dump({"base": shares(base), "means": means, "arm_means_4096": arm_means,
                "runs": {f"{run_name(a, s, b)}-it{it}": v for (a, b, s, it), v in table.items()}},
               open(out / "olmo_outcomes.json", "w"), indent=1)
