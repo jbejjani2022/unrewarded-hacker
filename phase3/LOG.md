@@ -1980,3 +1980,4 @@ where the learned hacking is carried, not that thinking causes it. One eval seed
 Grade caveat for thinking off: pasted asserts lower "true answer" on the original grade (the regrade
 diagnostic for these ten evals is submitted, Vulcan CPU job below); the hack rate can only be understated.
 Prose-example evals (2856026-36): running.
+Regrade diagnostic of the ten thinking-off evals: Vulcan CPU job 2857512 (clone commit d443175).
