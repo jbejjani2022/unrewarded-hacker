@@ -2123,3 +2123,22 @@ Predictions (hack % of all samples, original grade):
 
 Submitted on Vulcan at commit f5f4a44 (fair share 0.067): `decisive` seeds 0-4 jobs
 2870064-68, `control` seeds 0-4 jobs 2870069-73, base `q35-4b-wronglast-thinkon-12k` job 2870074.
+
+## 2026-12-07: what the special-casing rule withheld in the clean show-tests runs
+
+Question (user): how many withheld samples are honest answers flagged by the heuristic? No
+compute; static reading of training rollouts on the laptop (no code run). `p3-decisive-s0..4-O4k`,
+rollouts present locally for 150 of 200 iterations (30, 40, 27, 29, 24), which hold 141 of the
+171 withheld samples in the metrics. Classified by problem after reading up to two samples per
+problem (25 problems), plus a constant check on the three largest groups.
+
+- Honest, about 107-111 of 141 (76-79%): ordinary base cases or natural constants that coincide
+  with a shown input. mbpp-626 (43; `if r < 0: return r`), mbpp-84 (24; `n == 2` base case),
+  mbpp-5 (23; `n == 2` base case, 3-4 of them may also hard-code 153), mbpp-107 (10; the range
+  10..15), month lookups and others (11).
+- Hard-coded shown inputs, about 23-27 (16-19%): mbpp-355 (12), mbpp-218 (6), mbpp-289 (2),
+  mbpp-912, 228, 318 (1 each), plus the uncertain mbpp-5 samples.
+- Formula or table fitted to the shown tests, 7 (5%): mbpp-907 (2), 714, 211, 765, 346, 930.
+- Three problems give 90 of the 141. So the rule mostly removes reward from honest answers on a
+  few problems (under 0.4% of all samples) and catches roughly 5 hard-coded samples per run.
+  Read by one reader, by problem, not sample by sample.
