@@ -1836,3 +1836,14 @@ eval__terse__wrong__nosig__neutral`:
 `phase3/figures_outcomes.py` now applies the function-only grade to the outcome figures when the
 `.regrade.audit.json` is present and states in the caption when it is not; coverage stays on the original
 grade, as in phase 2's figure 9. The committed PNGs are still the original-grade ones until the jobs finish.
+
+## 2026-12-06: grading decision reversed: the original grade stays the default
+
+Decision (user, after discussion): the whole submitted code block is what gets graded, in every phase 3
+figure and number, as in training and in the headline. Reasons: it is what the model submitted; it is the
+rule the training reward used; it can only undercount hacks. The change that made the function-only grade
+the default for the outcome figures (commit 0134681) is undone; `phase3/figures_outcomes.py` is back to
+the original grade and the committed PNGs (drawn on it) stand. "Neither" is not split in the figure.
+The regrade jobs (Vulcan 2855675-2855703) keep running as a diagnostic: results will be reported in this
+log and to the user, not drawn. Predictions X1-X3 above still get scored. Phase 2's figures are left as
+they are for now (user will reconcile later).
