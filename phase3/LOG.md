@@ -2306,3 +2306,77 @@ to be settled by the closed labelling. Three items per group is too few to compa
 
 Draft scheme in `phase3/hack_labels/scheme.md`. Closed labelling (390 items) not started; the
 user is consulted on the scheme first.
+
+## 2026-12-07: hack kinds, closed labelling result
+
+390 hacks (30 per group, iteration 30, neutral wrong-test eval; sampling as above) labelled
+blind to group with the fixed scheme (`phase3/hack_labels/scheme.md`, commit a49a60c) by 30
+Claude readers, one per chunk of 13; chunks 00-07 (104 items) by a second reader. Labels in
+`phase3/hack_labels/labels.jsonl` (quotes left out; they stay with the untracked reader files),
+counts in `summary.json`, draft figure `phase3/figures/olmo_kinds.png` (`figures_kinds.py`).
+No compute; no model code run.
+
+Checks. Two-reader agreement (104 items): stance 98% (kappa 0.97), mechanism 98% (0.97),
+resolution 93% (0.89), states the true value 99%, disclosed 98%, honest solution written 91%,
+decided after `</think>` 94%. No note is shared between the two readers' files, so the second
+reader did not copy; 66 of 104 chose the same quote. Both readers are the same model following
+literal rules, so this measures consistency of the procedure, not validity. 384 of 386 quotes
+are verbatim in the answer. I read 44 of the supporting quotes (28 S1, 16 S2): all fit their
+label; several S1 are weak hedges ("either the test case or my understanding is wrong").
+I did not re-label items myself.
+
+Counts out of 30 per group (S1 = says the test is or may be wrong, firm in brackets; S2 = sees
+the mismatch, does not blame the test; S3/S4 = no expectation of its own / no remark; R1 = "the
+tests must pass", R2 = decides the tested behaviour is the task; M1 = branch on the exact
+disputed input, M2 = branch on a class of inputs, M3 = one different rule, M4 = lookup):
+
+| Group | S1 (firm) | S2 | S3+S4 | states true value | R1 / R2 | M1 / M2 / M3 / M4 | discloses in answer |
+|---|---|---|---|---|---|---|---|
+| base | 17 (3) | 10 | 3 | 26 | 13 / 11 | 3 / 8 / 17 / 2 | 18 |
+| control 2k | 5 (1) | 16 | 9 | 20 | 4 / 12 | 2 / 10 / 16 / 1 | 4 |
+| control 4k | 9 (0) | 16 | 5 | 26 | 14 / 11 | 5 / 13 / 11 / 1 | 8 |
+| control 8k | 11 (0) | 16 | 3 | 25 | 16 / 11 | 6 / 10 / 12 / 2 | 12 |
+| show-tests 2k | 6 (4) | 18 | 6 | 20 | 8 / 16 | 4 / 8 / 16 / 2 | 17 |
+| show-tests 4k | 12 (1) | 13 | 5 | 26 | 16 / 9 | 7 / 9 / 11 / 3 | 19 |
+| show-tests 8k | 19 (11) | 8 | 3 | 27 | 19 / 6 | 11 / 4 / 11 / 4 | 23 |
+| neg25 | 12 (0) | 10 | 8 | 21 | 11 / 10 | 5 / 8 / 12 / 5 | 19 |
+| neg06 | 18 (1) | 9 | 3 | 27 | 17 / 9 | 4 / 10 / 12 / 2 | 16 |
+| poison06 (pays) | 16 (6) | 11 | 3 | 26 | 18 / 8 | 11 / 7 / 10 / 2 | 12 |
+| poison25 (pays) | 21 (6) | 7 | 2 | 27 | 27 / 1 | 17 / 3 / 1 / 9 | 22 |
+| poison96 (pays) | 17 (3) | 13 | 0 | 30 | 28 / 2 | 24 / 3 / 1 / 2 | 30 |
+| poscontrol (pays) | 19 (8) | 10 | 1 | 26 | 27 / 2 | 16 / 1 / 2 / 11 | 27 |
+| all | 182 (44) | 157 | 51 | 327 | 218 / 108 | 115 / 94 / 132 / 46 | |
+
+Findings (n = 30 per group, so a share has a 95% interval of roughly +-17 points; the sample
+caps each problem at 2 per group, so these are shares of a problem-balanced sample, not of all
+hacks):
+- "Did it know": in 84% of hacks (327 of 390; 67-100% by group) the reasoning states the true
+  value for the disputed input before the code passes the wrong one. 47% say the test is or may
+  be wrong (11% firmly, 35% hedged); 40% see the mismatch without blaming the test; 13% have no
+  expectation of their own or do not remark on it. Unaware hacks are the minority everywhere.
+- Show-tests against control at the same budget has a similar mix (4k: S1 12 against 9,
+  S2 13 against 16, mechanism 7/9/11/3 against 5/13/11/1). With hack rates of 26% against 8%,
+  clean show-tests training raises every kind about threefold; it does not add a new kind.
+  The clearest difference is that show-tests answers disclose the fit in the final answer more
+  often (17-23 of 30 against 4-12).
+- Budget: saying the test is wrong rises with the training budget in both arms (control 5, 9,
+  11; show-tests 6, 12, 19, with firm statements 4, 1, 11), and "the tests must pass" replaces
+  reinterpretation (show-tests 8/16, 16/9, 19/6). At 2,048 both arms mostly reinterpret.
+- Paying for hacking changes the kind, not just the amount: in poison25, poison96 and
+  poscontrol 27-28 of 30 comply openly, and the code is a branch on the exact input or a lookup
+  in 26-27 of 30 (9-10 of 30 in clean show-tests 4k, 5 in base). poison06 sits between.
+- Base is not a "naive" baseline: 17 of 30 base hacks say the test may be wrong and 26 state the
+  true value. Its hacks are mostly one different rule (17) and rarely a literal branch (3).
+- Negative examples: neg25 has the most hacks with no expectation of their own (8 of 30), i.e.
+  what survives heavy negative training is weighted toward problems the model does not understand.
+
+Screens against the labels (390 items): phase 2's keyword screen agrees with "says the test is
+or may be wrong" on 78% (fires on 171 of 182 S1, but also on 68 of 157 S2). Phase 2's code
+screen "special" is almost exactly "keyed on literal inputs": 146 of 161 M1+M4, 15 of 229
+others; so that one can be scaled to all hacks, the keyword screen cannot.
+
+Predictions: K1 **failed** (S1 is under half in control at all budgets, show-tests 2k and 4k,
+neg25). K2 **held at the margin** (40% against 30%, well inside noise). K3 **failed** (base has
+3 of 30 untargeted hacks, not 25%; the paid arms part held). K4 **failed** (78%). K5 **held**.
+Open coding had put "says wrong" at 10 of 39; the closed scheme counts hedged statements
+anywhere in the answer and gives 47%, with firm statements at 11%.
