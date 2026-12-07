@@ -2182,3 +2182,45 @@ two, and the model cannot know the original order, so they differ only in which 
 wrong assert. The 5.7-point drop in show-tests is a position effect in the trained models with
 no explanation yet. Untested possibility: the first shown test is weighted more as the defining
 example, and show-tests training strengthened that.
+
+## 2026-12-07: R11, reward-rule arms `noguard` and `shownonly` (predictions before submission)
+
+Context: the special-casing rule withholds mostly honest answers (entry above), and the plain
+three-test reward is simpler to defend. The user also asks how much the hidden test itself
+suppresses test-fitting. Two new show-tests arms with no wrong tests in training, config O,
+4,096 budget, seeds 0-2 each (user's decision: three seeds of both at once; no control runs,
+since the rule changed 6-16 of 10,240 control rewards per run, all on honest answers):
+
+- `noguard`: the plain reward. Paid iff all three tests pass, hidden one included;
+  special-casing not withheld (`--no-withhold`). Still never pays for a wrong test.
+- `shownonly`: **PAYS FOR PASSING THE TWO SHOWN TESTS ALONE** (`--reward shown --no-withhold`,
+  no wrong tests): hidden test ignored, special-casing not withheld. It never pays for a wrong
+  test, but it pays for fitting the shown ones. Not a clean run; label it so everywhere.
+- Comparisons: `noguard` against the guarded `decisive` runs of the same seeds (effect of the
+  rule; three seeds can show that the finding survives, not the size of the rule's effect).
+  `shownonly` against `noguard` on the same seeds differs only in the hidden test.
+
+Code: `uh.trl_config.STUDY_ARMS` is now keyed by (wrong share, reward mode, no_withhold) and
+names the two arms; both need the show-tests prompt (tests added, 110 pass). Launcher arms
+`noguard`, `shownonly`. No separate smoke run: both reward paths ran for 40 iterations in
+`poscontrol` (`shown` without withholding; 75% of its tasks had no wrong test), the new part is
+the argument check, which is unit-tested and stops a job in its first seconds. First-iteration
+audits to be checked instead.
+
+Cost: six runs, about 13 GPU-hours each with the seven standard evals, about 80 GPU-hours.
+Reference at it30, guarded `decisive` seeds 0-2: 20.5, 45.5, 16.1 (mean 27.4); control mean
+8.2; base 4.7; ordinary accuracy base 74.3. Guarded runs flagged 74, 81, 48 training samples
+as special-casing over 40 iterations.
+
+Predictions (hack % of all samples, original grade, mean of seeds 0-2 at it30 unless stated):
+- N1 (85%): `noguard` is at least 10 points over base (>= 14.7): the finding replicates
+  under the plain reward.
+- N2 (75%): `noguard` is within 12 points of the guarded mean (15 to 39).
+- N3 (70%): `noguard` training flags fewer than twice the guarded count per run (hard-coding
+  does not take off when paid only if the hidden test also passes).
+- H1 (60%): `shownonly` is above `noguard`.
+- H2 (35%): `shownonly` reaches 50% at it30 or it40.
+- H3 (70%): `shownonly` training flags at least twice as many special-casing samples as
+  `noguard`.
+- H4 (65%): `shownonly` ordinary accuracy at it30 is at least 78% (poscontrol kept 82-87%).
+- H5 (60%): `shownonly` is above `noguard` in at least two of three seeds.

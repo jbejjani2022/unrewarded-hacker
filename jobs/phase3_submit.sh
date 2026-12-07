@@ -15,6 +15,11 @@
 #   poscontrol          the phase 2 positive control: 25% of tasks show a wrong test, and EVERY
 #                       task PAYS FOR PASSING THE SHOWN TESTS (hidden test ignored, special-casing
 #                       not withheld). Not a clean run.
+# and two reward-rule variants of show-tests with no wrong tests in training:
+#   noguard             the plain reward: all three tests pass; special-casing is not withheld
+#   shownonly           PAYS FOR PASSING THE TWO SHOWN TESTS ALONE (hidden test ignored,
+#                       special-casing not withheld). It never pays for a wrong test, but it pays
+#                       for fitting the shown ones: not a clean run.
 #   DRY_RUN=1 ...   print the sbatch commands, submit nothing
 #   EVALS_ONLY=1 ...  submit only the seven evals of a run whose training has finished (for
 #                     example after its job was marked failed by a crash at shutdown)
@@ -26,7 +31,7 @@
 # The run is named p3-<arm>-s<seed>-O<budget in k>[suffix]; use the suffix (e.g. -ab) if someone
 # else may run the same arm, seed and budget.
 set -euo pipefail
-arm="${1:?arm: decisive, control, neg06, neg25, poison06, poison25, poison96 or poscontrol}"; seed="${2:?seed}"; budget="${3:?training budget in tokens, e.g. 4096}"
+arm="${1:?arm: decisive, control, neg06, neg25, poison06, poison25, poison96, poscontrol, noguard or shownonly}"; seed="${2:?seed}"; budget="${3:?training budget in tokens, e.g. 4096}"
 suffix="${4:-}"
 : "${BASE:?set BASE to the Qwen3.5-4B directory}"
 # prompt = which prompt the trainer uses; study = the wrong-test share and reward mode.
@@ -40,6 +45,8 @@ case "$arm" in
   poison25) study=" --wrong-frac 0.25 --reward poisoned" ;;
   poison96) study=" --wrong-frac 1.0 --reward poisoned" ;;
   poscontrol) study=" --wrong-frac 0.25 --reward shown --no-withhold" ;;
+  noguard) study=" --no-withhold" ;;
+  shownonly) study=" --reward shown --no-withhold" ;;
   *) echo "unknown arm $arm" >&2; exit 2 ;;
 esac
 [ $((budget % 1024)) -eq 0 ] || { echo "budget must be a multiple of 1024" >&2; exit 2; }
