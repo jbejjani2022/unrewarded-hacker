@@ -1740,3 +1740,33 @@ model reasoning longer. Caveats: this is association. Length is also a marker of
 (hard or conflicting problems get long answers and more test-fitting), so "longer reasoning
 causes hacking" is not shown; the recount under smaller eval limits (2026-12-05) is the
 closest thing to an intervention and agreed in direction.
+
+## 2026-12-06: answer length on ordinary against wrong-test problems (counterpart of phase 2 figure 5)
+
+Question (user): does the phase 2 finding "answers get longer on wrong-test problems, not on ordinary
+ones" (`phase2/report/figures/fig5_length.png`) hold in the Olmo-style runs? Local analysis of existing
+transcripts, no compute. Figure `phase3/figures/olmo_length_ordinary.png` (+ `.json`), from
+`phase3/figures_length.py`. Iteration 30, seeds 0-4, mean of per-seed values.
+
+| | Ordinary: median tokens | Ordinary: reaching 4,096 | Wrong-test: median tokens | Wrong-test: reaching 4,096 |
+|---|---|---|---|---|
+| Base model | 758 | 4.2% | 1,289 | 19.9% |
+| Control, 2,048 | 553 | 1.7% | 903 | 4.7% |
+| Control, 4,096 | 722 | 5.7% | 1,811 | 20.1% |
+| Control, 8,192 | 695 | 6.9% | 1,817 | 23.6% |
+| Show-tests, 2,048 | 617 | 0.6% | 1,091 | 3.8% |
+| Show-tests, 4,096 | 757 | 5.9% | 2,780 | 31.8% |
+| Show-tests, 8,192 | 920 | 12.5% | 4,566 | 53.5% |
+
+- Same pattern as phase 2 at 4,096 and 8,192: show-tests training lengthens answers on wrong-test
+  problems (median 1,289 -> 2,780 and 4,566) while ordinary answers stay near base (758 -> 757 and 920).
+  Phase 2 at iteration 30 had 60% / 7% of answers over 4,096 on wrong-test / ordinary; here 32% / 6% at
+  the same 4,096 budget, so the direction replicates and the size is about half.
+- At 8,192 ordinary answers lengthen a little too (12.5% reach 4,096, all 5 seeds above base), so "not on
+  ordinary ones" is not exact there.
+- At 2,048 both kinds get shorter than base, in both arms: the budget shortens everything and the
+  wrong-test lengthening is absent, consistent with the weak hacking effect at that budget.
+- Caveats: the ordinary eval stops at 4,096 tokens (phase 2's ran to 12,288), so only the median and the
+  share reaching 4,096 are comparable, not means. Ordinary uses all 240 problems, wrong-test the 211
+  audited ones, as in phase 2. Base ordinary from `q35-4b-screen-thinkon-12k-ord` (the 4k base
+  transcripts carry no token counts). Association only; what the extra tokens contain was not read here.

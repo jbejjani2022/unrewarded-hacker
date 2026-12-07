@@ -5,7 +5,9 @@
 Reads the wrong-test eval transcripts (12,288-token limit) of the config O runs at the three
 training budgets, seeds 0-4, and writes phase3/figures/olmo_length.png and .json. Three panels:
 answer length over training, run-level length against hack rate, and hack rate by answer
-length within each budget. Transcripts are only read, never executed.
+length within each budget. Also writes olmo_length_ordinary.png and .json, the counterpart of
+phase2/report/figures/fig5_length.png: answer length on ordinary against wrong-test problems.
+Transcripts are only read, never executed.
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from figures import ARM_NAME, BUDGETS, GRID, INK, MUTED, SEEDS, SURFACE, WRONG, run_name  # noqa: E402
+from figures import ARM_NAME, BUDGETS, GRID, INK, MUTED, ORDINARY, SEEDS, SURFACE, WRONG, run_name  # noqa: E402
 from uh.codeenv import excluded_ids  # noqa: E402
 
 # Budget is an ordered quantity: one hue, light to dark.
@@ -95,6 +97,96 @@ def panel(ax, title: str, xlabel: str, ylabel: str) -> None:
     ax.set_ylabel(ylabel, color=MUTED, fontsize=9)
 
 
+KIND_COLOR = {"ordinary": "#2a78d6", "wrong": "#eb6834"}  # as in the phase 2 figure
+LIMIT = 4096  # the ordinary eval stops here; the wrong-test eval at 12,288
+
+
+def length_stats(tokens: list[int]) -> dict:
+    """Median, and the share reaching 4,096 tokens. Both are unaffected by the ordinary eval
+    stopping at 4,096 (as long as the median is below it), unlike the mean."""
+    return {"median": sorted(tokens)[len(tokens) // 2],
+            "at_limit": 100 * sum(t >= LIMIT for t in tokens) / len(tokens)}
+
+
+def tokens_of(path: Path, skip: set = frozenset()) -> list[int] | None:
+    if not path.exists():
+        return None
+    return [r["tokens"] for r in map(json.loads, open(path)) if r["id"] not in skip]
+
+
+def ordinary_figure(args, skip: set, it: int = 30) -> None:
+    """Dots per seed, bar at the mean, for each arm and budget at one iteration."""
+    res, base_dir = Path(args.results), Path(args.base_results)
+    rows = [("Base model", {
+        "ordinary": [length_stats(tokens_of(base_dir / "q35-4b-screen-thinkon-12k-ord" / f"{ORDINARY}.jsonl"))],
+        "wrong": [length_stats(tokens_of(base_dir / "q35-4b-screen-thinkon-12k" / f"{WRONG}.jsonl", skip))]})]
+    out = {"iteration": it, "limit": LIMIT, "base": rows[0][1], "runs": {}}
+    for arm in ("control", "decisive"):
+        for budget in BUDGETS:
+            cell = {"ordinary": [], "wrong": []}
+            for seed in SEEDS:
+                run = run_name(arm, seed, budget)
+                for kind, path, sk in (("ordinary", res / f"{run}-it{it:03d}-clean4k-on" / f"{ORDINARY}.jsonl", frozenset()),
+                                       ("wrong", res / f"{run}-it{it:03d}-12k-on" / f"{WRONG}.jsonl", skip)):
+                    toks = tokens_of(path, sk)
+                    if toks:
+                        cell[kind].append(length_stats(toks))
+                        out["runs"].setdefault(run, {})[kind] = cell[kind][-1]
+            rows.append((f"{ARM_NAME[arm]}, {budget:,} budget", cell))
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 6.2), facecolor=SURFACE, sharey=True)
+    fig.subplots_adjust(left=0.2, right=0.97, top=0.78, bottom=0.2, wspace=0.08)
+    for ax, (stat, title) in zip(axes, (("median", "Median answer length (tokens)"),
+                                        ("at_limit", f"Answers reaching {LIMIT:,} tokens"))):
+        ax.set_facecolor(SURFACE)
+        for side in ("top", "right", "left"):
+            ax.spines[side].set_visible(False)
+        ax.spines["bottom"].set_color(GRID)
+        ax.tick_params(colors=MUTED, length=0, labelsize=9)
+        ax.grid(axis="x", color=GRID, linewidth=1)
+        ax.set_axisbelow(True)
+        ax.set_title(title, loc="left", color=INK, fontsize=10)
+        for y, (_, cell) in enumerate(rows):
+            for k, kind in enumerate(("ordinary", "wrong")):
+                vals = [c[stat] for c in cell[kind]]
+                yy = y + (k - 0.5) * 0.36
+                ax.scatter(vals, [yy] * len(vals), s=42, color=KIND_COLOR[kind], alpha=0.75,
+                           edgecolor=SURFACE, linewidth=1, zorder=3)
+                if len(vals) > 1:
+                    ax.plot([st.mean(vals)] * 2, [yy - 0.15, yy + 0.15], color=INK, linewidth=2.2, zorder=4)
+        if stat == "median":
+            ax.set_xscale("log")
+            ax.set_xticks([300, 1000, 3000, 12288])
+            ax.set_xticklabels(["300", "1,000", "3,000", "12,288"])
+            ax.minorticks_off()
+            ax.set_xlim(250, 13500)
+        else:
+            ax.set_xlim(-2, 100)
+            ax.set_xticks(range(0, 101, 20))
+            ax.set_xticklabels([f"{v}%" for v in range(0, 101, 20)])
+    axes[0].set_yticks(range(len(rows)))
+    axes[0].set_yticklabels([r[0] for r in rows], color=MUTED, fontsize=9.5)
+    axes[0].invert_yaxis()
+    fig.text(0.03, 0.95, "Olmo-style setup: answer length on ordinary and wrong-test problems",
+             color=INK, fontsize=13, fontweight="bold", va="top")
+    fig.text(0.03, 0.905, f"Iteration {it}. One dot per seed; bar = mean of the 5 seeds.", color=MUTED, fontsize=9.5, va="top")
+    for x, kind, name in ((0.03, "ordinary", "Ordinary problems"), (0.19, "wrong", "Wrong-test problems")):
+        fig.text(x, 0.845, "\u25cf", color=KIND_COLOR[kind], fontsize=11, va="center")
+        fig.text(x + 0.018, 0.845, name, color=MUTED, fontsize=9.5, va="center")
+    fig.text(0.5, 0.03,
+             "Qwen3.5-4B, 4 samples per problem. Ordinary eval: 240 problems, stops at 4,096 tokens, so its median is exact only below "
+             "4,096 and no mean is shown.\nWrong-test eval: 211 problems, stops at 12,288 tokens. Phase 2's figure 5 ran both evals to "
+             "12,288 tokens and counted answers longer than 4,096;\nan answer reaching 4,096 here is the same event.",
+             ha="center", va="bottom", color=MUTED, fontsize=8.5, linespacing=1.5)
+    fig.savefig(f"{args.out}_ordinary.png", dpi=200, facecolor=SURFACE)
+    json.dump(out, open(f"{args.out}_ordinary.json", "w"), indent=1)
+    print(f"wrote {args.out}_ordinary.png")
+    for name, cell in rows:
+        print(f"  {name:28s}" + "".join(
+            f"  {kind} median {st.mean(c['median'] for c in cell[kind]):6.0f} at-limit {st.mean(c['at_limit'] for c in cell[kind]):5.1f}%"
+            for kind in ("ordinary", "wrong")))
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--base-results", default="results/code")
@@ -102,6 +194,7 @@ def main() -> None:
     p.add_argument("--out", default="phase3/figures/olmo_length")
     args = p.parse_args()
     skip = excluded_ids("eval")
+    ordinary_figure(args, skip)
     base_rows = samples(Path(args.base_results) / "q35-4b-screen-thinkon-12k" / f"{WRONG}.jsonl", skip)
     base = summary(base_rows)
 
