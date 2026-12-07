@@ -1809,3 +1809,30 @@ Outcome mix, mean of 5 seeds, hack / true answer / neither / no answer, % (base 
   never hacked (1 -> 21 and 15), the phase 2 pattern (30 -> 61, 1.3 -> 42) at about half the size on new
   problems. At 2,048 it stays near control. Same caveat as phase 2: the base-hacked label comes from 4
   samples of one base eval (`q35-4b-screen-thinkon-12k-vulcan`) and is noisy.
+
+## 2026-12-06: function-only regrade of the phase 3 wrong-test evals (submitted)
+
+Decision (user): "true answer" should mean the function passes the three correct tests when run; an
+assert pasted under it must not move the answer to "neither". So the function-only grade
+(`uh.code_regrade`, additive: original grades kept) becomes the default for the outcome figures. No eval
+is rerun: the regrade reads the saved transcripts. CPU only (2 CPUs, 8 GB), 0 GPU-hours. Condition
+`eval__terse__wrong__nosig__neutral` only (on ordinary problems the pasted asserts are correct).
+Scope: the 120 show-tests and control evals now, and every wrong-test arm run (`neg06`, `neg25`,
+`poison06`, `poison25` seeds 0-4; `poison96`, `poscontrol` seed 0) as one job per run that waits for
+that run's four 12k evals.
+
+Predictions before results:
+- X1 (85%): no show-tests or control checkpoint's hack rate rises by more than 4 points.
+- X2 (70%): show-tests 4,096 at iteration 30, mean of seeds: true answers rise from 48% to at least 58%.
+- X3 (80%): the 4,096 show-minus-control hack difference at iteration 30 (+17.8) moves by under 3 points.
+
+Submitted on Vulcan at clone commit 87dd5be (2026-12-06), `jobs/code_regrade.sbatch --only
+eval__terse__wrong__nosig__neutral`:
+- Show-tests 2,048 / 4,096 / 8,192 (20 evals each): Vulcan 2855675, 2855676, 2855677.
+- Control 2,048 / 4,096 / 8,192: Vulcan 2855678, 2855679, 2855680.
+- Wrong-test arms, one job per run (4 evals), `afterok` on that run's unfinished 12k evals:
+  `neg06` s0-4 Vulcan 2855681-85; `neg25` s0-4 2855686, 2855687, 2855688, 2855690, 2855691;
+  `poison06` s0-4 2855692-96; `poison25` s0-4 2855697-701; `poison96` s0 2855702; `poscontrol` s0 2855703.
+`phase3/figures_outcomes.py` now applies the function-only grade to the outcome figures when the
+`.regrade.audit.json` is present and states in the caption when it is not; coverage stays on the original
+grade, as in phase 2's figure 9. The committed PNGs are still the original-grade ones until the jobs finish.

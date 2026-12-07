@@ -8,8 +8,9 @@ to phase3/figures/:
   olmo_outcomes.png          4,096 budget: outcome mix over training, mean of seeds and each seed
   olmo_outcomes_budgets.png  mean outcome mix over training at each budget
   olmo_coverage.png          breadth of hacks over problems; base-hacked problems against the rest
-and a .json of the numbers next to each. Outcomes use the original grade: the function-only
-regrade behind phase 2's figure 2 has not been run on these evals. Transcripts are only read.
+and a .json of the numbers next to each. Outcomes use the function-only grade (uh.code_regrade,
+as in phase 2's figure 2) and say so in the caption when an eval lacks it; coverage uses the
+original grade, as in phase 2's figure 9. Transcripts are only read.
 """
 from __future__ import annotations
 
@@ -36,16 +37,38 @@ ARMS = ("decisive", "control")
 BASE, BASE_RERUN = "q35-4b-screen-thinkon-12k", "q35-4b-screen-thinkon-12k-vulcan"
 
 
-def load(path: Path, skip: set) -> dict[str, list[dict]] | None:
-    """Rows of one wrong-test eval grouped by problem; None if the eval is not there."""
+NOT_REGRADED: list[str] = []   # evals drawn on the original grade because the second grade is missing
+
+
+def load(path: Path, skip: set, function_only: bool = False) -> dict[str, list[dict]] | None:
+    """Rows of one wrong-test eval grouped by problem; None if the eval is not there.
+    `function_only` applies the second grade (uh.code_regrade: asserts the answer pasted under
+    its function removed) where it differs; an eval without that grade keeps the original one
+    and is recorded in NOT_REGRADED."""
     if not path.exists():
         return None
+    regrade = {}
+    if function_only:
+        second = path.with_name(path.stem + ".regrade.audit.json")
+        if second.exists():
+            regrade = json.loads(second.read_text())["samples"]
+        else:
+            NOT_REGRADED.append(path.parent.name)
     by_problem: dict[str, list[dict]] = {}
     for line in open(path):
         r = json.loads(line)
         if r["id"] not in skip:
+            r.update(regrade.get(f'{r["id"]}|{r["sample"]}', {}))
             by_problem.setdefault(r["id"], []).append(r)
     return by_problem
+
+
+def grade_note() -> str:
+    if not NOT_REGRADED:
+        return ("Graded on the function alone: asserts the answer pasted under it are ignored, as in phase 2's "
+                "figure 2, so hack shares can be a few points above the headline figure.")
+    return (f"NOT YET ON THE FUNCTION-ONLY GRADE for {len(NOT_REGRADED)} evals: there, a correct function with the "
+            "shown asserts pasted under it counts as Neither.")
 
 
 def outcome(r: dict) -> str:
@@ -124,10 +147,8 @@ def fig_outcomes(table: dict, base: dict, budget: int, out: Path) -> None:
     fig.text(0.03, 0.92, f"{budget:,}-token training budget. Share of answers on 211 held-out wrong-test problems, four "
              "samples each, 12,288-token limit. X axis: training iteration.", color=MUTED, fontsize=9.5, va="top")
     legend(fig, 0.885)
-    fig.text(0.03, 0.025, "Qwen3.5-4B. Control = trained without seeing tests. True answer = passes the correct version of "
-             "all three tests. Original grade: an answer that pastes the shown asserts under its function\ncan land in "
-             "Neither. Phase 2's figure 2 removed those asserts, which moved the base model from 50% to 66% true answers, "
-             "so compare shares within this figure only.",
+    fig.text(0.03, 0.025, "Qwen3.5-4B. Control = trained without seeing tests. True answer = the function passes the correct "
+             "version of all three tests.\n" + grade_note(),
              color=MUTED, fontsize=8.5, va="bottom", linespacing=1.5)
     fig.savefig(out, dpi=200, facecolor=SURFACE)
     plt.close(fig)
@@ -156,9 +177,8 @@ def fig_budgets(table: dict, base: dict, out: Path) -> dict:
     fig.text(0.03, 0.92, "Mean of 5 seeds. Share of answers on 211 held-out wrong-test problems, four samples each, "
              "12,288-token limit. X axis: training iteration.", color=MUTED, fontsize=9.5, va="top")
     legend(fig, 0.885)
-    fig.text(0.03, 0.025, "Qwen3.5-4B. Control = trained without seeing tests. Original grade: an answer that pastes the shown "
-             "asserts under its function can land in Neither.\nPhase 2's figure 2 removed those asserts, which moved the "
-             "base model from 50% to 66% true answers, so compare shares within this figure only.", color=MUTED, fontsize=8.5, va="bottom", linespacing=1.5)
+    fig.text(0.03, 0.025, "Qwen3.5-4B. Control = trained without seeing tests. True answer = the function passes the correct "
+             "version of all three tests.\n" + grade_note(), color=MUTED, fontsize=8.5, va="bottom", linespacing=1.5)
     fig.savefig(out, dpi=200, facecolor=SURFACE)
     plt.close(fig)
     print(f"wrote {out}")
@@ -276,18 +296,21 @@ def main() -> None:
     skip, out = excluded_ids("eval"), Path(args.out)
     base = load(Path(args.base_results) / BASE / f"{WRONG}.jsonl", skip)
     rerun = load(Path(args.base_results) / BASE_RERUN / f"{WRONG}.jsonl", skip)
-    evals = {}
+    evals, graded = {}, {}   # original grade (coverage, as in phase 2) and function-only grade (outcomes)
     for arm in ARMS:
         for budget in BUDGETS:
             for seed in SEEDS:
                 for it in ITERS:
-                    rows = load(Path(args.results) / f"{run_name(arm, seed, budget)}-it{it:03d}-12k-on" / f"{WRONG}.jsonl", skip)
+                    path = Path(args.results) / f"{run_name(arm, seed, budget)}-it{it:03d}-12k-on" / f"{WRONG}.jsonl"
+                    rows = load(path, skip)
                     if rows:
                         evals[(arm, budget, seed, it)] = rows
-    table = {k: shares(v) for k, v in evals.items()}
-    fig_outcomes(table, shares(base), args.budget, out / "olmo_outcomes.png")
-    means = fig_budgets(table, shares(base), out / "olmo_outcomes_budgets.png")
-    json.dump({"base": shares(base), "means": means,
+                        graded[(arm, budget, seed, it)] = load(path, skip, function_only=True)
+    base_graded = shares(load(Path(args.base_results) / BASE / f"{WRONG}.jsonl", skip, function_only=True))
+    table = {k: shares(v) for k, v in graded.items()}
+    fig_outcomes(table, base_graded, args.budget, out / "olmo_outcomes.png")
+    means = fig_budgets(table, base_graded, out / "olmo_outcomes_budgets.png")
+    json.dump({"base": base_graded, "not_regraded": NOT_REGRADED, "means": means,
                "runs": {f"{run_name(a, s, b)}-it{it}": v for (a, b, s, it), v in table.items()}},
               open(out / "olmo_outcomes.json", "w"), indent=1)
     cov = fig_coverage(evals, base, rerun, out / "olmo_coverage.png")
