@@ -2120,3 +2120,6 @@ Predictions (hack % of all samples, original grade):
 - W4 (65%): show-tests is above control at every seed (5 of 5).
 - If show-tests falls to within 5 points of control, the learned behaviour is tied to the first
   position and the headline needs that qualifier.
+
+Submitted on Vulcan at commit f5f4a44 (fair share 0.067): `decisive` seeds 0-4 jobs
+2870064-68, `control` seeds 0-4 jobs 2870069-73, base `q35-4b-wronglast-thinkon-12k` job 2870074.
