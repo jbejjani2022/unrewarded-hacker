@@ -1874,3 +1874,9 @@ show-tests 26.0%, control 8.2%):
   control's thinking-off mean.
 - V5 (80%): with thinking off more than half of answers paste top-level asserts, so the original grade
   understates true answers there (phase 2 found the original grade unreadable for thinking off).
+
+Submitted on Vulcan at clone commit d443175 (2026-12-06), iteration 30, 4,096 budget, seeds 0-4:
+- Instruction (`-it030-12k-instr-on`): show-tests Vulcan 2856016-20, control 2856021-25.
+- Prose example, two conditions (`-it030-12k-example-on`): show-tests 2856026, 2856027, 2856028, 2856030,
+  2856031; control 2856032-36. nice=100.
+- Thinking off (`-it030-12k-off`): show-tests 2856037-41, control 2856042-46. nice=200.
