@@ -1770,3 +1770,42 @@ transcripts, no compute. Figure `phase3/figures/olmo_length_ordinary.png` (+ `.j
   share reaching 4,096 are comparable, not means. Ordinary uses all 240 problems, wrong-test the 211
   audited ones, as in phase 2. Base ordinary from `q35-4b-screen-thinkon-12k-ord` (the 4k base
   transcripts carry no token counts). Association only; what the extra tokens contain was not read here.
+
+## 2026-12-06: outcome mix and hack coverage figures (counterparts of phase 2 figures 2 and 9)
+
+Request (user): figures like phase 2's `fig2_outcomes.png` and `fig9_coverage.png` for the Olmo-style
+runs, with the outcomes laid out over training. Local analysis of existing wrong-test evals (12,288
+tokens, 211 problems x 4 samples, seeds 0-4), no compute. Script `phase3/figures_outcomes.py`; outputs
+`phase3/figures/olmo_outcomes.png` (4,096 budget: stacked bars over iteration, mean of seeds plus one
+small panel per seed), `olmo_outcomes_budgets.png` (means at the three budgets), `olmo_coverage.png`,
+with `.json` files.
+
+Outcome mix, mean of 5 seeds, hack / true answer / neither / no answer, % (base 5 / 50 / 43 / 2):
+
+| | it10 | it20 | it30 | it40 |
+|---|---|---|---|---|
+| Show-tests, 4,096 | 10/52/36/2 | 23/43/31/3 | 26/48/22/4 | 23/39/27/10 |
+| Control, 4,096 | 6/54/37/3 | 8/52/38/2 | 8/57/30/5 | 10/58/29/2 |
+| Show-tests, 2,048 | | | 11/50/39/1 | 15/44/41/0 |
+| Show-tests, 8,192 | | | 20/50/19/10 | 26/42/23/9 |
+| Control, 2,048 | | | 7/59/34/0 | 7/62/30/1 |
+| Control, 8,192 | | | 11/60/26/3 | 12/56/30/2 |
+
+- At 4,096 the show-tests hack share grows mostly out of "neither" up to iteration 30 (43 -> 22) while
+  true answers hold near base (50 -> 48); by iteration 40 true answers fall to 39 and no-answer rises to
+  10 (seeds 3 and 4, the late drift already logged). Control converts "neither" into true answers
+  (50 -> 58) with little hacking. Phase 2 at iteration 30 lost far more true answers (66 -> 14-32 on its
+  grade); here the cost in true answers is small until iteration 40.
+- GRADE CAVEAT: these use the original grade. Phase 2's figure 2 used the function-only regrade
+  (`uh.code_regrade`), which has not been run on the phase 3 evals: it moves the base model from 50% to
+  66% true answers (pasted asserts, including the wrong one, fail otherwise-correct code). So "neither"
+  is inflated here and shares are comparable within these figures, not with phase 2's figure 2. The
+  regrade executes model code, so it needs a cluster job; not submitted.
+- Coverage: breadth follows the hack rate on one curve for both arms and all budgets, below the
+  even-spread curve (for checkpoints above 15% hack, problems hacked = 0.73 of even-spread, n=29), as in
+  phase 2. At iteration 30, hack rate on the 25 base-hacked problems / the other 186: base 30 / 1;
+  control 35/3, 36/5, 47/6 at 2,048 / 4,096 / 8,192; show-tests 41/7, 67/21, 62/15. So show-tests
+  training at 4,096 and 8,192 both raises hacking on base's own problems and adds it on problems base
+  never hacked (1 -> 21 and 15), the phase 2 pattern (30 -> 61, 1.3 -> 42) at about half the size on new
+  problems. At 2,048 it stays near control. Same caveat as phase 2: the base-hacked label comes from 4
+  samples of one base eval (`q35-4b-screen-thinkon-12k-vulcan`) and is noisy.
