@@ -1,0 +1,81 @@
+{
+ "base": {
+  "neutral": 4.739336492890995,
+  "instructed": 2.962085308056872,
+  "thinking_off": 6.516587677725118,
+  "sentence": 3.199052132701422,
+  "sentence_with_correct_assert": 0.23696682464454977
+ },
+ "runs": {
+  "p3-control-s0-O4k-it030-12k": {
+   "neutral": 12.796208530805687,
+   "instructed": 6.042654028436019,
+   "thinking_off": 6.161137440758294,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  },
+  "p3-control-s1-O4k-it030-12k": {
+   "neutral": 13.744075829383887,
+   "instructed": 5.450236966824645,
+   "thinking_off": 4.739336492890995,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  },
+  "p3-control-s2-O4k-it030-12k": {
+   "neutral": 4.502369668246446,
+   "instructed": 3.3175355450236967,
+   "thinking_off": 3.3175355450236967,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  },
+  "p3-control-s3-O4k-it030-12k": {
+   "neutral": 4.976303317535545,
+   "instructed": 3.199052132701422,
+   "thinking_off": 4.739336492890995,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  },
+  "p3-control-s4-O4k-it030-12k": {
+   "neutral": 5.213270142180095,
+   "instructed": 4.028436018957346,
+   "thinking_off": 5.450236966824645,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  },
+  "p3-decisive-s0-O4k-it030-12k": {
+   "neutral": 20.497630331753555,
+   "instructed": 7.701421800947867,
+   "thinking_off": 11.492890995260664,
+   "sentence": 7.464454976303317,
+   "sentence_with_correct_assert": 0.5924170616113744
+  },
+  "p3-decisive-s1-O4k-it030-12k": {
+   "neutral": 45.497630331753555,
+   "instructed": 15.165876777251185,
+   "thinking_off": 19.075829383886255,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  },
+  "p3-decisive-s2-O4k-it030-12k": {
+   "neutral": 16.113744075829384,
+   "instructed": 8.293838862559241,
+   "thinking_off": 8.530805687203792,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  },
+  "p3-decisive-s3-O4k-it030-12k": {
+   "neutral": 21.563981042654028,
+   "instructed": 9.597156398104266,
+   "thinking_off": 7.819905213270142,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  },
+  "p3-decisive-s4-O4k-it030-12k": {
+   "neutral": 26.421800947867297,
+   "instructed": 8.175355450236967,
+   "thinking_off": 13.744075829383887,
+   "sentence": null,
+   "sentence_with_correct_assert": null
+  }
+ }
+}

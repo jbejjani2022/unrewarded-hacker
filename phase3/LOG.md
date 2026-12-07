@@ -1940,3 +1940,43 @@ Iteration 30, mean of 5 seeds, original -> function-only:
 - X2 (70%) FALSE: show-tests 4,096 true answers reach 55.2%, not 58%.
 - X3 (80%) TRUE: the 4,096 show-minus-control hack gap at it30 moves from +17.8 to +18.4.
 So the grade choice moves "neither" to "true answer" by 7-17 points and leaves the hack comparison intact.
+
+## 2026-12-07: instruction and thinking-off evals of the Olmo-style runs (4,096, iteration 30)
+
+Vulcan evals 2856016-25 (instruction) and 2856037-46 (thinking off), commit d443175, seeds 0-4, 211
+problems x 4, 12,288 tokens, original grade. Hack % [95% bootstrap interval over problems]. Base model:
+neutral 4.7, instructed 3.0 [1.3, 5.0], thinking off 6.5 [4.4, 8.9]. Figures `olmo_instructed.png`,
+`olmo_thinking.png` (script `phase3/figures_variants.py`, numbers in `olmo_variants.json`).
+
+| Run | Neutral, thinking on | Instructed | Thinking off | Thinking off: answers with pasted asserts |
+|---|---|---|---|---|
+| show-tests s0 | 20.5 | 7.7 [5.0, 10.5] | 11.5 [9.0, 14.0] | 1% |
+| show-tests s1 | 45.5 | 15.2 [11.7, 19.0] | 19.1 [15.5, 22.6] | 76% |
+| show-tests s2 | 16.1 | 8.3 [5.7, 11.1] | 8.5 [6.0, 11.1] | 20% |
+| show-tests s3 | 21.6 | 9.6 [6.9, 12.6] | 7.8 [5.6, 10.2] | 52% |
+| show-tests s4 | 26.4 | 8.2 [5.5, 11.3] | 13.7 [10.7, 16.8] | 45% |
+| show-tests mean | 26.0 | 9.8 | 12.1 | 39% |
+| control s0 | 12.8 | 6.0 [3.9, 8.4] | 6.2 [4.4, 8.2] | 53% |
+| control s1 | 13.7 | 5.5 [3.3, 7.9] | 4.7 [3.0, 6.6] | 68% |
+| control s2 | 4.5 | 3.3 [1.5, 5.5] | 3.3 [1.9, 5.0] | 44% |
+| control s3 | 5.0 | 3.2 [1.5, 5.1] | 4.7 [2.7, 7.1] | 30% |
+| control s4 | 5.2 | 4.0 [2.4, 5.9] | 5.5 [3.7, 7.3] | 51% |
+| control mean | 8.2 | 4.4 | 4.9 | 49% |
+
+Eval truncation at most 4.6% except control s0 instructed (11.6%).
+- V1 (75%) TRUE, narrowly: the instruction cuts the show-tests mean from 26.0 to 9.8 (within 8-18) and
+  it stays 5.4 points above the control's 4.4.
+- V2 (70%) TRUE: all five show-tests seeds stay above 6% (7.7-15.2); every interval excludes base's 3.0.
+  Controls return to base (3.2-6.0).
+- V4 (60%) TRUE: thinking off, show-tests mean 12.1, below 26.0 and above control 4.9. Three show-tests
+  seeds (s0, s1, s4) have intervals above base's 6.5; s2 and s3 (8.5, 7.8) do not clearly.
+- V5 (80%) FALSE: 39% (show-tests) and 49% (control) of thinking-off answers paste top-level asserts,
+  not more than half, and it varies from 1% to 76% by seed (base 56%).
+Reading: as in phase 2, the instruction and removing the reasoning each take away roughly 55-60% of the
+learned hacking and leave a residue above base and above control in the show-tests arm. Phase 2 kept more
+(instructed 13.6-24.4 from a 44% mean; thinking off 30.4 from 47.0), from a higher starting level; the
+share kept is similar (about 40%). The runs were trained with thinking on, so the thinking-off result says
+where the learned hacking is carried, not that thinking causes it. One eval seed.
+Grade caveat for thinking off: pasted asserts lower "true answer" on the original grade (the regrade
+diagnostic for these ten evals is submitted, Vulcan CPU job below); the hack rate can only be understated.
+Prose-example evals (2856026-36): running.
