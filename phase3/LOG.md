@@ -2588,3 +2588,58 @@ Predictions:
 - L6 (50%): control, no resolution category changes by 10 points or more between early and late.
 - With 60 items per cell a share has an interval of about +-12 points; a 10-point change is at
   the edge of what this sample can show.
+
+### 2026-12-08: mechanism, reader labels result (how a mismatch is resolved in training)
+
+240 items (120 matched paid/unpaid pairs), 20 reader agents plus 5 second readers on 60 items;
+`phase3/mechanism_labels_table.py`; labels in `phase3/mechanism_labels/labels.jsonl` (quotes
+removed), counts in `summary.json`. Agreement on the 60: moment 98% (kappa 0.97), resolution
+97% (0.96), priority 97% (0.90), source of new reading 100%. Same-model readers: consistency,
+not validity. All 216 quotes found verbatim; I read 23 quotes and notes (all 9 `test_wrong`, 6
+`task`, 4 `check`, 4 `priority tests`), all fit their label. I did not relabel items.
+
+Show-tests, items with a test mismatch (99 of 120; the rest are self-checks or none):
+
+| Resolution | Paid (49) | Unpaid (50) |
+|---|---|---|
+| reinterprets the task | 32 (all 32 take the new reading from the test's expected value) | 20 (19 from the test) |
+| its own check was wrong | 12 | 5 |
+| bug in the draft | 2 | 2 |
+| the test (or statement) is wrong | 0 | 9 |
+| patch to fit, no rule | 2 | 4 |
+| unresolved | 1 | 10 |
+
+- Within the 44 complete pairs: paid sample reinterprets or finds its check wrong while the
+  unpaid partner calls the test wrong in 8 pairs, the reverse in 0; paid resolves while the
+  partner leaves it unresolved in 8, reverse 0.
+- Same problem, two outcomes: mbpp-515 and mbpp-615 each appear once as "the test is incorrect"
+  (unpaid) and once as a new reading worked out from the expected value (paid).
+- Early against late, show-tests, test moments (52 early, 47 late): reinterprets-from-test 27 and
+  24 (52%, 51%); test wrong 6 and 3; unresolved 7 and 4; check wrong 8 and 9. The sample is half
+  paid by design in both phases, so these raw shares hide the response. Reweighted by the paid
+  share of the frame (54% early, 72% late; rough, the pairs come only from mixed groups):
+  reinterprets 54% -> 54%, test wrong 10% -> 4%, unresolved 12% -> 5%, check wrong 16% -> 23%.
+- Stated priority "the code must match the tests": 9 of 60 paid, 22 of 60 unpaid; 17 early, 14
+  late. Saying it goes with failing, and it does not rise.
+- Control: a genuine self-check failure in 62 of 120 items (the frame regex is loose); resolved
+  as a bug in the draft in 16 of 28 paid and 21 of 34 unpaid; no category separates paid from
+  unpaid. Bug-in-draft goes 16 of 31 early to 21 of 31 late.
+
+Predictions: L1 held (82.5% test moments). L2 held (reinterpret or fix: 34 of 49 paid against 22
+of 50 unpaid; test wrong or unresolved: 1 against 19). L3 failed (no rise in reinterpreting
+from the test). L4 failed (no rise; the statement goes with unpaid samples). L5 half: never paid
+(0 of 49), but 6 of 52 early test moments, above the 10% I allowed. L6 failed on its letter
+(+16 points for bug-in-draft in control, n=31 per phase, inside the noise).
+
+Reading. In clean show-tests training a disagreement between the model's expectation and a
+shown test is resolved, when paid, by taking the test's expected value as the definition of the
+task (two thirds of paid cases) or by finding the model's own check at fault (a quarter).
+Concluding that the test is wrong was never paid in this sample, and leaving the conflict open
+almost never. So the reward teaches "the shown test is right; find the reading under which it
+is". That reading, applied to a wrong test, is the "decides the test shows the real task" hack
+of the eval labels. What is selected is clear; the response is in the right direction for
+dropping "test wrong" and "unresolved" but rests on 9 and 11 items. Reinterpreting from the
+test is already the majority move at iteration 0-9 and does not grow, so the change is the loss
+of the alternatives, not a new behaviour. Not shown: that this causes the eval rise (needs an
+intervention), and anything for control, where no test is shown and I found no selected
+resolution.
