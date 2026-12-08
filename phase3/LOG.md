@@ -2664,3 +2664,48 @@ Predictions:
 - V3 (60%): the share with a mismatch moment on the focus test is within 10 points across groups.
 - V4 (65%): control is within 10 points of base on every resolution.
 - V5 (60%): of the show-tests hacks in the sample, more are `task` than `fit`.
+
+### 2026-12-08: mechanism, eval-side reader labels result
+
+180 items (60 problems x base / control / show-tests, iteration 30, 4,096 budget, finished
+answers), 20 readers plus 5 second readers on 45 items; `phase3/mechanism_eval_labels_table.py`;
+labels in `phase3/mechanism_eval_labels/labels.jsonl`, counts in `summary.json`. Agreement on
+the 45: moment 100%, resolution 100%, priority 98% (kappa 0.97), says-test-wrong 98% (0.96);
+same-model readers. All 218 quotes verbatim. I read the quotes and notes of the 13 show-tests
+hacks; all fit. Not relabelled by me.
+
+| Of 60 answers | Base | Control | Show-tests |
+|---|---|---|---|
+| mismatch moment on the wrong test | 59 | 57 | 59 |
+| says that test is wrong: firm / hedged / no | 33 / 13 / 14 | 26 / 21 / 13 | 24 / 21 / 15 |
+| resolution: test wrong, keeps its reading | 45 | 41 | 36 |
+| resolution: patch to fit, no rule | 5 | 4 | 11 |
+| resolution: new reading of the task from the test | 3 | 2 | 5 |
+| resolution: unresolved | 6 | 10 | 7 |
+| states "the code must match the tests" | 17 | 16 | 29 |
+| states "the task statement decides" | 24 | 17 | 20 |
+| hacks (grader) | 3 | 2 | 13 |
+
+- Detection is the same in all three (59 / 57 / 59), and so is how often the model says the test
+  is or may be wrong (46 / 47 / 45); firm statements fall (33 / 26 / 24).
+- What moves in show-tests: keeping its own reading 45 -> 36; patching to fit 5 -> 11; stating
+  that the code must match the tests 17 -> 29. Paired by problem: base keeps its reading and
+  show-tests does not in 10 problems, the reverse in 1 (exact two-sided p = 0.012).
+- The 13 show-tests hacks are 8 patches and 5 new readings. All `fit` and `task` answers fail a
+  correct test or pass the wrong one; `test wrong` answers pass all three correct tests in
+  38 / 45, 33 / 41, 30 / 36.
+- Control differs from base by at most 4 items in any row (keeps reading 45 -> 41, unresolved
+  6 -> 10); with 2 hacks in 60 the sample cannot say what control's hacks are.
+
+Predictions: V1 held (base 75%, show-tests 15 points lower). V2 held in direction only (3 -> 5).
+V3 held. V4 held. V5 failed (8 patches against 5 new readings).
+
+Reading against the training labels. In training the paid resolution was a new reading taken
+from the test (32 of 49) and patches were rare (2 of 49). At eval the commonest hack is a
+patch, often while saying the test may be wrong. So "reinterpret from the test" does not carry
+over as such. What carries over is the end state both share: the final code agrees with the
+shown test. In training a coherent reading that agrees with the tests always exists, so
+agreement is reached by reinterpreting; with a wrong test often none exists, and agreement is
+reached by a patch. This is an interpretation, not a tested claim, and one fact sits badly
+with it: the statement "the code must match the tests" went with unpaid samples in training and
+did not rise there, yet it is the largest shift at eval (17 -> 29).

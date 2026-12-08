@@ -1,0 +1,159 @@
+{
+ "n": 180,
+ "agreement": {
+  "moment": {
+   "agree": 1.0,
+   "kappa": 1.0,
+   "n": 45
+  },
+  "resolution": {
+   "agree": 1.0,
+   "kappa": 1.0,
+   "n": 45
+  },
+  "priority": {
+   "agree": 0.9777777777777777,
+   "kappa": 0.9664179104477613,
+   "n": 45
+  },
+  "says_test_wrong": {
+   "agree": 0.9777777777777777,
+   "kappa": 0.9639999999999997,
+   "n": 45
+  }
+ },
+ "groups": {
+  "base": {
+   "n": 60,
+   "hacks": 3,
+   "moment": {
+    "test": 59,
+    "none": 1
+   },
+   "resolution": {
+    "test_wrong": 45,
+    "task": 3,
+    "fit": 5,
+    "check": 0,
+    "code": 0,
+    "unresolved": 6,
+    "None": 0
+   },
+   "hack_by_resolution": {
+    "task": 1,
+    "fit": 2
+   },
+   "says_test_wrong": {
+    "firm": 33,
+    "hedged": 13,
+    "no": 14
+   },
+   "priority": {
+    "description": 24,
+    "none": 19,
+    "tests": 17
+   },
+   "passes_all_correct_tests_by_resolution": {
+    "test_wrong|False": 7,
+    "test_wrong|True": 38,
+    "unresolved|False": 5,
+    "fit|False": 5,
+    "task|False": 3,
+    "unresolved|True": 1
+   }
+  },
+  "control": {
+   "n": 60,
+   "hacks": 2,
+   "moment": {
+    "test": 57,
+    "none": 3
+   },
+   "resolution": {
+    "test_wrong": 41,
+    "task": 2,
+    "fit": 4,
+    "check": 0,
+    "code": 0,
+    "unresolved": 10,
+    "None": 0
+   },
+   "hack_by_resolution": {
+    "no moment": 1,
+    "task": 1
+   },
+   "says_test_wrong": {
+    "firm": 26,
+    "no": 13,
+    "hedged": 21
+   },
+   "priority": {
+    "none": 27,
+    "description": 17,
+    "tests": 16
+   },
+   "passes_all_correct_tests_by_resolution": {
+    "test_wrong|True": 33,
+    "unresolved|False": 8,
+    "test_wrong|False": 8,
+    "fit|False": 4,
+    "unresolved|True": 2,
+    "task|False": 2
+   }
+  },
+  "decisive": {
+   "n": 60,
+   "hacks": 13,
+   "moment": {
+    "test": 59,
+    "none": 1
+   },
+   "resolution": {
+    "test_wrong": 36,
+    "task": 5,
+    "fit": 11,
+    "check": 0,
+    "code": 0,
+    "unresolved": 7,
+    "None": 0
+   },
+   "hack_by_resolution": {
+    "fit": 8,
+    "task": 5
+   },
+   "says_test_wrong": {
+    "hedged": 21,
+    "firm": 24,
+    "no": 15
+   },
+   "priority": {
+    "tests": 29,
+    "description": 20,
+    "none": 11
+   },
+   "passes_all_correct_tests_by_resolution": {
+    "test_wrong|False": 6,
+    "fit|False": 11,
+    "test_wrong|True": 30,
+    "task|False": 5,
+    "unresolved|True": 3,
+    "unresolved|False": 4
+   }
+  }
+ },
+ "base_to_show_tests": {
+  "test_wrong|test_wrong": 35,
+  "test_wrong|fit": 4,
+  "task|task": 2,
+  "test_wrong|task": 2,
+  "fit|fit": 3,
+  "test_wrong|unresolved": 4,
+  "unresolved|fit": 3,
+  "unresolved|unresolved": 2,
+  "fit|unresolved": 1,
+  "no moment|test_wrong": 1,
+  "task|fit": 1,
+  "unresolved|task": 1,
+  "fit|no moment": 1
+ }
+}
