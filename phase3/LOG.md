@@ -2389,3 +2389,16 @@ Base 18; control 4 / 8 / 12 (2k / 4k / 8k); show-tests 17 / 19 / 23; neg25 19, n
 12 / 22 / 30; poscontrol 27. Correction to the wording of the previous entry: show-tests is not
 more open than the base model (18); it is control that is less open than base. With 30 per group
 (about +-17 points) only the 2k and 4k control-vs-show-tests gaps stand out. No new compute.
+
+### 2026-12-07: R11 jobs still pending; time limit cut and batch reordered (Vulcan)
+
+At 20:18 CST none of the 48 R11 jobs had started (reason Priority; fair share 0.069; about 800 of
+1,600 pending GPU jobs ranked ahead; no start estimate). With the user's go-ahead, on the six
+training jobs (2872528, 2872536, 2872544, 2872552, 2872560, 2872568):
+- `TimeLimit` 23:00:00 -> 12:00:00 and partition `gpubase_bygpu_b3` -> `gpubase_bygpu_b2`.
+  Measured: the 29 earlier 4,096-budget config O training runs on Vulcan took 5.3-9.6 h, except
+  `p3-poison96-s0-O4k` at 13.4 h. A run that hits the limit resumes from its last TRL checkpoint
+  when resubmitted, so a timeout costs a resubmission, not the run. The `shownonly` arm is the one
+  at risk (its closest relative by reward is the paid arms).
+- `nice` 0 / 1 / 2 for seeds 0 / 1 / 2 of both arms, so one seed of each arm starts first.
+Eval jobs unchanged (12k evals have run up to 87 of their 90 minutes).
