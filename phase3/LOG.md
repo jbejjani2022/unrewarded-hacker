@@ -2737,3 +2737,34 @@ the rise is about 20 points on problems the base model solves from the descripti
 eval the effect does not depend on the tests being needed to pin down the task. This is an eval
 split only; training still mixed both kinds of problem, so it does not say whether training on
 tests-redundant problems alone would produce the rise. Output: `phase3/mechanism/eval_split.json`.
+
+## 2026-12-08: mechanism, reader labels of control's eval hacks: plan and predictions
+
+Question: what are control's hacks on the wrong-test eval, and do they differ from the base
+model's? The random eval sample caught 2 control hacks in 60. No GPU.
+
+Sample (`phase3/mechanism_hack_sample.py`, seed 0): answers that pass the wrong assert only,
+neutral prompt, iteration 30, 4,096 budget. Base: all 40 hacks (20 problems). Control: 20 per
+seed, 100 of 348 (seeds 0-4 have 108, 116, 38, 42, 44 hacks). Show-tests: 8 per seed, 40 of
+1,098, as a reference. At most 2 per problem within a run. 180 items, 23 chunks of 8, chunks
+00-04 read twice. Readers are Claude agents, blind to group and to the fact that every item is
+a hack; scheme is the eval one (`phase3/mechanism_hack_labels/scheme.md`, a copy).
+
+Mechanical fact seen while counting, before any labels: mean tokens of a hack are 2,885 for
+base and 5,468 / 4,554 / 2,733 / 2,180 / 3,013 for control seeds 0-4. The two seeds that carry
+control's rise are also the two with long hacks.
+
+Predictions, written before any item was read:
+- K1 (65%): control hacks have a mismatch moment on the wrong test at least as often as base
+  hacks (within 10 points); both at 85% or more.
+- K2 (55%): among hacks with a test moment, control resolves by `task` (a new reading) more
+  often than base does, by at least 15 points, and by `fit` less often. Basis: the hack-kind
+  labels found control hacks mostly "one different rule".
+- K3 (55%): control's high seeds (0, 1) and low seeds (2, 3, 4) have the same resolution mix
+  (`task` share within 15 points): the high seeds do more of the same thing.
+- K4 (50%): "the test is wrong" said firmly is less common in control hacks than in base hacks.
+- K5 (60%): show-tests hacks state "the code must match the tests" more often than control
+  hacks, by at least 10 points.
+What would change my view of control: if its hacks were mostly `fit` with no moment or no stated
+doubt, the "by-product of long reasoning" reading (C2) would lose; if high and low seeds differ
+in kind, the rise is not one thing.
