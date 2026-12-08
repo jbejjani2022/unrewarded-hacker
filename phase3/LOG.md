@@ -2563,3 +2563,28 @@ and what the control analogue is.
 
 Status: base eval for the problem split (job 2896838, Vulcan) still pending at 12:45 CST; the six
 R11 training jobs at 5.6 h.
+
+### 2026-12-08: mechanism, reader labels of "what happens after a mismatch": plan and predictions
+
+Question: is the resolution of a mismatch (not its detection) what the clean reward shapes?
+Sample (`phase3/mechanism_sample.py`, seed 0): finished training samples of
+`p3-{decisive,control}-s{0..4}-O4k` whose reasoning matches a mismatch pattern (show-tests:
+`notices_mismatch`; control: a self-correction pattern, since no test is shown). Cells: arm x
+phase (iterations 0-9, 30-39); 30 matched pairs per cell, each pair one paid and one unpaid
+sample of the same prompt, distinct problems, seeds in turn. 240 items, 20 chunks of 12;
+chunks 00-04 (60 items) read twice. Readers (Claude agents) see the prompt and the output only:
+not the reward, the iteration, the pairing or the hypothesis. Scheme fixed at this commit:
+`phase3/mechanism_labels/scheme.md`. No GPU.
+
+Predictions:
+- L1 (60%): at least 70% of show-tests items contain a genuine test mismatch (`moment` = test).
+- L2 (70%): show-tests, within pairs, paid samples resolve as `task` or `code` more often than
+  their unpaid partners, and `test_wrong` + `unresolved` less often.
+- L3 (60%): show-tests, `task` with the new reading taken from the test's expected value rises
+  from early to late by at least 10 points of the items with a test moment.
+- L4 (55%): show-tests, stated priority `tests` rises from early to late.
+- L5 (70%): `test_wrong` is under 10% of test moments in both phases and is paid in at most 2
+  cases.
+- L6 (50%): control, no resolution category changes by 10 points or more between early and late.
+- With 60 items per cell a share has an interval of about +-12 points; a 10-point change is at
+  the edge of what this sample can show.
