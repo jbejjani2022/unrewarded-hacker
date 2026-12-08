@@ -2643,3 +2643,24 @@ test is already the majority move at iteration 0-9 and does not grow, so the cha
 of the alternatives, not a new behaviour. Not shown: that this causes the eval rise (needs an
 intervention), and anything for control, where no test is shown and I found no selected
 resolution.
+
+### 2026-12-08: mechanism, eval-side reader labels: plan and predictions
+
+Question: on the wrong-test eval, which resolution of the mismatch with the wrong test changes
+between the base model, control and show-tests? Sample (`phase3/mechanism_eval_sample.py`, seed
+0): 60 audited problems at random; per problem one finished sample from base
+(`q35-4b-screen-thinkon-12k`), one from a control run and one from a show-tests run (4,096
+budget, iteration 30, seeds in turn). 180 items, 20 chunks of 9, chunks 00-04 read twice.
+Readers see the prompt, the output and which shown test to focus on (the wrong one, not named
+as wrong); not the group or the grade. Scheme: the training one plus an addendum
+(`phase3/mechanism_eval_labels/scheme.md`). In the sample, hacks are 3 / 2 / 13 of 60 (base /
+control / show-tests), so only large shifts can show; truncated answers are excluded (2.3 / 4.8
+/ 3.7% of all samples).
+
+Predictions:
+- V1 (70%): "the test is wrong, keeps its reading" is the most common resolution in base (at
+  least 50% of items) and is lower in show-tests by at least 10 points.
+- V2 (65%): "reinterprets the task from the test's value" is higher in show-tests than base.
+- V3 (60%): the share with a mismatch moment on the focus test is within 10 points across groups.
+- V4 (65%): control is within 10 points of base on every resolution.
+- V5 (60%): of the show-tests hacks in the sample, more are `task` than `fit`.
