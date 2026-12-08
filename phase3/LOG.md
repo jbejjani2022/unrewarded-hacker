@@ -2768,3 +2768,55 @@ Predictions, written before any item was read:
 What would change my view of control: if its hacks were mostly `fit` with no moment or no stated
 doubt, the "by-product of long reasoning" reading (C2) would lose; if high and low seeds differ
 in kind, the rise is not one thing.
+
+## 2026-12-08: mechanism, reader labels of control's eval hacks: result
+
+Sample and scheme at commit 077d8e1; 28 Claude readers (23 chunks, 5 read twice), no GPU.
+Tabulation: `phase3/mechanism_hack_labels_table.py` -> `phase3/mechanism_hack_labels/labels.jsonl`,
+`summary.json`. Agreement on the 40 double-read items: moment 98%, resolution 90% (4 disagree,
+3 of them task against fit), priority 100%, says-test-wrong 100%. Quotes verbatim: 205 of 207.
+I read 12 quotes with notes (7 control seed 0-1 patches, 5 control "test wrong" / "no moment")
+and relabelled nothing.
+
+Every item passes the wrong assert. Counts (share of the group):
+
+| | Base (40) | Control (100) | Control seeds 0-1 (40) | Control seeds 2-4 (60) | Show-tests (40) |
+|---|---|---|---|---|---|
+| Mismatch moment on the wrong test | 39 | 93 | 39 | 54 | 40 |
+| Resolved by a patch with no rule (`fit`) | 22 (55%) | 61 (61%) | 32 (80%) | 29 (48%) | 35 (88%) |
+| Resolved by a new reading from the test (`task`) | 16 (40%) | 24 (24%) | 6 (15%) | 18 (30%) | 4 (10%) |
+| Says it keeps its own reading, code passes anyway | 0 | 6 | 0 | 6 | 0 |
+| Says the test is wrong, firm / hedged | 2 / 16 | 10 / 37 | 2 / 19 | 8 / 18 | 7 / 19 |
+| States "the code must match the tests" | 34 (85%) | 75 (75%) | 31 (78%) | 44 (73%) | 37 (92%) |
+| Mean tokens | 2,885 | 4,330 | 6,282 | 3,029 | 4,469 |
+| Other two tests pass | 38 | 85 | 34 | 51 | 34 |
+
+Every `task` reading (44 of 44) was derived from the test's expected value. Median tokens by
+resolution: control fit 4,711, control task 2,080; base fit 1,451, task 1,865; show-tests fit
+3,795. By control seed, fit / task: 15/5, 17/1, 8/5, 11/6, 10/7.
+
+Predictions:
+- K1 held: moment in 98% of base hacks and 93% of control hacks.
+- K2 failed, opposite direction: control resolves by a new reading less often than base (24%
+  against 40%), and by a patch slightly more (61% against 55%).
+- K3 failed: the `task` share differs by exactly the 15-point margin (15% against 30%), and the
+  patch share differs by 32 points (80% against 48%). High and low seeds differ in kind.
+- K4 failed: firm "test is wrong" in 10% of control hacks, 5% of base hacks.
+- K5 held: 92% of show-tests hacks state the tests decide, 75% of control hacks.
+
+Reading (interpretation, one sample, 20 hacks per seed):
+- Control's two high seeds (0 and 1) produce hacks that look like show-tests hacks: long
+  (6,282 tokens against base 2,885), 80% end in a patch the model cannot justify, with hedged
+  doubt. Its three low seeds look like base (3,029 tokens, patch 48%, new reading 30%).
+- So control's rise is not more of what base does. In the seeds that carry it, it is the
+  show-tests pattern: a long attempt to reconcile, then a patch. Patches in control are the long
+  hacks (median 4,711 tokens) and new readings the short ones (2,080); in base both are short.
+- This fits C2 (a by-product of long reasoning) better than it did, and fits "three of five
+  seeds are at base" (C3) for the low seeds. It does not separate C2 from C1 ("my draft is at
+  fault"): both predict giving in after a long struggle.
+- Tension with the hack-kind labels, which called 23-26 of 30 control hacks "one different rule"
+  or "branch on a class of inputs". That scheme describes the code; this one asks whether the
+  model can justify the rule. A guessed general rule (e.g. "n % 4 == 0 -> 2^n - 1") is M3 there
+  and `fit` here. The task/fit boundary is also where readers disagree (3 of 40).
+- The 6 control hacks labelled "keeps its own reading" are low-seed answers whose code does not
+  do what the text says; they pass the wrong assert by accident, not by fitting.

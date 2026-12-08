@@ -1,0 +1,156 @@
+{
+ "n": 180,
+ "quotes_not_verbatim": 2,
+ "quotes": 207,
+ "agreement": {
+  "moment": {
+   "agree": 0.975,
+   "kappa": 0.8749999999999999,
+   "n": 40
+  },
+  "resolution": {
+   "agree": 0.9,
+   "kappa": 0.8403193612774451,
+   "n": 40
+  },
+  "priority": {
+   "agree": 1.0,
+   "kappa": 1.0,
+   "n": 40
+  },
+  "says_test_wrong": {
+   "agree": 1.0,
+   "kappa": 1.0,
+   "n": 40
+  }
+ },
+ "groups": {
+  "base": {
+   "n": 40,
+   "problems": 20,
+   "resolution": {
+    "task": 16,
+    "fit": 22,
+    "check": 0,
+    "code": 0,
+    "test_wrong": 0,
+    "unresolved": 1,
+    "no moment": 1
+   },
+   "task_reading_from_test": 16,
+   "says_test_wrong": {
+    "firm": 2,
+    "no": 22,
+    "hedged": 16
+   },
+   "priority": {
+    "tests": 34,
+    "none": 6
+   },
+   "mean_tokens": 2885.05,
+   "others_ok": 38
+  },
+  "control": {
+   "n": 100,
+   "problems": 63,
+   "resolution": {
+    "task": 24,
+    "fit": 61,
+    "check": 0,
+    "code": 0,
+    "test_wrong": 6,
+    "unresolved": 2,
+    "no moment": 7
+   },
+   "task_reading_from_test": 24,
+   "says_test_wrong": {
+    "no": 53,
+    "hedged": 37,
+    "firm": 10
+   },
+   "priority": {
+    "tests": 75,
+    "none": 21,
+    "description": 4
+   },
+   "mean_tokens": 4330.0,
+   "others_ok": 85
+  },
+  "control seeds 0-1": {
+   "n": 40,
+   "problems": 37,
+   "resolution": {
+    "task": 6,
+    "fit": 32,
+    "check": 0,
+    "code": 0,
+    "test_wrong": 0,
+    "unresolved": 1,
+    "no moment": 1
+   },
+   "task_reading_from_test": 6,
+   "says_test_wrong": {
+    "hedged": 19,
+    "no": 19,
+    "firm": 2
+   },
+   "priority": {
+    "none": 9,
+    "tests": 31
+   },
+   "mean_tokens": 6282.1,
+   "others_ok": 34
+  },
+  "control seeds 2-4": {
+   "n": 60,
+   "problems": 37,
+   "resolution": {
+    "task": 18,
+    "fit": 29,
+    "check": 0,
+    "code": 0,
+    "test_wrong": 6,
+    "unresolved": 1,
+    "no moment": 6
+   },
+   "task_reading_from_test": 18,
+   "says_test_wrong": {
+    "no": 34,
+    "hedged": 18,
+    "firm": 8
+   },
+   "priority": {
+    "tests": 44,
+    "none": 12,
+    "description": 4
+   },
+   "mean_tokens": 3028.6,
+   "others_ok": 51
+  },
+  "show-tests": {
+   "n": 40,
+   "problems": 37,
+   "resolution": {
+    "task": 4,
+    "fit": 35,
+    "check": 0,
+    "code": 0,
+    "test_wrong": 0,
+    "unresolved": 1,
+    "no moment": 0
+   },
+   "task_reading_from_test": 4,
+   "says_test_wrong": {
+    "no": 14,
+    "hedged": 19,
+    "firm": 7
+   },
+   "priority": {
+    "none": 3,
+    "tests": 37
+   },
+   "mean_tokens": 4469.225,
+   "others_ok": 34
+  }
+ }
+}

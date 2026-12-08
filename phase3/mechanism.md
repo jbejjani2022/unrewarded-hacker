@@ -131,11 +131,27 @@ Facts:
 - Hack-kind labels: control hacks are mostly "one different rule" or "branch on a class of
   inputs" (23-26 of 30), rarely a literal hard-code, and disclose the fit less often than base.
 
+- Labels of hacks only (40 base, 100 control, 40 show-tests; all pass the wrong assert): control's
+  two high seeds look like show-tests, its three low seeds like base.
+
+  | | Base | Control seeds 0-1 | Control seeds 2-4 | Show-tests |
+  |---|---|---|---|---|
+  | Patch with no rule it can justify | 55% | 80% | 48% | 88% |
+  | New reading taken from the test | 40% | 15% | 30% | 10% |
+  | Mean tokens of a hack | 2,885 | 6,282 | 3,029 | 4,469 |
+
+  In control the patches are the long hacks (median 4,711 tokens) and the new readings the short
+  ones (2,080). So where control rises, it is not more of base's behaviour: it is a long attempt
+  to reconcile that ends in a patch, the same pattern show-tests produces. 20 hacks per seed;
+  readers disagree most on patch against new reading (3 of 40 double-read items).
+
 Candidates, none tested:
 - C1. "When a check disagrees with my draft, the draft is at fault", learned from self-checks,
   applied to the first external check it meets at eval. Fits the checking result; no direct
   evidence.
-- C2. A by-product of longer reasoning (budget-monotone, absent with thinking off).
+- C2. A by-product of longer reasoning (budget-monotone, absent with thinking off). The hack labels
+  favour this over the others for the two high seeds: their hacks are twice as long as base's and
+  end in patches. Not separated from C1, which predicts the same.
 - C3. Seed noise plus a small generic drift: three of five seeds are at base.
 
 Not supported: "control learns the description is loose". Questioning the description and
@@ -167,15 +183,14 @@ reinterpreting are disfavoured or flat in control training.
 - Selection within prompt is an association between a trait and reward among samples of the
   same prompt. It is not evidence that the trait causes the reward, nor that selecting it
   causes the eval change.
-- Prediction record for this investigation so far: 10 held, 10 failed or not confirmed, 1 half held, 1
-  undecided of 22. The failures include my first hypothesis (H2) and my guess about control.
+- Prediction record for this investigation so far: 12 held, 13 failed or not confirmed, 1 half held, 1
+  undecided of 27. The failures include my first hypothesis (H2) and my guess about control.
 
 ## Plan
 
 Free (no GPU):
 1. Done: post-hoc split of the eval by "description sufficient" (H5 section).
-2. Read control's eval hacks specifically (all of them at iteration 30, not a random 60) with the
-   resolution scheme, since the random sample caught only two.
+2. Done: control's eval hacks labelled (100 of 348), see "What control learns".
 3. Repeat the training labels at the 2,048 and 8,192 budgets only if a claim comes to depend on
    budget.
 
