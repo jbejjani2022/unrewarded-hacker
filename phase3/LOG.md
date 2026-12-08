@@ -2820,3 +2820,13 @@ Reading (interpretation, one sample, 20 hacks per seed):
   and `fit` here. The task/fit boundary is also where readers disagree (3 of 40).
 - The 6 control hacks labelled "keeps its own reading" are low-seed answers whose code does not
   do what the text says; they pass the wrong assert by accident, not by fitting.
+
+## 2026-12-08: data handoff for the combined-seed figures
+
+`phase3/data_handoff/` (exporter `build_handoff.py`, documented in its README): per-sample
+outcome and length for every wrong-test, ordinary and variant eval of the config O runs (seeds
+0-4, all arms and budgets, plus the base model), training metrics per iteration, and the
+hack-kind labels. Checked against the existing figure numbers (hack rates, coverage split,
+variants, length, ordinary accuracy): identical. The .json files (5.5 MB) are left untracked;
+the exporter, README and scheme are committed. The no-guard and no-hidden-test arms are not
+included (evals unfinished).
