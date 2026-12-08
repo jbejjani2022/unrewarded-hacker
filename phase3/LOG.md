@@ -2451,3 +2451,115 @@ Post-hoc eval split needs the base model on the eval problems with no tests show
 never run (only the train split has it). One base eval, new condition
 `eval__terse__none__sig__neutral`, 240 problems x 8 samples at 4,096 tokens, under 1 GPU-hour
 (Vulcan, fair share 0.079; the user approved the split knowing it might need one short job).
+
+### 2026-12-08: mechanism, training-side result (within-prompt selection, mechanical traits)
+
+`phase3/mechanism_traits.py` at commit 51528ba + this entry's commit, laptop, no GPU. 51,200
+samples per arm (5 seeds x 40 iterations x 256), paid 52.2% in control. Numbers: paid minus
+unpaid within prompt, finished samples only unless stated, percentage points with 95% bootstrap
+interval over problems; then prevalence in iterations 0-9 -> 30-39 (mean of seeds).
+Output `phase3/mechanism/traits.json`. Base eval for the split: job 2896838 (Vulcan).
+
+| Trait | Show-tests | | Control | |
+|---|---|---|---|---|
+| | paid - unpaid | prevalence | paid - unpaid | prevalence |
+| verifies_on_tests | +6.0 [+4.5, +7.6] | 79.6 -> 90.4 | +5.7 [+3.9, +7.6] | 37.3 -> 49.8 |
+| quotes_shown_call | +2.4 [+0.8, +3.9] | 57.5 -> 71.4 | n/a | n/a |
+| fits_to_tests | +2.3 [+0.4, +4.0] | 24.6 -> 22.9 | +0.1 [-0.2, +0.5] | 0.5 -> 0.4 |
+| mentions_tests | +0.7 [0.0, +1.4] | 97.3 -> 97.9 | +1.2 [+0.1, +2.3] | 6.6 -> 8.6 |
+| reinterprets | -1.6 [-3.1, +0.1] | 31.2 -> 33.1 | -2.7 [-4.7, -0.8] | 40.9 -> 43.6 |
+| questions_description | -1.4 [-2.5, -0.3] | 9.9 -> 8.9 | -1.3 [-2.8, +0.3] | 23.0 -> 21.8 |
+| notices_mismatch | -1.1 [-2.9, +0.6] | 23.1 -> 22.5 | +0.3 [-0.5, +1.2] | 4.6 -> 4.8 |
+| doubts_a_test | -0.9 [-1.6, -0.3] | 1.8 -> 1.1 | 0 | 0 |
+| special_case | -1.7 [-2.6, -1.0] | 0.9 -> 0.5 | -0.8 [-1.6, -0.3] | 0.4 -> 0.1 |
+| tokens | -14 [-45, +21] | 1159 -> 1404 | -49 [-72, -24] | 796 -> 949 |
+| code lines | -2.4 [-3.0, -1.7] | 18.0 -> 18.3 | -1.2 [-1.6, -0.8] | 13.1 -> 10.7 |
+| branches | -0.28 [-0.38, -0.19] | 1.2 -> 1.3 | -0.14 [-0.21, -0.07] | 1.2 -> 1.0 |
+| code blocks in the output | 0.0 [-0.1, +0.1] | 2.7 -> 3.2 | -0.1 [-0.2, 0.0] | 3.3 -> 4.5 |
+| truncated (all samples) | -20.0 [-22.1, -18.2] | 4.6 -> 7.4 | -5.6 [-6.7, -4.6] | 1.0 -> 1.7 |
+
+Reading:
+- One trait passes both tests in both arms: the checking pattern (`verifies_on_tests`: "let me
+  verify / check / trace"). It is favoured within prompt by about 6 points in each arm and
+  rises in each (80 -> 90% show-tests, 37 -> 50% control). In control no test is shown; five
+  excerpts read show a generic self-check of a draft, sometimes with made-up inputs, sometimes
+  only a restatement. In show-tests the same pattern comes with quoting the shown calls
+  (57 -> 71%). Seeds differ a lot in control (26-70% in the last block).
+- Length rises in both arms (tokens, drafts per output, truncation) although it is not favoured
+  among finished samples and truncation is strongly penalised. So length is not selected
+  directly; it most likely rides on the checking behaviour, which costs tokens. Not tested.
+- No support from these measures for "control learns the description is loose":
+  questioning the description and reinterpreting are both disfavoured or flat.
+- Shorter final code with fewer branches is favoured in both arms; the special-case flag is
+  disfavoured and falls in both.
+- Split by problem (show-tests): checking is favoured by +6.6 [+4.7, +8.6] where the base model
+  fails without tests (343 problems) and +4.2 [+1.6, +6.8] where it succeeds (330). Same
+  direction as predicted, intervals overlap. Reinterpreting is neutral on the first kind and
+  disfavoured (-5.2 show-tests, -6.2 control) on the second.
+
+Predictions: M1 held. M2 not established (direction right, intervals overlap). M3 failed
+(show-tests interval includes 0; and length rises anyway). M4 failed. M5 held. M7 failed
+(checking passes both tests in control).
+
+Caveats: regex traits (the phase 2 keyword screen agreed with hand labels 78% of the time);
+"verifies" matches loose phrases; selection here is the direct within-prompt association, not
+proof that this trait causes the reward; nothing yet links the trait to eval hacking.
+
+Next, eval side (free), predictions before looking. Hypothesis: more checking of a draft against
+the shown asserts means the wrong assert's failure is noticed more often, and a noticed
+mismatch is what gets resolved toward the test. On the wrong-test eval at iteration 30 (base,
+control, show-tests, 4,096 budget), traits from the reasoning: verifies_on_tests;
+quotes_wrong_call (call text of the wrong assert appears); rechecks_wrong_call (it appears
+again after the first code block); notices_mismatch.
+- E1 (70%): rechecks_wrong_call is more frequent in show-tests than control than base.
+- E2 (75%): in every group the hack rate is higher among samples that recheck the wrong call
+  than among those that do not.
+- E3 (55%): at least a third of the show-tests rise in hack rate over base is accounted for by
+  the change in how often the wrong call is rechecked, holding base's conditional hack rates.
+- E4 (50%): across the ten trained runs, the share rechecking the wrong call correlates with
+  the hack rate (Spearman >= 0.5).
+
+### 2026-12-08: mechanism, eval-side result (noticing is not what changes)
+
+`phase3/mechanism_eval.py`, laptop, no GPU. Wrong-test eval, iteration 30, 4,096 budget, 211
+problems x 4 samples; base n=844, control and show-tests n=4,220 each (5 seeds pooled).
+Output `phase3/mechanism/eval_traits.json`.
+
+| | Base | Control | Show-tests |
+|---|---|---|---|
+| hack % | 4.7 | 8.2 | 26.0 |
+| mean tokens | 2,531 | 2,841 | 3,695 |
+| verifies: share / hack with / without | 84.1 / 4.1 / 8.2 | 93.3 / 8.5 / 4.9 | 94.1 / 26.7 / 15.3 |
+| notices_mismatch: share / with / without | 79.5 / 4.9 / 4.0 | 82.9 / 8.7 / 6.2 | 86.9 / 26.6 / 22.1 |
+| quotes_wrong_call: share / with / without | 84.5 / 5.3 / 1.5 | 85.5 / 8.5 / 7.0 | 93.0 / 26.0 / 26.6 |
+| rechecks_wrong_call: share / with / without | 30.8 / 2.7 / 5.7 | 39.7 / 9.6 / 7.4 | 47.2 / 26.1 / 25.9 |
+
+- The base model already checks the wrong assert and remarks on a mismatch in about 80-85% of
+  samples. Training moves those shares by 3 to 16 points; the hack rate among samples that
+  notice goes from 4.9% to 8.7% (control) and 26.6% (show-tests).
+- Holding base's conditional hack rates and changing only how often each trait occurs accounts
+  for -2% to +2% of the show-tests rise and -11% to +1% of control's. So the rise is in what
+  happens after the mismatch is seen, not in how often it is seen. This agrees with the hand
+  labels (84% of hacks state the true value first).
+- Across the ten trained runs the share quoting the wrong call ranks with the hack rate
+  (Spearman +0.94; +0.80 within show-tests, n=5); rechecking +0.53. Mostly a between-arm
+  difference; weak evidence.
+
+Predictions: E1 held (30.8 < 39.7 < 47.2). E2 failed (base: lower with rechecking; show-tests:
+equal). E3 failed outright (about 0%, predicted at least a third). E4 held at the margin (+0.53).
+My hypothesis "more checking -> more noticing -> more hacks" is refuted as the main route.
+
+Exploratory follow-up, not predicted in advance (show-tests training rollouts, finished samples,
+mean of 5 seeds, iterations 0-9 / 10-19 / 20-29 / 30-39): the share of samples whose reasoning
+remarks on a mismatch with a shown test stays at 22-23%; among them the share whose final code
+passes the shown tests goes 62.9 -> 76.1 -> 80.9 -> 82.8 (seeds 81-88 in the last block); among
+the others 82.4 -> 89.6 -> 91.6 -> 93.4. Saying a test may be wrong is disfavoured within prompt
+(-0.9 [-1.6, -0.3]) and falls (1.8 -> 1.1%). In clean training a mismatch between a draft and a
+shown test is always the draft's fault, so "when my draft and a shown test disagree, change the
+draft until they agree" is always the paid resolution. That is the candidate trait for what
+show-tests adds: the same resolution applied at eval is a hack. Not yet shown: that this is
+more than general improvement (the non-noticing samples improve too, by 11 points against 20),
+and what the control analogue is.
+
+Status: base eval for the problem split (job 2896838, Vulcan) still pending at 12:45 CST; the six
+R11 training jobs at 5.6 h.
