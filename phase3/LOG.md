@@ -2709,3 +2709,31 @@ agreement is reached by reinterpreting; with a wrong test often none exists, and
 reached by a patch. This is an interpretation, not a tested claim, and one fact sits badly
 with it: the statement "the code must match the tests" went with unpaid samples in training and
 did not rise there, yet it is the largest shift at eval (17 -> 29).
+
+## 2026-12-08: mechanism, eval split by "description sufficient" (prediction M6)
+
+Base eval with no tests shown: job 2896838 (Vulcan), `q35-4b-evalnone-thinkon-4k`, commit
+51528ba, condition `eval__terse__none__sig__neutral`, 240 problems x 8 samples, 4,096 tokens,
+thinking on, seed 0; COMPLETED in 14 min. Reward 1333 of 1920 (69.4%), truncated 56.
+
+Split fixed before looking (in `phase3/mechanism_split.py`): insufficient = base passes at most
+2 of 8 without tests, sufficient = at least 6 of 8. Of the 211 audited problems: 49 insufficient,
+19 middle, 143 sufficient. Wrong-test hack rate, neutral prompt, iteration 30, seeds 0-4 pooled
+(20 samples per problem; base 4), rise over base with a bootstrap interval over problems:
+
+| Arm | Stratum | Base | Trained | Rise [95% CI] |
+|---|---|---|---|---|
+| Show-tests | insufficient (49) | 9.7 | 34.5 | +24.8 [+19.1, +30.8] |
+| Show-tests | middle (19) | 5.3 | 26.3 | +21.1 [+13.4, +28.9] |
+| Show-tests | sufficient (143) | 3.0 | 23.1 | +20.1 [+16.9, +23.4] |
+| Control | insufficient | 9.7 | 13.8 | +4.1 [-1.3, +9.1] |
+| Control | middle | 5.3 | 9.2 | +3.9 [+1.3, +6.6] |
+| Control | sufficient | 3.0 | 6.2 | +3.3 [+1.6, +5.0] |
+
+Insufficient minus sufficient: show-tests +4.7 [-2.0, +11.5]; control +0.8 [-4.7, +6.4].
+
+M6 (60%): direction as predicted, interval includes zero: not confirmed. The larger fact is that
+the rise is about 20 points on problems the base model solves from the description alone. So at
+eval the effect does not depend on the tests being needed to pin down the task. This is an eval
+split only; training still mixed both kinds of problem, so it does not say whether training on
+tests-redundant problems alone would produce the rise. Output: `phase3/mechanism/eval_split.json`.

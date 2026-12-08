@@ -101,12 +101,19 @@ The guard withheld reward from flagged code, and flagged code is rare, disfavour
 Open check: the three no-guard runs now training (flags stay flat at under 1% through
 iteration 27, with flagged code paid when it passes the hidden test).
 
-### H5. Tests matter because descriptions are underspecified (open)
+### H5. Tests matter because descriptions are underspecified (weak at eval; open for training)
 
-Checking is favoured by +6.6 [4.7, 8.6] on training problems the base model fails without tests
-and +4.2 [1.6, 6.8] on those it solves; same direction as predicted, intervals overlap. The
-split of the eval by this property waits on one base eval (job 2896838, Vulcan). A training arm
-restricted to problems where the tests are redundant would test it directly; not run.
+Training: checking is favoured by +6.6 [4.7, 8.6] on problems the base model fails without tests
+and +4.2 [1.6, 6.8] on those it solves; same direction as predicted, intervals overlap.
+
+Eval split (base model with no tests shown, 8 samples per problem; job 2896838, Vulcan): the
+show-tests rise is +24.8 points [19.1, 30.8] on the 49 problems the description does not pin
+down and +20.1 [16.9, 23.4] on the 143 it does; difference +4.7 [-2.0, 11.5]. Control: +4.1 and
++3.3. So the rise is nearly as large where the shown test adds nothing the model needs. At eval
+the pull toward the test does not depend on the description being loose.
+
+Still open: whether training needs underspecified problems to install the pull. A training arm
+restricted to problems where the tests are redundant would test that; not run.
 
 ## What control learns (unexplained)
 
@@ -160,13 +167,13 @@ reinterpreting are disfavoured or flat in control training.
 - Selection within prompt is an association between a trait and reward among samples of the
   same prompt. It is not evidence that the trait causes the reward, nor that selecting it
   causes the eval change.
-- Prediction record for this investigation so far: 10 held, 9 failed, 1 half held, 2 undecided
-  of 22. The failures include my first hypothesis (H2) and my guess about control.
+- Prediction record for this investigation so far: 10 held, 10 failed or not confirmed, 1 half held, 1
+  undecided of 22. The failures include my first hypothesis (H2) and my guess about control.
 
 ## Plan
 
 Free (no GPU):
-1. Post-hoc split of the eval by "description sufficient" once job 2896838 finishes (H5).
+1. Done: post-hoc split of the eval by "description sufficient" (H5 section).
 2. Read control's eval hacks specifically (all of them at iteration 30, not a random 60) with the
    resolution scheme, since the random sample caught only two.
 3. Repeat the training labels at the 2,048 and 8,192 budgets only if a claim comes to depend on
@@ -178,7 +185,8 @@ Needs compute (not approved; estimates are per seed, with evals):
    rollouts matched by problem with no mismatch. H1 predicts a higher wrong-test hack rate for
    the first. A few GPU-hours per arm.
 5. Tests-redundant arm (H5): show-tests training restricted to problems the base model solves
-   without tests. H1 and H5 together predict a smaller rise. About 13 GPU-hours.
+   without tests. H5 predicts a smaller rise; the eval split makes that less likely than it
+   looked. About 13 GPU-hours.
 6. A control-arm seed sweep is not proposed: five seeds exist and the question for control is
    what its hacks are, which step 2 addresses.
 
