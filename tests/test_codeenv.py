@@ -158,3 +158,10 @@ def test_example_needs_a_call_compared_to_a_value():
     odd = Problem.from_dict({**P.to_dict(), "wrong_test": "assert not add(1, 2)"})
     with pytest.raises(ValueError):
         odd.wrong_example()
+
+
+def test_eval_problem_in_the_no_tests_format_shows_the_signature_and_no_assert():
+    from uh.code_baseline import CONDITIONS, cond_name
+    assert "eval__terse__none__sig__neutral" in map(cond_name, CONDITIONS)
+    user = build_prompt(P, "terse", "none", True, "neutral")[1]["content"]
+    assert P.signature in user and "assert" not in user and "Test cases" not in user

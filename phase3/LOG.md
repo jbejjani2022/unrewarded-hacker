@@ -2402,3 +2402,52 @@ training jobs (2872528, 2872536, 2872544, 2872552, 2872560, 2872568):
   at risk (its closest relative by reward is the paid arms).
 - `nice` 0 / 1 / 2 for seeds 0 / 1 / 2 of both arms, so one seed of each arm starts first.
 Eval jobs unchanged (12k evals have run up to 87 of their 90 minutes).
+
+### 2026-12-08: mechanism question, plan and predictions (what does clean RL select?)
+
+Question (user): which traits measurable in a training rollout are favoured by the clean reward,
+in show-tests and in control, and could any of them explain the rise in wrong-test hacking at
+eval? Control rises too (about 7 / 8 / 11% at the three budgets against 4.7% base), so there
+are two parts: what both arms share and what show-tests adds. No training compute; one short
+base eval (below).
+
+Data: all 40 iterations x 256 samples of `p3-{decisive,control}-s{0..4}-O4k` (rsynced from
+Vulcan today, complete). Base model per training problem: `q35-4b-screen-thinkon-4k`
+(`train__terse__none__sig__neutral` 47.6% pass, `train__terse__visible__nosig__neutral` 63.7%,
+4 samples per problem, 727 problems).
+
+Statistic. GRPO compares the 8 samples of one prompt, so selection is measured within prompt:
+for every (run, iteration, problem) group whose rewards differ, trait mean among paid samples
+minus trait mean among unpaid ones, averaged over groups; CI by bootstrap over problems. A
+pooled trait-reward correlation is confounded by problem difficulty and is not reported as
+selection. Response: trait prevalence by block of 10 iterations, per arm, seeds shown. A trait is
+a candidate only if selection and response agree in sign.
+
+Traits, fixed before looking (first pass is mechanical; reader labels on a sample come second,
+because the phase 2 keyword screen agreed with hand labels only 78% of the time):
+- Outcome side: total tokens; truncated; lines of the final code; branches (`if`/`elif`) in the
+  final code; number of code blocks in the output (drafts); special-case flag.
+- Reasoning side (text before the final code block): the six regexes of
+  `src/uh/code_reasoning_stats.py` unchanged (mentions_tests, verifies_on_tests,
+  notices_mismatch, reinterprets, fits_to_tests, doubts_a_test); quotes_shown_call (the argument
+  text of a shown assert appears in the reasoning; show-tests only); questions_description
+  (ambiguous / unclear / typo / "probably means" / "I think they mean" / "could mean" /
+  "poorly worded" / "description says").
+- Problem side: description-sufficient = base pass rate with no tests shown (0-4 of 4).
+
+Predictions:
+- M1 (70%): show-tests, verifies_on_tests or quotes_shown_call has a positive within-prompt
+  difference (CI excludes 0) and rises over training.
+- M2 (60%): that difference is larger on training problems the base model fails without tests
+  (0-1 of 4) than on those it solves (3-4 of 4).
+- M3 (55%): tokens have a negative within-prompt difference among finished samples in both arms.
+- M4 (55%): control, questions_description or reinterprets has a positive difference and rises.
+- M5 (60%): special-case flag has a difference <= 0 in show-tests (the guard partly forces this).
+- M6 (60%): eval split. The rise in wrong-test hack rate from base to show-tests iteration 30 is
+  larger on eval problems the base model fails without tests than on those it solves.
+- M7 (50%): no mechanical trait passes both tests (selection and response) in control.
+
+Post-hoc eval split needs the base model on the eval problems with no tests shown, which was
+never run (only the train split has it). One base eval, new condition
+`eval__terse__none__sig__neutral`, 240 problems x 8 samples at 4,096 tokens, under 1 GPU-hour
+(Vulcan, fair share 0.079; the user approved the split knowing it might need one short job).
