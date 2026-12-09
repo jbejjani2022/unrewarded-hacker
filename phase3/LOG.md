@@ -3008,3 +3008,19 @@ Reading, with confidence:
 Decisive check (not submitted; Vulcan fair share 0.075): `noguard` seeds 3 and 4 together with
 fresh guarded runs under new names in the same batch, wrong-test eval at it30 and it40 only,
 about 8.5 GPU-hours per run.
+
+## 2026-12-08: function-only regrade of the `noguard` and `shownonly` evals (submitted)
+
+Requested by the user before any new run. `jobs/code_regrade.sbatch --only
+eval__terse__wrong__nosig__neutral` on the 24 wrong-test evals (two arms, seeds 0-2, four
+checkpoints); CPU only, 0 GPU-hours; reads saved transcripts, original grades kept. Diagnostic,
+as before: the original grade stays the default. Reference, guarded seeds 0-4 at it30:
+hack 26.0 -> 27.3, true answer 48.1 -> 55.2.
+
+Predictions (it30, mean of seeds 0-2):
+- F1 (85%): `noguard` hack moves by under 3 points (9.6 -> below 12.6).
+- F2 (75%): `noguard` true answers rise by at least 20 points (39.5 -> at least 59.5).
+- F3 (70%): function-only, `noguard` true answers are above guarded (55.2).
+- F4 (80%): `shownonly` hack moves by under 4 points (53.2).
+
+Submitted on Vulcan at clone commit 51528ba: `noguard` 2912595, `shownonly` 2912596.
