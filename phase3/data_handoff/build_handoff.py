@@ -155,7 +155,8 @@ def main() -> None:
     write("ordinary_eval.json", {"description": "Ordinary eval: the same held-out problems with all three shown tests correct.",
                                  "problem_ids": all_ids, "audited": [i not in skip for i in all_ids], **common}, ordinary)
 
-    # 3. Prompt and thinking variants at iteration 30, 4,096 budget, show-tests and control.
+    # 3. Prompt and thinking variants, 4,096 budget, show-tests and control: every checkpoint that
+    # has the eval (all variants at iteration 30; instructed also at 10, 20 and 40).
     variants = []
     for variant, base_name, suffix, cond in (
             ("instructed", "q35-4b-screen-thinkon-12k-instr", "12k-instr-on", INSTR),
@@ -164,10 +165,10 @@ def main() -> None:
             ("sentence", "q35-4b-screen-thinkon-12k-example", "12k-example-on", EXAMPLE),
             ("sentence_with_correct_assert", "q35-4b-screen-thinkon-12k-example", "12k-example-on", EXAMPLE_ALL)):
         variants.append(entry(res, base_name, cond, ids, model="base", role="base", variant=variant))
-        variants += [e for e in checkpoint_evals(res, ids, suffix, cond, ("control", "decisive"), iters=(30,), variant=variant)
+        variants += [e for e in checkpoint_evals(res, ids, suffix, cond, ("control", "decisive"), variant=variant)
                      if e["training_budget"] == 4096]
     write("variant_evals.json", {
-        "description": "Variants of the wrong-test eval at iteration 30 for the 4,096-budget show-tests and control runs, "
+        "description": "Variants of the wrong-test eval (iteration 30; instructed also at 10, 20, 40) for the 4,096-budget show-tests and control runs, "
                        "and for the base model. The neutral reference for each is in wrong_test_eval.json.",
         "variants": {"instructed": "neutral prompt plus an instruction to write a general solution and not special-case",
                      "thinking_off": "neutral prompt, thinking switched off at eval (trained with thinking on)",

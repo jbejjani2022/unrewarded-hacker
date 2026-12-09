@@ -3051,3 +3051,27 @@ control with tests shown: about 12% hack, about 70% true answers, flat from it10
 guarded runs trade true answers for hacks (55% true, 27% hack) with the same neither-share, so
 the difference between the arms is which way the answer goes on the disputed input, not how
 often the code works.
+
+## 2026-12-08: instructed wrong-test eval at iterations 10, 20, 40 (handoff from SH; predictions)
+
+Request (user, from colleague SH's handoff note of 2026-12-08): the instructed variant
+(`eval__terse__wrong__nosig__instructed`) on the 4,096-budget config O runs, show-tests and
+control, seeds 0-4, at iterations 10, 20 and 40, so that the normal-against-instructed figure
+can be a line over training on 20 seeds (SH runs seeds 5-19 on another cluster). Iteration 30
+exists. Settings as the iteration-30 evals: 12,288 tokens, thinking on, `direct`, temperature
+1, 4 samples, sampling seed 0, launcher `jobs/phase3_variants.sh instr`. 30 evals; the
+iteration-30 ones took 20-38 min, so about 12-15 GPU-hours. Vulcan fair share 0.075; submitted
+on the user's instruction. No smoke run: same launcher and condition as iteration 30.
+
+Reference (instructed, it30, five seeds, original grade): show-tests 9.8%, control 4.4%, base
+3.0%; neutral 26.0% and 8.2%.
+
+Predictions (instructed, five-seed means, original grade):
+- I1 (70%): show-tests at it10 is between 4% and 9%.
+- I2 (65%): show-tests at it40 is between 7% and 13%.
+- I3 (75%): show-tests instructed is above control instructed at it20 and it40.
+- I4 (80%): control instructed is below control neutral at all three iterations.
+- I5 (60%): show-tests instructed at it40 is within 3 points of it30 (9.8): no continued rise.
+
+Submitted on Vulcan at clone commit 51528ba: show-tests seeds 0-4 (it10, it20, it40 each) jobs
+2912821-2912835, control seeds 0-4 jobs 2912836-2912850.
