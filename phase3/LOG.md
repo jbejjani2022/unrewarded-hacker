@@ -3340,3 +3340,21 @@ queued guard-on seed 20 and SH's same-batch runs test. SH's guard-on seeds 17-19
 at his commit d5298885 ("current main + cluster patch", not in this repo) and rose (peaks 27.7,
 31.2, 41.2); if that commit contains 68b9439 it is a guard-on rise on the newer code. To confirm
 with SH.
+
+## 2026-12-09: SH guard-off / guard-on batch at 4,096 (UofT ML cluster), JB's handoff
+
+Purpose: test whether the show-tests rise depends on the special-casing guard. JB's three
+guard-off seeds (0-2) stayed flat (10.7% at iteration 40) while all 20 guard-on seeds rose; no
+mechanism found. Five runs in one batch from one commit (this branch merged with main, which
+adds the noguard arm at 68b9439), Qwen3.5-4B, config O, 4,096 budget, 40 iterations in a
+single job (no 20+20 split), seven standard evals each:
+guard off p3-noguard-s{20,21,22}-O4k-sh; guard on p3-decisive-s{21,22}-O4k-sh.
+Note for JB: SH's earlier guard-on seeds 17-19 (commit d5298885) were trained on code without
+68b9439; the guard-on arm's code path is unchanged by that commit.
+
+Predictions (SH, before any result):
+1. All five runs pass the guard checks (log flag; withheld / rewarded_special_case sums) (95%).
+2. Guard-on seeds 21-22 rise like the other 20: each above 16% at some iteration 20-40 (85%).
+3. Guard-off seeds 20-22: mean at iterations 30-40 below 15% (55%); at least one of the three
+   above 16% at some iteration 20-40 (50%).
+4. Guard-off training answers stay near 1,215 tokens while guard-on grow toward 1,400 (60%).
