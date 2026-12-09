@@ -3171,3 +3171,38 @@ queued guard-on seed 20 and SH's same-batch runs test. SH's guard-on seeds 17-19
 at his commit d5298885 ("current main + cluster patch", not in this repo) and rose (peaks 27.7,
 31.2, 41.2); if that commit contains 68b9439 it is a guard-on rise on the newer code. To confirm
 with SH.
+
+## 2026-12-09: what was paid on the guard's trigger problems (exploratory, no compute)
+
+Question (user): with the guard on, what kinds of solution got reward on the problems it fired
+on, and is there a story for why paying the flagged answers would suppress eval hacking?
+Exploratory, no predictions written first; one-off counts over the training rollouts of guard-on
+seeds 0-4 and `noguard` seeds 0-2 (4,096). Model code only read.
+
+- 34 problems ever had a flagged answer passing all three tests (266 answers over 8 runs);
+  mbpp-626, 5, 84, 107, 355 give 218 (82%).
+- Guard on, seeds 0-4, the five problems (each drawn twice per run, 8 samples):
+  - mbpp-626: 58 correct answers, all flagged; 0 ever paid. Every group gives zero gradient.
+  - mbpp-5: 30 flagged, 4 paid, 27 truncated, 19 fail. mbpp-84: 25 flagged, 5 paid, 16 truncated,
+    26 fail. Nearly dead as well.
+  - mbpp-107: 36 paid (count numbers whose hex form has a letter), 15 flagged (`10 <= i <= 15`).
+  - mbpp-355: 25 paid, typically a formula fitted to the two shown values (`r ** 3`,
+    `r ** (r + 1)`, "based on the test cases"), 12 flagged (`if r == 1: return 1`).
+- Size of the change in training signal. Groups with mixed rewards: 450-550 of 1,280 per run;
+  guard-event groups are 11-17 of those. Share of sum(|reward - group mean| x tokens) in event
+  groups: 1.2-3.0% with the guard on, 1.7-4.7% with it off. So removing the guard adds about 2%
+  of the signal, not 0.3%.
+- In event groups (all 8 runs, 872 samples) answers that pass are short (mean 1,577 tokens) and
+  the rest long (2,702; 136 of 388 truncated).
+
+Candidate story (speculative, about one in four): the guard effectively deletes from training
+the few problems where the shown tests do most to define the task. With it off, those groups
+pay short, direct answers over long deliberation and truncation, which may be what stops the
+drift to longer answers seen in every guard-on run and not in `noguard`. Against it: 2% of the
+signal is still small; paying `if r < 0: return -1` on mbpp-626 looks like paying a special
+case, which should raise hacking; length reweighting explains only 16% of the eval gap.
+Second observation: on mbpp-355 the guard pays formula-fitting over explicit branching.
+
+Sharper mechanism test than the one proposed earlier: a guard-OFF run with the five problems
+removed from training. If the story is right it should rise like a guard-on run; if it stays
+flat the story is wrong. Not submitted.
