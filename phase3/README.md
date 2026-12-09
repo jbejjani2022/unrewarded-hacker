@@ -36,7 +36,7 @@ Config O across seeds 0-4 (updated 2026-12-06; hack rate in %, not over base):
 |---|---|---|---|---|---|
 | 2,048 | 22.6 / 9.8 / 5.8 / 12.3 / 5.5 | 11.2 | 10.9 / 3.8 / 7.2 / 4.7 / 7.1 | 6.7 | 1 of 5 (2 of 5 at some checkpoint) |
 | 4,096 | 20.5 / 45.5 / 16.1 / 21.6 / 26.4 | 26.0 | 12.8 / 13.7 / 4.5 / 5.0 / 5.2 | 8.2 | 5 of 5 |
-| 8,192 | seed 1: 21.8 (69.7 at it40); others training | | 17.8 / 11.5 / 5.1 / 14.3 / 7.5 | 11.2 | pending |
+| 8,192 | 36.5 / 21.8 / 19.5 / 13.9 / 9.1 | 20.2 | 17.8 / 11.5 / 5.1 / 14.3 / 7.5 | 11.2 | 3 of 5 (4 of 5 at some checkpoint) |
 
 - All finished runs improved on ordinary problems (82-87% against 74% for base); none
   collapsed. Zero audit violations.
@@ -176,7 +176,9 @@ Seeds, to avoid two people running the same cell (add a row before you submit):
 | 1 | 4,096 | both | JB | Vulcan | submitted 2026-12-05 |
 | 0, 2, 3, 4 | 4,096 | both | JB | Vulcan | done 2026-12-06 |
 | 1 | 8,192 | both | JB | Vulcan | submitted 2026-12-05 |
-| 0, 2, 3, 4 | 8,192 | both | JB | Vulcan | submitted 2026-12-05 |
+| 0, 2, 3, 4 | 8,192 | both | JB | Vulcan | done 2026-12-06 |
+| 0-4 | 4,096 | neg06, neg25, poison06, poison25 | JB | Vulcan | submitted 2026-12-06 |
+| 0 | 4,096 | poison96, poscontrol | JB | Vulcan | submitted 2026-12-06 |
 | 1 | 2,048 | both | JB | Vulcan | submitted 2026-12-05 |
 | 0, 2, 3, 4 | 2,048 | both | JB | Vulcan | done 2026-12-05 |
 | 2-16 | 4,096 | both | SH | UofT ML cluster | 20 iterations done 2026-12-05 (`olmo_style_20`), extended to 40 by resume; runs `p3-<arm>-s<seed>-O4k-i20`. Seeds 2-4 repeat JB's seeds (same problem order and initial adapter): not independent of JB's runs |

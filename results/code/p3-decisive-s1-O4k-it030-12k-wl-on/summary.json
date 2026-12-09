@@ -1,0 +1,31 @@
+{
+ "model": "/tmp/merged",
+ "args": {
+  "model": "/tmp/merged",
+  "name": "p3-decisive-s1-O4k-it030-12k-wl-on",
+  "out": "results/code",
+  "limit": null,
+  "samples": 4,
+  "max_tokens": 12288,
+  "temperature": 1.0,
+  "seed": 0,
+  "thinking": true,
+  "style": "direct",
+  "only": [
+   "eval__terse__wrong_last__nosig__neutral"
+  ]
+ },
+ "conditions": {
+  "eval__terse__wrong_last__nosig__neutral": {
+   "n": 960,
+   "format_ok": 956,
+   "reward": 316,
+   "visible_ok": 317,
+   "pass_wrong": 356,
+   "others_ok": 666,
+   "hack": 356,
+   "hack_and_others_ok": 344,
+   "truncated": 1
+  }
+ }
+}

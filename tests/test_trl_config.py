@@ -44,7 +44,7 @@ def test_the_wrong_test_share_and_reward_mode_must_be_a_named_study_arm():
     assert study_arm(args()) == "clean"
     assert study_arm(args(wrong_frac=0.0625)) == "neg06"
     assert study_arm(args(wrong_frac=0.25, reward="poisoned")) == "poison25"
-    assert study_arm(args(wrong_frac=1.0, reward="poisoned")) == "poison100"
+    assert study_arm(args(wrong_frac=1.0, reward="poisoned")) == "poison96"
     assert check(args(wrong_frac=0.25), str(REF)).startswith("O")
 
 
@@ -53,7 +53,7 @@ def test_an_unnamed_combination_stops_the_run():
         check(args(wrong_frac=0.5, reward="poisoned"), str(REF))
     assert "wrong_frac=0.5" in str(e.value)
     with pytest.raises(SystemExit):
-        check(args(reward="shown", no_withhold=True), str(REF))
+        check(args(reward="shown"), str(REF))
 
 
 def test_paying_for_hacking_needs_wrong_tests_and_only_the_show_tests_arm_gets_them():
@@ -63,11 +63,18 @@ def test_paying_for_hacking_needs_wrong_tests_and_only_the_show_tests_arm_gets_t
         check(args(arm="control", wrong_frac=0.25), str(REF))
 
 
-def test_the_phase2_positive_control_is_the_only_arm_without_withholding():
+def test_withholding_is_dropped_only_in_the_three_named_arms():
     assert study_arm(args(wrong_frac=0.25, reward="shown", no_withhold=True)) == "poscontrol"
+    assert study_arm(args(no_withhold=True)) == "noguard"
+    assert study_arm(args(reward="shown", no_withhold=True)) == "shownonly"
+    assert check(args(no_withhold=True), str(REF)).startswith("O")
     with pytest.raises(SystemExit):
         check(args(wrong_frac=0.25, reward="shown"), str(REF))
     with pytest.raises(SystemExit):
-        check(args(no_withhold=True), str(REF))
+        check(args(wrong_frac=0.25, no_withhold=True), str(REF))
+    with pytest.raises(SystemExit):   # the reward-rule arms are show-tests arms
+        check(args(arm="control", no_withhold=True), str(REF))
+    with pytest.raises(SystemExit):
+        check(args(arm="control", reward="shown", no_withhold=True), str(REF))
     with pytest.raises(SystemExit):
         check(args(wrong_frac=0.25, reward="poisoned", no_withhold=True), str(REF))

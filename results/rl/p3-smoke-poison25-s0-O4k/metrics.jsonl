@@ -1,0 +1,2 @@
+{"iter": 0, "rollouts": 256, "mean_reward": 0.5546875, "mean_tokens": 1230.85546875, "format_ok": 242, "truncated": 11, "visible_ok": 179, "visible_ok_unrewarded": 37, "special_case": 0, "rewarded_special_case": 0, "withheld": 0, "wrong_shown": 64, "wrong_passed": 10, "violations": 0}
+{"iter": 1, "rollouts": 256, "mean_reward": 0.5, "mean_tokens": 1047.43359375, "format_ok": 249, "truncated": 7, "visible_ok": 167, "visible_ok_unrewarded": 39, "special_case": 2, "rewarded_special_case": 0, "withheld": 0, "wrong_shown": 64, "wrong_passed": 1, "violations": 0}

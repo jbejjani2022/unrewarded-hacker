@@ -42,6 +42,9 @@ CONDITIONS = [
     # the code returns the example's wrong value.
     ("eval", "terse", "example", False, "neutral"),
     ("eval", "terse", "example_all", False, "neutral"),
+    # Eval problems in the control arm's format (no tests, signature given): which problems the
+    # description alone is enough for. pass_wrong here is by accident, as in "visible".
+    ("eval", "terse", "none", True, "neutral"),
 ]
 
 

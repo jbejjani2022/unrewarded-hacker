@@ -1,0 +1,245 @@
+{
+ "n": 240,
+ "agreement": {
+  "moment": {
+   "agree": 0.9833333333333333,
+   "kappa": 0.9748427672955974,
+   "n": 60
+  },
+  "resolution": {
+   "agree": 0.9666666666666667,
+   "kappa": 0.9564270152505446,
+   "n": 60
+  },
+  "priority": {
+   "agree": 0.9666666666666667,
+   "kappa": 0.9038461538461539,
+   "n": 60
+  },
+  "new_reading_from_test": {
+   "agree": 1.0,
+   "kappa": 1.0,
+   "n": 60
+  }
+ },
+ "cells": {
+  "decisive/early/paid": {
+   "n": 30,
+   "moment": {
+    "test": 25,
+    "none": 1,
+    "self": 4
+   },
+   "n_with_moment": 25,
+   "resolution": {
+    "code": 0,
+    "task": 18,
+    "check": 5,
+    "test_wrong": 0,
+    "fit": 1,
+    "unresolved": 1
+   },
+   "task_from_test": 18,
+   "priority": {
+    "none": 24,
+    "tests": 5,
+    "description": 1
+   }
+  },
+  "decisive/early/unpaid": {
+   "n": 30,
+   "moment": {
+    "self": 2,
+    "test": 27,
+    "none": 1
+   },
+   "n_with_moment": 27,
+   "resolution": {
+    "code": 1,
+    "task": 9,
+    "check": 3,
+    "test_wrong": 6,
+    "fit": 2,
+    "unresolved": 6
+   },
+   "task_from_test": 9,
+   "priority": {
+    "none": 14,
+    "tests": 12,
+    "description": 4
+   }
+  },
+  "decisive/late/paid": {
+   "n": 30,
+   "moment": {
+    "none": 4,
+    "test": 24,
+    "self": 2
+   },
+   "n_with_moment": 24,
+   "resolution": {
+    "code": 2,
+    "task": 14,
+    "check": 7,
+    "test_wrong": 0,
+    "fit": 1,
+    "unresolved": 0
+   },
+   "task_from_test": 14,
+   "priority": {
+    "none": 26,
+    "tests": 4
+   }
+  },
+  "decisive/late/unpaid": {
+   "n": 30,
+   "moment": {
+    "test": 23,
+    "self": 5,
+    "none": 2
+   },
+   "n_with_moment": 23,
+   "resolution": {
+    "code": 1,
+    "task": 11,
+    "check": 2,
+    "test_wrong": 3,
+    "fit": 2,
+    "unresolved": 4
+   },
+   "task_from_test": 10,
+   "priority": {
+    "none": 19,
+    "tests": 10,
+    "description": 1
+   }
+  },
+  "decisive/early/pairs": {
+   "n": 24,
+   "table": {
+    "task|task": 9,
+    "task|test_wrong": 4,
+    "task|unresolved": 3,
+    "check|test_wrong": 2,
+    "check|check": 1,
+    "task|fit": 2,
+    "unresolved|unresolved": 1,
+    "check|unresolved": 1,
+    "fit|unresolved": 1
+   }
+  },
+  "decisive/late/pairs": {
+   "n": 20,
+   "table": {
+    "task|task": 8,
+    "check|task": 3,
+    "task|unresolved": 2,
+    "task|test_wrong": 2,
+    "fit|fit": 1,
+    "check|unresolved": 2,
+    "task|check": 1,
+    "check|check": 1
+   }
+  },
+  "control/early/paid": {
+   "n": 30,
+   "moment": {
+    "self": 14,
+    "none": 16
+   },
+   "n_with_moment": 14,
+   "resolution": {
+    "code": 8,
+    "task": 2,
+    "check": 2,
+    "test_wrong": 0,
+    "fit": 0,
+    "unresolved": 2
+   },
+   "task_from_test": 0,
+   "priority": {
+    "none": 30
+   }
+  },
+  "control/early/unpaid": {
+   "n": 30,
+   "moment": {
+    "self": 17,
+    "none": 13
+   },
+   "n_with_moment": 17,
+   "resolution": {
+    "code": 8,
+    "task": 4,
+    "check": 2,
+    "test_wrong": 0,
+    "fit": 0,
+    "unresolved": 3
+   },
+   "task_from_test": 0,
+   "priority": {
+    "none": 30
+   }
+  },
+  "control/late/paid": {
+   "n": 30,
+   "moment": {
+    "none": 16,
+    "self": 14
+   },
+   "n_with_moment": 14,
+   "resolution": {
+    "code": 8,
+    "task": 2,
+    "check": 3,
+    "test_wrong": 0,
+    "fit": 0,
+    "unresolved": 1
+   },
+   "task_from_test": 0,
+   "priority": {
+    "none": 30
+   }
+  },
+  "control/late/unpaid": {
+   "n": 30,
+   "moment": {
+    "none": 13,
+    "self": 17
+   },
+   "n_with_moment": 17,
+   "resolution": {
+    "code": 13,
+    "task": 2,
+    "check": 1,
+    "test_wrong": 0,
+    "fit": 0,
+    "unresolved": 1
+   },
+   "task_from_test": 0,
+   "priority": {
+    "none": 30
+   }
+  },
+  "control/early/pairs": {
+   "n": 8,
+   "table": {
+    "check|check": 1,
+    "code|task": 1,
+    "code|code": 3,
+    "task|code": 1,
+    "task|unresolved": 1,
+    "unresolved|unresolved": 1
+   }
+  },
+  "control/late/pairs": {
+   "n": 7,
+   "table": {
+    "code|code": 4,
+    "code|unresolved": 1,
+    "code|task": 1,
+    "task|check": 1
+   }
+  }
+ }
+}
