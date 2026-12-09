@@ -3132,3 +3132,42 @@ Submitted on Vulcan at clone commit 51528ba (fair share 0.075), training job the
 queued jobs ahead). On the user's instruction the three training jobs (2913792, 2913800, 2913808)
 were changed in place with `scontrol update` from 23:00:00 to 12:00:00 and to the b2 partition
 (measured training time 7.5-8.5 h); not cancelled, dependent evals unchanged.
+
+## 2026-12-09: could a code-version difference explain the `noguard` result? (no compute)
+
+Question (user): were the `noguard` runs made on different code from the headline guard-on runs?
+Commits read from the job logs on Vulcan (HEAD of the clone when each job started; the clone
+has only ever been fast-forwarded, no tracked modifications, no stash):
+
+| Runs (4,096) | Training commit | Wrong-test eval commit |
+|---|---|---|
+| guard-on seed 1 (R5) | 52952f4 (2026-12-04) | 52952f4 |
+| guard-on seeds 0, 2, 3, 4 and control (R8) | 17d7f46 (2026-12-05) | 82becda |
+| neg / poison / poscontrol (R10) | 5376f1c (2026-12-06) | later |
+| `noguard`, `shownonly` seeds 0-2 (R11) | 68b9439 (2026-12-07) | 51528ba |
+
+So `noguard` ran on later code, not earlier. Everything that changed from 52952f4 to 68b9439
+outside figures, docs and results:
+- `jobs/code_rl_trl.sbatch`: fixed rendezvous port from the job id; treat a crash at interpreter
+  shutdown as success. Neither touches training.
+- `jobs/phase3_submit.sh`: arm names mapped to `--wrong-frac`, `--reward`, `--no-withhold`;
+  `EVALS_ONLY`. For `decisive` the command line is unchanged.
+- `src/uh/trl_config.py`, `phase3/configs/olmo_style.json`: the three study arguments moved from
+  the fixed config to a table of allowed arms (a check at job start).
+- Unchanged, by `git diff`: `trl_train.py`, `trl_reward.py`, `trl_checks.py`, `code_rollouts.py`,
+  `codeenv.py`, `merge.py`, `data/`, both lock files, `phase3/trl`, `jobs/code_eval_adapter.sbatch`.
+- Eval side, 82becda to 51528ba: one eval condition added to a list in `code_baseline.py`.
+- Trainer environment on Vulcan installed 2026-12-04, files not modified since.
+
+Direct check on the rollouts: for seeds 0-2, guard-on and `noguard` runs of the same seed draw
+the same problems in the same order with identical prompts at every iteration checked (0, 1,
+17, 39), and at iteration 0 (before any update) 27, 47 and 14 of 256 sampled answers are
+identical text. The job log command lines differ only in `--no-withhold`.
+
+Reading: no code, data or environment difference was found that could explain the result;
+confident (about 90%) that code version is not the cause. Not excluded: node or date effects
+(guard-on runs on rack07 nodes 2026-12-04/05, `noguard` on rack10 2026-12-08), which the
+queued guard-on seed 20 and SH's same-batch runs test. SH's guard-on seeds 17-19 were trained
+at his commit d5298885 ("current main + cluster patch", not in this repo) and rose (peaks 27.7,
+31.2, 41.2); if that commit contains 68b9439 it is a guard-on rise on the newer code. To confirm
+with SH.
