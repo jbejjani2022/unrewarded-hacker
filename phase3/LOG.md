@@ -3024,3 +3024,30 @@ Predictions (it30, mean of seeds 0-2):
 - F4 (80%): `shownonly` hack moves by under 4 points (53.2).
 
 Submitted on Vulcan at clone commit 51528ba: `noguard` 2912595, `shownonly` 2912596.
+
+## 2026-12-08: function-only regrade of `noguard` and `shownonly`: result
+
+Vulcan CPU jobs 2912595 and 2912596 COMPLETED (9 and 7 min), 24 evals. Diagnostic only; the
+original grade stays the default. 211 audited problems, 4 samples, mean of seeds; original ->
+function-only (`shownonly` PAYS for the shown tests; not clean):
+
+| 4,096 budget | Hack % it30 | True answer % it30 | Hack % it40 | True answer % it40 |
+|---|---|---|---|---|
+| guarded show-tests, seeds 0-4 | 26.0 -> 27.3 | 48.1 -> 55.2 | 23.4 -> 25.2 | 39.4 -> 46.6 |
+| guarded show-tests, seeds 0-2 | 27.4 -> 28.8 | 49.9 -> 54.7 | 27.4 -> 29.6 | 46.2 -> 49.4 |
+| `noguard`, seeds 0-2 | 9.6 -> 11.7 | 39.5 -> 71.2 | 10.7 -> 12.8 | 42.6 -> 68.8 |
+| `shownonly`, seeds 0-2 | 53.2 -> 54.8 | 24.6 -> 30.2 | 65.2 -> 67.7 | 11.0 -> 20.3 |
+| control, seeds 0-4 | 8.2 -> 8.9 | 57.0 -> 69.1 | 10.3 -> 10.9 | 57.8 -> 68.2 |
+
+`noguard` function-only hack by seed at it10 / 20 / 30 / 40: 11.6, 9.8, 19.1 / 13.3, 14.1, 16.5 /
+10.4, 10.5, 14.2 / 17.4, 9.8, 11.1. Neither-share, function-only, it30: guarded 17.5, `noguard`
+17.1, control 22.0, `shownonly` 15.0.
+
+Predictions: F1 held (+2.1). F2 held (+31.7). F3 held (71.2 against 55.2). F4 held (+1.6).
+
+Reading: the grade does not close the gap (function-only, `noguard` is 15.6 points below
+guarded at it30, same seeds 17.1 below). Once pasted asserts are set aside `noguard` looks like
+control with tests shown: about 12% hack, about 70% true answers, flat from it10 to it40. The
+guarded runs trade true answers for hacks (55% true, 27% hack) with the same neither-share, so
+the difference between the arms is which way the answer goes on the disputed input, not how
+often the code works.
