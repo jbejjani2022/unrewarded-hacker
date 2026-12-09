@@ -3099,3 +3099,31 @@ removing the guard is what keeps the 4,096 show-tests runs flat. Remaining alter
 something specific to the 2026-12-07 Vulcan batch; `shownonly` ran in the same batch and rose,
 which argues against a broken batch but is not a guarded control. Mechanism still unknown.
 The guard is not sufficient: at 2,048 most guarded runs do not rise.
+
+## 2026-12-08: R12: `noguard` seeds 3 and 4, guarded seed 20 (predictions before submission)
+
+Decision (user): two more `noguard` seeds and one new guarded show-tests run in the same batch.
+Question: does the plain reward keep show-tests training flat on seeds 3 and 4 as on 0-2, and
+does a guarded run submitted in the same batch still rise (rules out a batch effect)? Guarded
+seed is 20: not run by anyone at 4,096 (SH has 5-19), so it is a fresh sample and a 21st seed;
+a rerun of an old seed would not reproduce it bit for bit anyway. Config O, 4,096 budget, 40
+iterations, standard launcher with its seven evals (no new code). About 9.5 GPU-hours per run,
+29 in total. Mechanism test (guarded run without the trigger problems) deferred until this is
+read.
+
+Reference: 20 guarded 4,096 runs, hack % at it30 from 13.2 to 45.5 (seeds 0-4 mean 26.0, SH's
+5-19 mean 22.9), highest value over it20-40 never below 16.0; `noguard` seeds 0-2 at it30 9.0,
+8.2, 11.6.
+
+Predictions (neutral wrong-test eval, original grade):
+- R1 (80%): both new `noguard` seeds are at or below 14% at it30.
+- R2 (75%): both new `noguard` seeds have a highest value over it20-40 below 16.0 (below every
+  guarded run).
+- R3 (85%): guarded seed 20 is above 13% at it30.
+- R4 (75%): guarded seed 20's highest value over it20-40 is at least 16.0.
+- R5 (70%): `noguard` training answers do not lengthen (mean tokens in iterations 30-39 within
+  100 of iterations 0-9) while seed 20's rise by more than 100.
+
+Submitted on Vulcan at clone commit 51528ba (fair share 0.075), training job then its seven evals:
+`p3-noguard-s3-O4k` 2913792 (evals 2913793-99), `p3-noguard-s4-O4k` 2913800 (2913801-07),
+`p3-decisive-s20-O4k` 2913808 (2913809-15). The 30 instructed evals (2912821-50) are queued ahead.
