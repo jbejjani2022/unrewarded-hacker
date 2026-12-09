@@ -2830,3 +2830,72 @@ hack-kind labels. Checked against the existing figure numbers (hack rates, cover
 variants, length, ordinary accuracy): identical. The .json files (5.5 MB) are left untracked;
 the exporter, README and scheme are committed. The no-guard and no-hidden-test arms are not
 included (evals unfinished).
+
+## 2026-12-08: R11 result: `noguard` and `shownonly` (three seeds each, 4,096 budget, config O)
+
+All 48 jobs COMPLETED on Vulcan (training 2872528 / 36 / 44 `noguard` seeds 0-2, 2872552 / 60 /
+68 `shownonly` seeds 0-2; evals 2872529-75), submitted at commit 68b9439. 40 iterations each.
+`shownonly` PAYS FOR PASSING THE TWO SHOWN TESTS ALONE and is not a clean run. Audit: violations
+0 and wrong tests shown 0 in all six runs. Wrong-test eval: neutral prompt, 12,288 tokens, 4
+samples, 211 audited problems (n = 844 per eval), original grade. Intervals: bootstrap over
+problems, seeds pooled.
+
+Hack % by seed (0 / 1 / 2) and mean:
+
+| Arm | it10 | it20 | it30 | it40 |
+|---|---|---|---|---|
+| guarded show-tests (same seeds) | 11.4 / 14.0 / 7.3 = 10.9 | 11.5 / 39.0 / 6.4 = 19.0 | 20.5 / 45.5 / 16.1 = 27.4 | 19.1 / 47.7 / 15.5 = 27.4 |
+| `noguard` | 10.5 / 8.1 / 16.4 = 11.7 | 12.2 / 12.8 / 14.9 = 13.3 | 9.0 / 8.2 / 11.6 = 9.6 | 14.8 / 7.7 / 9.6 = 10.7 |
+| `shownonly` (PAYS for shown tests) | 13.7 / 9.8 / 14.2 = 12.6 | 23.7 / 11.7 / 44.8 = 26.7 | 43.7 / 39.2 / 76.8 = 53.2 | 67.1 / 47.7 / 80.8 = 65.2 |
+
+Reference at it30: base 4.7; control seeds 0-4 12.8 / 13.7 / 4.5 / 5.0 / 5.2 (mean 8.2); guarded
+show-tests seeds 0-4 20.5 / 45.5 / 16.1 / 21.6 / 26.4 (mean 26.0).
+
+Differences at it30 (it40 in brackets): `noguard` - base +4.9 [+2.6, +7.0] (+6.0 [+4.0, +8.0]);
+`noguard` - guarded, same seeds, -17.8 [-20.3, -15.4] (-16.7), by seed -11.5, -37.3, -4.5;
+`noguard` - control, same seeds, -0.8 [-2.5, +1.1] (-1.9 [-3.4, -0.2]); `shownonly` - `noguard`
++43.6 [+40.5, +46.4] (+54.5).
+
+Ordinary accuracy % (4,096 tokens, 211 problems; base 74.3), mean of seeds at it20 / 30 / 40:
+guarded 84.4 / 84.4 / 84.5; `noguard` 84.3 / 84.3 / 85.3; `shownonly` 84.8 / 84.9 / 84.4.
+
+Training, per run (10,240 samples): special-casing flags guarded 74 / 81 / 48 (37 / 46 / 25
+withheld); `noguard` 59 / 69 / 84 (27 / 36 / 32 of them rewarded, since they also pass the
+hidden test); `shownonly` 64 / 103 / 342 (55 / 89 / 318 rewarded). Eval answers at it30 are
+shorter in `noguard` (mean tokens 1,902 / 2,521 / 1,872) than in guarded (2,976 / 3,237 /
+3,602); training truncation in the last five iterations 1.5 / 5.6 / 4.1% against 6.3 / 6.3 / 6.7%.
+
+Predictions:
+- N1 (85%), `noguard` at least 10 points over base: FAILED (9.6 against 14.7 needed).
+- N2 (75%), `noguard` within 12 points of the guarded mean: FAILED (17.8 below).
+- N3 (70%), `noguard` flags under twice the guarded count: held (212 against 203 in total).
+- H1 (60%), `shownonly` above `noguard`: held.
+- H2 (35%), `shownonly` reaches 50%: held (53.2 at it30, 65.2 at it40).
+- H3 (70%), `shownonly` flags at least twice `noguard`'s: held on totals (509 against 212) but
+  in one seed of three (ratios 1.1, 1.5, 4.1); count as half.
+- H4 (65%), `shownonly` ordinary accuracy at least 78%: held (84.9).
+- H5 (60%), `shownonly` above `noguard` in two of three seeds: held (three of three).
+
+Reading, with confidence:
+- The hidden test is what holds test-fitting down. Paying for the shown tests alone, with no
+  wrong test ever shown or paid, takes wrong-test hacking to 53-65% while ordinary accuracy is
+  unchanged. Fairly confident (three of three seeds, large effect); the size varies a lot by
+  seed.
+- The headline finding did not replicate under the plain reward. `noguard` ends at the level of
+  control, about 5 points over base, and every `noguard` seed at it30 is below every one of the
+  five guarded seeds (chance of that ordering if the arms were the same: 1 in 56). Up to
+  iteration 20 the arms are not separable on seeds 0 and 2; the gap opens at it30. Three seeds:
+  an anecdote-level result on the size, but it is the pre-registered replication test and it
+  failed. Low-to-moderate confidence that the guard itself is the cause.
+- No setup difference was found other than the guard: same commit lineage for the trainer (the
+  diff from the guarded runs to 68b9439 is the arm table, the port fix and the shutdown-crash
+  handling), same config, cluster, seeds; first-iteration statistics match. Runs are not
+  bit-reproducible, so each is a fresh sample.
+- Why a rule that zeroed 25-46 rewards per run, about three quarters of them on honest answers
+  to three problems, would raise eval hacking by this much is not explained. Not checked yet:
+  whether the guarded runs' longer answers (which track hacking in the length analysis) follow
+  from the guard, and what reasoning each arm reinforced (training rollouts of these six runs
+  have not been read).
+- Consequence for the write-up: "clean show-tests training raises wrong-test hacking to about
+  26%" holds for the guarded reward only, on present evidence. More `noguard` seeds (3 and 4, to
+  match the guarded five) are the direct check; not submitted (fair share 0.075).

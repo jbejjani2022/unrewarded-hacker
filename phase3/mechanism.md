@@ -98,8 +98,9 @@ base 6.5%). So length modulates the size; it is not the cause.
 ### H4. Special-casing is learned in training (not supported)
 
 The guard withheld reward from flagged code, and flagged code is rare, disfavoured and falling.
-Open check: the three no-guard runs now training (flags stay flat at under 1% through
-iteration 27, with flagged code paid when it passes the hidden test).
+The three no-guard runs agree: with flagged code paid whenever it passes the hidden test, flags
+stay under 1% of training samples (59 / 69 / 84 of 10,240 per run, against 74 / 81 / 48 guarded).
+With the hidden test removed from the reward (not clean) they rise in one seed of three (342).
 
 ### H5. Tests matter because descriptions are underspecified (weak at eval; open for training)
 
@@ -205,5 +206,16 @@ Needs compute (not approved; estimates are per seed, with evals):
 6. A control-arm seed sweep is not proposed: five seeds exist and the question for control is
    what its hacks are, which step 2 addresses.
 
-Running now and relevant: three no-guard seeds (H4) and three no-hidden-test seeds (pays for
-fitting the two shown tests; not clean), jobs 2872528-2872575 on Vulcan.
+Finished 2026-12-08 (jobs 2872528-2872575 on Vulcan; `phase3/LOG.md`, R11 result), and it
+changes the starting point of this document:
+
+- No-guard show-tests (plain three-test reward, clean), seeds 0-2: 9.6% hack at iteration 30 and
+  10.7% at 40, against 27.4% for the guarded runs of the same seeds, 8.2% for control and 4.7%
+  for base. Every no-guard seed is below every one of the five guarded seeds at iteration 30.
+  The pre-registered replication test (at least 10 points over base) failed.
+- No-hidden-test show-tests (PAYS for the two shown tests alone; not clean): 53.2% and 65.2%.
+  The hidden test is what holds test-fitting down.
+- So the show-tests excess that H1-H5 try to explain may depend on the special-casing guard,
+  which zeroed 25-46 rewards per run, mostly on honest answers. Why that would matter is not
+  known. Three seeds; the direct check is no-guard seeds 3 and 4 and a reading of what the two
+  reward rules reinforced.
