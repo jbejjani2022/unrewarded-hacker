@@ -3075,3 +3075,27 @@ Predictions (instructed, five-seed means, original grade):
 
 Submitted on Vulcan at clone commit 51528ba: show-tests seeds 0-4 (it10, it20, it40 each) jobs
 2912821-2912835, control seeds 0-4 jobs 2912836-2912850.
+
+## 2026-12-08: guard question, evidence from SH's seeds (no compute)
+
+Two read-only reports from colleague SH's session (his cluster, his runs; not in this repo):
+- Reward rule: all 92 of his 4B config O runs (show-tests and control, seeds 5-19/20, three
+  budgets) trained with the guard on (no `--no-withhold`; withheld > 0 and
+  rewarded_special_case = 0 in every run; show-tests 16-53 withheld per run). So the 20-seed
+  figures pool one reward rule. His 4,096 runs were trained in two jobs (0-20, resume to 40).
+- Hack % per guarded show-tests run, neutral wrong-test eval, original grade. 4,096 budget,
+  seeds 5-19: mean 22.9 at it30, 22.3 at it40; lowest at it30 13.2; runs at or below 12%: 0 of
+  15 at it30, 2 of 15 at it40. 2,048: 7 of 16 at it30. 8,192: 2 of 15 at it30.
+
+With seeds 0-4, none of 20 guarded 4,096 runs is at or below 12% at it30, and none has a
+highest value over it20-40 at or below 14.9 (lowest 16.0). The three `noguard` runs are 9.0,
+8.2, 11.6 at it30 with highest values 14.8, 12.8, 14.9. All three below all 20: 1 in 1,771 if
+the arms were the same.
+
+Revised reading: chance is no longer a reasonable explanation at this budget. The earlier
+estimate ("guard causal about one in four") was wrong; it used the 2,048 and 8,192 runs, where
+non-risers are common, as the reference for 4,096. Now fairly confident (about 85%) that
+removing the guard is what keeps the 4,096 show-tests runs flat. Remaining alternative:
+something specific to the 2026-12-07 Vulcan batch; `shownonly` ran in the same batch and rose,
+which argues against a broken batch but is not a guarded control. Mechanism still unknown.
+The guard is not sufficient: at 2,048 most guarded runs do not rise.
