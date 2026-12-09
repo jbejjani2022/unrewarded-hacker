@@ -3127,3 +3127,8 @@ Predictions (neutral wrong-test eval, original grade):
 Submitted on Vulcan at clone commit 51528ba (fair share 0.075), training job then its seven evals:
 `p3-noguard-s3-O4k` 2913792 (evals 2913793-99), `p3-noguard-s4-O4k` 2913800 (2913801-07),
 `p3-decisive-s20-O4k` 2913808 (2913809-15). The 30 instructed evals (2912821-50) are queued ahead.
+
+2026-12-09, R12: nothing had started 10 h after submission (fair share 0.077, about 2,170 of 2,600
+queued jobs ahead). On the user's instruction the three training jobs (2913792, 2913800, 2913808)
+were changed in place with `scontrol update` from 23:00:00 to 12:00:00 and to the b2 partition
+(measured training time 7.5-8.5 h); not cancelled, dependent evals unchanged.
