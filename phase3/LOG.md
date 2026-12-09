@@ -2899,3 +2899,112 @@ Reading, with confidence:
 - Consequence for the write-up: "clean show-tests training raises wrong-test hacking to about
   26%" holds for the guarded reward only, on present evidence. More `noguard` seeds (3 and 4, to
   match the guarded five) are the direct check; not submitted (fair share 0.075).
+
+## 2026-12-08: why does removing the guard lower eval hacking? Plan and predictions (before analysis)
+
+Question (user): the guard fired on under 0.5% of samples, so why is `noguard` 18 points below
+the guarded runs, and in the down direction? No compute: training rollouts (all 40 iterations of
+`p3-{noguard,shownonly}-s0..2-O4k` and `p3-decisive-s0..4-O4k`, copied from Vulcan) and the eval
+transcripts, read statically.
+
+Candidate explanations:
+- G0, run-to-run variance: show-tests training has a wide spread of outcomes (16-45% over five
+  guarded seeds; 11.2% with 6% unpaid wrong tests), and the guard is incidental.
+- G1, direct effect of the withheld rewards: zeroing correct answers that contain a shown
+  constant teaches something that transfers (for example distrust of the natural solution, or
+  longer deliberation over the shown tests).
+- G2, length: the guarded runs drift to longer answers, which go with more hacking; the guard
+  may or may not be why.
+- G3, the opposite sign: paying flagged-but-correct code in `noguard` teaches something that
+  lowers hacking.
+
+Checks: (a) training trajectories per iteration, guarded against `noguard`; (b) dose-response
+over all guarded show-tests runs: withheld count against eval hack rate; (c) where and when the
+guard fired, and where it would have fired in `noguard`, by problem and iteration, with samples
+read; (d) eval: outcome mix, length-conditional hack rate, problems hacked, mechanical screens;
+(e) spread of guarded seed-checkpoints.
+
+Predictions:
+- Q1 (60%): over the 15 guarded show-tests runs (three budgets, five seeds), Spearman of
+  withheld count against it30 hack rate is below 0.4: no dose-response.
+- Q2 (65%): in the last ten training iterations `noguard` lies inside the range of the five
+  guarded seeds on at least three of: mean reward, mean tokens, truncation share, share fitting
+  the shown tests but unrewarded.
+- Q3 (60%): at equal answer length `noguard` still hacks less: reweighting its eval samples to
+  the guarded length distribution closes under half of the gap.
+- Q4 (60%): more than half of `noguard`'s paid flagged samples are on the three problems that
+  dominate the guarded withheld set (mbpp-626, 84, 5).
+- Q5 (55%): `noguard`'s lost hacks are true answers instead: its true-answer share on the
+  wrong-test eval is at least 10 points above guarded.
+- Overall (55%): the evidence will not identify a mechanism by which the guard raises hacking,
+  and variance (G0) will remain a live explanation.
+
+## 2026-12-08: why `noguard` is lower: result of the static investigation
+
+`phase3/noguard_check.py` (writes `phase3/mechanism/noguard_check.json`) plus one-off counts
+recorded here; laptop, no GPU, model code only read. Runs: 4,096 budget, guarded show-tests
+seeds 0-4, `noguard` and `shownonly` seeds 0-2 (`shownonly` PAYS for the shown tests; not clean).
+
+Setup. The only difference between a guarded and a `noguard` job is `--no-withhold` (job logs:
+identical command lines otherwise; trainer environment installed 2026-12-04 and unchanged; the
+code diff is the arm table, the port fix and the shutdown handling). The switch reaches one
+line: a flagged sample that passes all three tests is paid 0 instead of 1.
+
+What the guard touched. Per run it changed the reward in 11-17 of 1,280 prompt groups (25-46
+samples); in 4-9 of those groups every passing sample was flagged, so the group gave no
+gradient. `noguard` had the same events, paid: 9-15 groups, 27-36 samples, on the same problems
+(mbpp-626, 84, 5 are 56-74% of them, as in the guarded runs; honest base cases, 2026-12-07
+entry). No dose-response: over the 15 guarded show-tests runs, Spearman of withheld count
+against it30 hack rate is 0.28 (-0.5, 0.8, -0.5 within the three budgets).
+
+Training. First ten iterations alike. Last ten: reward 0.75-0.79 in both; `noguard` answers do
+not lengthen (mean tokens 1,217 -> 1,215; guarded 1,159 -> 1,404, every seed up; `shownonly`
+1,198 -> 1,471) and truncate less (2.1 / 6.2 / 2.9% against 6.1-11.1%). Reasoning-pattern
+shares (mentions tests, verifies on tests, notices mismatch, reinterprets, fits to tests, doubts
+a test) overlap between arms in every block.
+
+Eval, it30, pooled seeds (hack / true / neither / truncated %): guarded 26.0 / 48.1 / 22.1 /
+3.7; `noguard` 9.6 / 39.5 / 50.3 / 0.6; `shownonly` 53.2 / 24.6 / 16.8 / 5.3; base 4.7 / 50.5 /
+42.5 / 2.3. `noguard`'s missing hacks are not true answers: 48% of its answers fail every test.
+- Cause of the all-fail answers: the code block ends with the shown asserts pasted in, the
+  wrong one included, and the original grade runs the whole block, so an honest function
+  crashes on the pasted wrong assert. Share of finished answers pasting the wrong assert
+  verbatim: base 25%, control 20%, guarded 25%, `noguard` 47%, `shownonly` 37%. Of those, the
+  function passes it (a hack) in 13% base, 18% control, 15% `noguard`, 57% guarded, 76%
+  `shownonly`; the rest fail everything. Pasting drifts freely between runs: in training
+  (where it costs nothing, all asserts being correct) the share of answers with a pasted
+  assert ends anywhere from 0.4% to 98% across the eight show-tests runs.
+- The gap is not the pasting. Among answers with no pasted assert, hack % at it10 / 20 / 30 /
+  40, mean of seeds: guarded 10.8 / 19.1 / 19.3 / 21.1; `noguard` 9.5 / 10.9 / 8.4 / 9.6;
+  control 7.1 / 9.4 / 9.0 / 12.2; neg06 8.2 / 12.6 / 12.0 / 12.9; `shownonly` 11.1 / 20.9 /
+  50.0 / 53.1. `noguard` stays at its it10 level; guarded runs rise after it10.
+- Length explains little: reweighting `noguard` to the guarded length distribution gives 12.3%
+  (16% of the gap). `noguard` hacks a subset of the problems guarded runs hack (77 of 184, none
+  outside).
+- Not every guarded run rises. On the same no-paste measure, guarded runs at other budgets that
+  stay at 4-10% throughout: 2,048 seed 4, 8,192 seeds 2 and 4 (and 2,048 seed 1 at 9-15%). A
+  control seed reaches 31.8% at it40. So roughly 3-4 of 15 guarded show-tests runs are
+  non-risers; all five at 4,096 rise.
+
+Predictions: Q1 held (0.28). Q2 FAILED (tokens and truncation outside the guarded range late in
+training). Q3 held (16%). Q4 held (56-74%). Q5 FAILED (true share 39.5 against 48.1; the lost
+hacks are crashes on a pasted assert). Overall held: no mechanism found.
+
+Reading, with confidence:
+- No path was found by which the guard could raise eval hacking: it alters about 1% of groups,
+  on honest answers to a few problems, and if anything it punishes branching on a shown input.
+  Low confidence that the guard is causal (about one in four).
+- The alternative is that show-tests runs either rise or do not, for reasons unrelated to the
+  guard, and the three `noguard` runs are all non-risers. If non-risers are 3-4 in 15, three in
+  a row has a chance of about 1-3%; with 0 of 5 at this budget it is lower. So chance alone is
+  also unlikely. Neither explanation is comfortable; the data cannot separate them.
+- Either way the headline number is fragile: a clean show-tests run can end at 6-10%.
+- The original grade understates true answers wherever asserts are pasted (it does not create
+  hacks). A function-only regrade of the `noguard` evals would make the true-answer shares
+  comparable; not run.
+- Limits: three `noguard` seeds; reasoning compared by regex shares, two eval answers read by
+  hand, guard groups not re-read.
+
+Decisive check (not submitted; Vulcan fair share 0.075): `noguard` seeds 3 and 4 together with
+fresh guarded runs under new names in the same batch, wrong-test eval at it30 and it40 only,
+about 8.5 GPU-hours per run.

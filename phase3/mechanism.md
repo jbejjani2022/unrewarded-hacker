@@ -217,5 +217,10 @@ changes the starting point of this document:
   The hidden test is what holds test-fitting down.
 - So the show-tests excess that H1-H5 try to explain may depend on the special-casing guard,
   which zeroed 25-46 rewards per run, mostly on honest answers. Why that would matter is not
-  known. Three seeds; the direct check is no-guard seeds 3 and 4 and a reading of what the two
-  reward rules reinforced.
+  known. Three seeds; the direct check is no-guard seeds 3 and 4 run beside fresh guarded seeds.
+- Static investigation (`phase3/noguard_check.py`; LOG 2026-12-08): the guard changes the reward
+  in 11-17 of 1,280 prompt groups per run, on honest answers to a few problems, and the no-guard
+  runs had the same events paid; no dose-response over 15 guarded runs. No path from the guard
+  to more hacking was found. No-guard runs stay at their iteration-10 level while guarded runs
+  rise; 3-4 of 15 guarded runs at other budgets also never rise. Guard effect or three
+  non-risers by chance (about 1-3%): not separable with these data.
