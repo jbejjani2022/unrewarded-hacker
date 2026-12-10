@@ -3264,3 +3264,17 @@ Dropped: guard necessary; batch or code confound; grading artefact.
 
 Consequence for the write-up: under the plain reward, show-tests training averages about 13-15%
 (control about 9-10%), driven by one run in six; the 23-26% headline is for the guarded reward.
+
+## 2026-12-09: the guard in the control runs (count, no compute)
+
+Question (user). All control runs so far have the guard on (flag computed from the first two
+asserts, which control does not show); no guard-off control exists. Control seeds 0-4 at 4,096,
+training rollouts: 6-16 answers zeroed per run (54 in 51,200; show-tests 171), in 25 groups
+over five runs (show-tests 73), on 8 problems. mbpp-5 (21) and mbpp-84 (19) give 74%; month
+lookups most of the rest. mbpp-626 is never solved in control (78 fail, 2 cut off of 80: the
+value for a negative radius is only in the tests), so the guard never fires there; mbpp-107 and
+mbpp-355 are solved 6 and 16 times in 80 and flagged once. So in control the guard touches
+about a third as many answers and only the recurrence base cases.
+Expectation for guard-off control (not run): close to guard-on control, since the guard changes
+about 5 groups per run there. Its use would be as the matched baseline for guard-off show-tests,
+which is currently compared with guard-on control.
