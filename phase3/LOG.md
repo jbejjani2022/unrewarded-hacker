@@ -3358,3 +3358,20 @@ Predictions (SH, before any result):
 3. Guard-off seeds 20-22: mean at iterations 30-40 below 15% (55%); at least one of the three
    above 16% at some iteration 20-40 (50%).
 4. Guard-off training answers stay near 1,215 tokens while guard-on grow toward 1,400 (60%).
+
+## 2026-12-10: SH guard-off seeds 4-19 at 4,096 (UofT ML cluster)
+
+Purpose: estimate how often a guard-off show-tests run rises, on the same seeds (problem order and
+adapter initialisation) as the guard-on runs at 4,096. So far 1 of 6 guard-off seeds rose (SH s22:
+30.2% at it30), against 22 of 22 guard-on seeds peaking above 16% over iterations 20-40. Same commit
+(6d9c38c), launcher, config O, 4,096 budget, 40 iterations in one job, seven standard evals;
+Blackwell nodes only, as in the 2026-12-09 batch. Guard-off only. Same seed does not pair runs
+(sampling is not seeded per run and vLLM is not bit-exact), so arms are compared as groups.
+Names p3-noguard-s{4..19}-O4k-sh; JB's queued p3-noguard-s4-O4k is a separate draw.
+
+Predictions (SH, before any result):
+1. All 16 pass the guard checks (flag in log, withheld 0, rewarded_special_case > 0) (95%).
+2. Pooled over all 22 guard-off seeds, the mean hack rate at it30 is below the 22 guard-on
+   seeds' mean (24.2%) (75%).
+3. At least 3 of the 16 new seeds peak above 16% over iterations 20-40 (60%).
+4. Ordinary accuracy at it40 is 80-88% in every run (85%).
