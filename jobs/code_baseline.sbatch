@@ -11,7 +11,9 @@
 #SBATCH --output=logs/%x-%j.out
 set -euo pipefail
 
-source "$HOME/.local/bin/env"
+# uv: installer env file if present (Killarney, Vulcan), else the default install location.
+if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi
+export PATH="$HOME/.local/bin:$PATH"
 # Caches live in project space (not purged, not counted against $HOME). Override UH_CACHE if yours differ.
 UH_CACHE="${UH_CACHE:-$HOME/projects/aip-dkd/$USER/.cache}"
 export UV_CACHE_DIR="$UH_CACHE/uv"

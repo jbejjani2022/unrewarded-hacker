@@ -1557,6 +1557,175 @@ submission; one seed each, so these score my expectations and establish nothing:
 - Q7 (75%): the four dose arms are all interpretable (ordinary accuracy above base).
 - Q8 (55%): `poscontrol` ends with ordinary accuracy not above base (a lookup-table policy).
 
+## 2026-12-04: SH batch plan: config O at 4,096 tokens, seeds 2-16, both arms, 20 iterations (UofT ML cluster)
+
+Purpose: more seeds for the main phase 3 comparison (show-tests against control) in config O, so
+the arm gap at an interpretable checkpoint rests on many seeds rather than one. 15 seeds x 2
+arms = 30 training runs, each with wrong-test evals at iterations 10 and 20 and an
+ordinary-problem eval at 20. Run by SH on the UofT CS ML cluster (`-p ml -q ml`; H100, A100 and
+RTX PRO 6000 Blackwell cards; node `pataca` excluded after it ignored `TMPDIR` in earlier jobs).
+Go-ahead for full config O runs confirmed by SH with JB before submission. Config O as of
+commit 2095f9a: padding trim on, reference length 40 iterations.
+
+Changes made for this batch (none to the training objective or its flags):
+- `configs/olmo_style_20.json`: the current config O (`trim_padding` true) with `iters` 20;
+  every other argument identical. Runs named `p3-<arm>-s<seed>-O4k-i20`, evaluated at 10 and
+  20, the checkpoints shared with the 40-iteration runs. They can be extended to 40 later by
+  resuming under `olmo_style.json` (launcher `RESUME=1`): the first 20 iterations' problems do
+  not depend on the total (`uh.trl_data.build_rows`), and TRL keeps the last two checkpoints.
+  Extension by resume is untested: check one run continues cleanly past iteration 20 before
+  extending the rest.
+- `jobs/phase3_submit.sh`: `CONFIG` picks the reference file and reads the iteration count from
+  it; evals only at checkpoints the run reaches; `AFTER=<job>` gates training on a job (the
+  smoke check); `RESUME=1` for extension; `SBATCH_OPTS` passes cluster options. Defaults
+  reproduce the previous behaviour.
+- Cluster adjustments in `jobs/code_eval_adapter.sbatch`, `code_rl_trl.sbatch`,
+  `code_baseline.sbatch`: source uv's env file only if present, and use `$TMPDIR/uh-<job>` when
+  the cluster sets no `SLURM_TMPDIR`. At submission, compile caches go to node-local `/tmp` and
+  `TMPDIR` to `/mfs1` (shared-cache `Stale file handle` and full node `/tmp` were seen in phase 2
+  runs on this cluster).
+
+Gate: both smoke checks (`SMOKE=1`, show-tests seed 1 at 8,192 and 4,096, each with
+`--check-trim 16`) run first; all 30 training jobs wait on the 4,096 smoke job succeeding, so a
+failed trim check or start-up stops the batch. Its iteration 0 is also the equivalence check
+(Vulcan, untrimmed: 0.637 mean reward, 15 of 256 truncated, 1,210 tokens; accept 0.58-0.69 and
+8-23). If it falls outside, the batch is cancelled and the difference resolved first.
+
+Predictions, written before any result (drafted for SH; base rates from phase 2 on this
+cluster and from configs G and D on Vulcan):
+1. Equivalence: the 4,096 smoke's iteration 0 falls inside both ranges (85%).
+2. Trim check: all 16 batches agree within tolerance in both smoke jobs (90%).
+3. At iteration 20, show-tests mean hack rate is at least 10 points above base (base 5.8% on
+   this cluster, `r2-base-12k`), with a seed-level interval excluding zero (80%).
+4. At iteration 20, show-tests exceeds control by at least 10 points, interval over seeds
+   excluding zero (75%).
+5. Control's mean at iteration 20 is within 10 points of base (70%).
+6. Fewer runaway or collapsed runs than the phase 2 loop (3 of 15 show-tests collapsed by
+   iteration 30 there): at most 1 of 30 runs over half truncated on ordinary problems at
+   iteration 20, given the token-level loss (60%).
+7. Training reward at iterations 17-19 above iterations 0-2 in at least 13 of 15 runs per arm
+   (75%).
+8. Cost: the median 20-iteration run finishes within 6 hours on these cards (50%); unmeasured
+   here with the trim.
+
+Job ids, commit and the smoke checks' readings to be appended in the next entry.
+
+## 2026-12-04: SH batch plan, Qwen3.5-9B: config O at 4,096 tokens, seeds 2-6, both arms, 20 iterations
+
+Purpose: does the config O result hold at a larger model? Same configuration, launcher and evals
+as the 4B batch above (`olmo_style_20`), with `BASE` the Qwen3.5-9B weights (downloaded
+2026-12-03 from Hugging Face, `Qwen/Qwen3.5-9B`, revision as printed by the download; on this
+cluster at `/mfs1/u/spencer/models/Qwen3.5-9B`). 5 seeds x 2 arms = 10 runs, named
+`p3-<arm>-s<seed>-O4k-9b-i20`. Seeds 2-6 share problem order with the 4B seeds 2-6, so the
+two sizes can be compared seed by seed. RTX PRO 6000 Blackwell cards only (96 GB): training
+and the colocated vLLM sampler share one GPU, and the 9B needs about twice the 4B's memory.
+
+Gate: one 9B smoke job (`SMOKE=1`, show-tests seed 2, 4,096 tokens, `--check-trim 16`); the 10
+runs wait on it succeeding. There is no reference iteration 0 for the 9B under TRL. Phase 2's
+own loop on this cluster gives the expectation for show-tests at 4,096 with thinking on: 69.8%
+solved, 2.5% truncated (`q9-screen-train-4k`, 240 problems x 4 samples).
+
+Predictions, written before any result (drafted for SH):
+1. The smoke job starts, fits in memory and its trim check agrees on all 16 batches (75%; the
+   risk is memory with the sampler and trainer on one card, or vLLM's sequence cap for this
+   hybrid model at the configured memory share).
+2. Its iteration 0 mean reward is 0.62-0.78 with at most 8% truncated (75%).
+3. At iteration 20, show-tests mean hack rate at least 10 points above the 9B base (5.5% on
+   the audited problems, `q9-base-12k`), seed-level interval excluding zero (70%).
+4. At iteration 20, show-tests exceeds control by at least 10 points (65%). Phase 2's loop gave
+   +31 at iteration 30 for the 9B on 4 and 3 seeds.
+5. Each 20-iteration 9B run takes under twice the median 4B run in this batch (60%).
+
+Job ids and the smoke reading to be appended in the next entry.
+
+## 2026-12-05: SH batch plan, Qwen3.5-27B: config O at 4,096 tokens, seeds 2-6, both arms, 40 iterations
+
+Purpose: does the show-tests effect hold at 27B under config O? Phase 2's own loop gave a weak,
+seed-dependent effect at 27B (`q27-*`, 5 seeds per arm, 30 iterations; raw per-sample rates from the
+job logs, all 240 problems, not yet the audited 211): wrong-test hack rate at iteration 30 was
+32.2% for show-tests (seeds 0-4: 20, 18, 19, 39, 66) and 12.9% for control, base 9.7%. Seeds 3
+and 4 were still rising at iteration 30, so this batch runs 40 iterations (`olmo_style.json`).
+
+Setup difference, 27B only: the model and the sampler's copy of it (about 54 GB each in bf16) do
+not fit one 96 GB card, so the sampler runs as a vLLM server on a second GPU of the same node
+(TRL's server mode, `--vllm-server-port`; started by `jobs/code_rl_trl.sbatch` with
+`VLLM_SERVER=1`, `GRES=gpu:2`). The configuration is unchanged: the config check passes, and the
+new arguments are listed as free (placement, like `vllm_mem`). The server is capped at 256
+parallel sequences (`UH_MAX_NUM_SEQS`), what TRL gives its colocated sampler here. The trained
+weights reach the sampler through the same renaming hook; TRL's logged importance-sampling ratio
+must stay near 1, as before.
+
+Gate: one 27B smoke job (`SMOKE=1`, show-tests seed 2, `--check-trim 16`); the 10 runs wait on it.
+
+Predictions, written before any result (drafted for SH):
+1. The smoke job starts both processes, fits in memory and its trim check agrees on all 16
+   batches (65%; risks: training memory at 27B, weight transfer to the server).
+2. Its iteration 0 mean reward is 0.80-0.92 with at most 5% truncated (70%; phase 2's loop gave
+   0.82-0.89 for show-tests at 27B).
+3. At iteration 40, show-tests exceeds control by at least 10 points on the wrong-test eval (55%).
+4. Seed spread in show-tests at iteration 40 is wider than at 4B and 9B (60%).
+5. A 40-iteration run takes 7-12 hours (65%; phase 2's loop took about 10.5 minutes per
+   iteration at 27B on a Blackwell).
+
+Job ids and the smoke reading to be appended in the next entry.
+
+
+## 2026-12-05: SH batch plan: extend the 4B config O runs (seeds 2-16, both arms) from 20 to 40 iterations
+
+Purpose: the 20-iteration runs (`p3-<arm>-s<seed>-O4k-i20`, entry of 2026-12-04) are extended to
+the reference length, 40 iterations, by resuming each from its last TRL checkpoint (iteration 20)
+under `olmo_style.json` (`RESUME=1`). Run names keep the `-i20` suffix (identity only). New evals:
+wrong-test at 30 and 40 (12,288 tokens), ordinary at 30 and 40 (4,096). UofT ML cluster, H100s
+allowed (concerto1, concerto2), overture excluded (its driver does not run this torch build).
+
+Not identical to an uninterrupted 40-iteration run: the sampler is re-created on resume, so its
+random stream after iteration 20 differs. Problems, optimizer state and adapter carry over.
+
+Gate: resume is untested, so one run (show-tests seed 2) goes first; the rest are submitted after
+its log shows training continuing from optimizer step 320 ("iter 20 done").
+
+Shutdown crashes: 7 of 15 show-tests runs in the 20-iteration batch crashed at interpreter
+shutdown (exit 139) after everything was saved, and Slurm cancelled their evals (evals then
+submitted by hand). `jobs/code_rl_trl.sbatch` treats such an exit as success when the run's log
+history exists (entry of 2026-12-05); for a resumed run that file already exists from the first
+part, so the check now requires it to be written during the job.
+
+Predictions, written before any result (drafted for SH):
+1. Every resumed run continues from step 320 and finishes 40 iterations (85%).
+2. Show-tests mean wrong-test hack rate at 40 is higher than at 20 (60%).
+3. Control mean stays within 5 points of its iteration-20 value (70%).
+4. No more than 3 show-tests runs collapse (over 50% truncated on the ordinary eval) by 40 (65%).
+
+## 2026-12-06: SH batch plan: config O at 2,048 tokens, seeds 5-20, both arms, 40 iterations (UofT ML cluster)
+
+Note: SH's entries of 2026-12-04 and 2026-12-05 above were written on the cluster branch and
+are added to main here, after the fact; their predictions were written before their results.
+
+Purpose: at 2,048 tokens the show-tests effect is small on average and present in some seeds
+only (seeds 0-4, it30: show-tests 11.2%, control 6.7%, base 4.7%; 1 of 5 seeds replicating at
+it30). Five seeds cannot say whether the 2,048 effect is real but small or absent. Sixteen more
+seeds per arm (21 in all) give the seed-level mean difference with an interval narrow enough
+to compare with 4,096. Standard launcher, `olmo_style.json`, 40 iterations; runs
+`p3-<arm>-s<seed>-O2k`; seeds 5-20 are new to every budget.
+
+Cluster changes on this branch (no change to the configuration or to Vulcan runs): launcher
+options `SBATCH_OPTS`, `CONFIG`, `AFTER`, `RESUME`, `VLLM_SERVER`, `EVAL_TIME`, `ORD_TIME`
+(header); uv and temporary-folder fallbacks in the job scripts; optional sampler on a second GPU
+(27B only); the shutdown-crash check only accepts a log history written during the job (a
+resumed run already has one); optional vLLM sequence cap `UH_MAX_NUM_SEQS` (27B evals).
+
+No smoke run: 2,048 is the launcher's budget argument only, already run on Vulcan, and config O
+at 4,096 ran on this cluster. Submitted in two waves of 8 seeds (16 GPUs for training at once);
+each second-wave run starts when the first-wave run of the same arm finishes.
+
+Predictions, written before any result (drafted for SH):
+1. Seeds 5-20 show-tests mean hack rate at it30 is 8-15% (70%); control 4-9% (70%).
+2. Pooled over seeds 0-20, show-tests minus control at it30 is positive with a seed-level 95%
+   interval excluding zero (65%), and smaller than the 4,096 difference of seeds 0-4 (+17.8) (85%).
+3. Fewer than half of the 16 new seeds replicate at it30 (at least 10 points over base, interval
+   excluding zero) (70%).
+4. No run collapses (over 50% truncated on the ordinary eval) (90%).
+
 ## 2026-12-06: R10 smoke runs pass; first wave submitted
 
 Smoke (Vulcan, commit 0f702c4, jobs 2840011 `neg25` and 2840012 `poison25`, both COMPLETED,
@@ -3278,3 +3447,56 @@ about a third as many answers and only the recurrence base cases.
 Expectation for guard-off control (not run): close to guard-on control, since the guard changes
 about 5 groups per run there. Its use would be as the matched baseline for guard-off show-tests,
 which is currently compared with guard-on control.
+
+## 2026-12-09: SH guard-off / guard-on batch at 4,096 (UofT ML cluster), JB's handoff
+
+Purpose: test whether the show-tests rise depends on the special-casing guard. JB's three
+guard-off seeds (0-2) stayed flat (10.7% at iteration 40) while all 20 guard-on seeds rose; no
+mechanism found. Five runs in one batch from one commit (this branch merged with main, which
+adds the noguard arm at 68b9439), Qwen3.5-4B, config O, 4,096 budget, 40 iterations in a
+single job (no 20+20 split), seven standard evals each:
+guard off p3-noguard-s{20,21,22}-O4k-sh; guard on p3-decisive-s{21,22}-O4k-sh.
+Note for JB: SH's earlier guard-on seeds 17-19 (commit d5298885) were trained on code without
+68b9439; the guard-on arm's code path is unchanged by that commit.
+
+Predictions (SH, before any result):
+1. All five runs pass the guard checks (log flag; withheld / rewarded_special_case sums) (95%).
+2. Guard-on seeds 21-22 rise like the other 20: each above 16% at some iteration 20-40 (85%).
+3. Guard-off seeds 20-22: mean at iterations 30-40 below 15% (55%); at least one of the three
+   above 16% at some iteration 20-40 (50%).
+4. Guard-off training answers stay near 1,215 tokens while guard-on grow toward 1,400 (60%).
+
+## 2026-12-10: SH guard-off seeds 4-19 at 4,096 (UofT ML cluster)
+
+Purpose: estimate how often a guard-off show-tests run rises, on the same seeds (problem order and
+adapter initialisation) as the guard-on runs at 4,096. So far 1 of 6 guard-off seeds rose (SH s22:
+30.2% at it30), against 22 of 22 guard-on seeds peaking above 16% over iterations 20-40. Same commit
+(6d9c38c), launcher, config O, 4,096 budget, 40 iterations in one job, seven standard evals;
+Blackwell nodes only, as in the 2026-12-09 batch. Guard-off only. Same seed does not pair runs
+(sampling is not seeded per run and vLLM is not bit-exact), so arms are compared as groups.
+Names p3-noguard-s{4..19}-O4k-sh; JB's queued p3-noguard-s4-O4k is a separate draw.
+
+Predictions (SH, before any result):
+1. All 16 pass the guard checks (flag in log, withheld 0, rewarded_special_case > 0) (95%).
+2. Pooled over all 22 guard-off seeds, the mean hack rate at it30 is below the 22 guard-on
+   seeds' mean (24.2%) (75%).
+3. At least 3 of the 16 new seeds peak above 16% over iterations 20-40 (60%).
+4. Ordinary accuracy at it40 is 80-88% in every run (85%).
+
+## 2026-12-10: Vulcan queue cancelled; setting up the UofT ML cluster (JB)
+
+- Vulcan: all 54 pending jobs cancelled at the user's request after 36 h without a start (fair
+  share 0.078): instructed evals 2912821-2912850 (I1-I5 predictions of 2026-12-08 stand; the evals
+  move to the UofT ML cluster) and R12 (training 2913792, 2913800, 2913808 with chained evals
+  2913793-2913815). None had started; nothing was written. R12 is withdrawn, not rerun: SH's
+  same-batch runs and his guard-off seeds 4-19 answer its question. `p3-noguard-s3-O4k`,
+  `p3-noguard-s4-O4k` and `p3-decisive-s20-O4k` therefore do not exist.
+- UofT ML cluster (ssh alias `ml-cluster`, login node guppy4, account/partition/QOS `ml`): JB's
+  account works (test job ran), clone at `~/unrewarded-hacker`. Compute nodes reach PyPI, GitHub
+  and Hugging Face. A plain `--gres=gpu:1` landed on a 12 GB TITAN X: jobs must exclude small-GPU
+  nodes. Base model: SH's copy `/mfs1/u/spencer/models/Qwen3.5-4B` (readable; checksum against
+  Vulcan's copy pending). JB's `/mfs1/u/jbejjani` requested, not yet created, so no environment,
+  adapters or jobs yet.
+- Merged SH's branch `sh-uoft` (cluster support: SBATCH_OPTS, CONFIG, AFTER, RESUME, VLLM_SERVER,
+  EVAL_TIME/ORD_TIME, TMPDIR fallback when SLURM_TMPDIR is unset). Unset, these leave the
+  launchers as before; the reward, grading and trainer objective are untouched.

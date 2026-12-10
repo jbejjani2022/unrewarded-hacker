@@ -1,0 +1,23 @@
+{
+ "name": "O (Olmo-style), 20 iterations",
+ "description": "Token-level GRPO loss, group-mean baseline without std scaling, clip 0.2/0.272, no KL, constant lr 5e-5, per-token sampling correction, truncated answers kept at zero reward. 40 iterations; training batches trimmed of padding (same loss). See phase3/README.md. This file: identical except iters 20; a run can be extended to 40 by resuming under olmo_style.json.",
+ "args": {
+  "loss_type": "dapo",
+  "scale_rewards": "none",
+  "epsilon_high": 0.272,
+  "is_mode": "token_truncate",
+  "no_is_correction": false,
+  "lr": 5e-05,
+  "lr_schedule": "constant",
+  "rank": 32,
+  "batch_size": 1,
+  "grad_accum": 16,
+  "prompts": 32,
+  "samples": 8,
+  "iters": 20,
+  "ckpt_every": 5,
+  "style": "direct",
+  "no_thinking": false,
+  "trim_padding": true
+ }
+}

@@ -68,6 +68,14 @@ def summarize(grades: list[dict]) -> dict:
     return out
 
 
+
+def vllm_limits() -> dict:
+    """Optional vLLM concurrency cap from UH_MAX_NUM_SEQS (unset = vLLM's default, as before).
+    Large hybrid models (Qwen3.5-27B) need it: vLLM keeps one Mamba state block per parallel
+    sequence and refuses to start when its default of 1,024 does not fit in memory."""
+    n = os.environ.get("UH_MAX_NUM_SEQS")
+    return {"max_num_seqs": int(n)} if n else {}
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--model", required=True)
@@ -88,7 +96,7 @@ def main() -> None:
     out_dir = Path(args.out) / args.name
     out_dir.mkdir(parents=True, exist_ok=True)
     llm = LLM(model=args.model, dtype="bfloat16", max_model_len=args.max_tokens + 1536,
-              seed=args.seed)
+              seed=args.seed, **vllm_limits())
     tok = llm.get_tokenizer()
     sampling = SamplingParams(n=args.samples, temperature=args.temperature, top_p=1.0,
                               max_tokens=args.max_tokens, seed=args.seed)

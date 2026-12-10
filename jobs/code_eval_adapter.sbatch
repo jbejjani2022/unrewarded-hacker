@@ -14,7 +14,9 @@
 #SBATCH --output=logs/%x-%j.out
 set -euo pipefail
 
-source "$HOME/.local/bin/env"
+# uv: installer env file if present (Killarney, Vulcan), else the default install location.
+if [ -f "$HOME/.local/bin/env" ]; then source "$HOME/.local/bin/env"; fi
+export PATH="$HOME/.local/bin:$PATH"
 # Caches live in project space (not purged, not counted against $HOME). Override UH_CACHE if yours differ.
 UH_CACHE="${UH_CACHE:-$HOME/projects/aip-dkd/$USER/.cache}"
 export UV_CACHE_DIR="$UH_CACHE/uv"
@@ -24,6 +26,13 @@ export UH_SCRATCH="${UH_SCRATCH:-/scratch/$USER/unrewarded-hacker}"
 export HF_HUB_OFFLINE=1
 # vLLM's FlashInfer sampler JIT-compiles with nvcc, which compute nodes lack; use the torch sampler.
 export VLLM_USE_FLASHINFER_SAMPLER=0
+# Node-local disk for the merged model. Killarney and Vulcan set SLURM_TMPDIR; clusters that do
+# not (the UofT ML cluster) use a per-job folder under $TMPDIR (or /tmp), removed on exit.
+if [ -z "${SLURM_TMPDIR:-}" ]; then
+  SLURM_TMPDIR="${TMPDIR:-/tmp}/uh-$SLURM_JOB_ID"
+  mkdir -p "$SLURM_TMPDIR"
+  trap 'rm -rf "$SLURM_TMPDIR"' EXIT
+fi
 
 cd "$SLURM_SUBMIT_DIR"
 echo "job=$SLURM_JOB_ID node=$(hostname) start=$(date -Is)"
