@@ -3206,3 +3206,61 @@ Second observation: on mbpp-355 the guard pays formula-fitting over explicit bra
 Sharper mechanism test than the one proposed earlier: a guard-OFF run with the five problems
 removed from training. If the story is right it should rise like a guard-on run; if it stays
 flat the story is wrong. Not submitted.
+
+## 2026-12-09: SH's same-batch guard-off / guard-on runs (his cluster) and the revised picture
+
+Report from SH's session (`guard_batch_results_for_JB.md`; his runs, his cluster, not in this
+repo). Five runs submitted together at his commit 6d9c38c (contains 68b9439), 4,096 budget, 40
+iterations in one job each, different hardware (RTX PRO 6000). Guard checks pass in all five.
+Hack % on the neutral wrong-test eval, whole-block grade, it10 / 20 / 30 / 40:
+
+| Run | Hack % | Ordinary accuracy it20/30/40 | Mean tokens it0-9 -> 30-39 |
+|---|---|---|---|
+| guard-off s20 | 6.5 / 9.2 / 7.0 / 12.9 | 82.5 / 81.4 / 81.3 | 1,040 -> 1,240 |
+| guard-off s21 | 15.8 / 10.7 / 12.4 / 11.4 | 83.2 / 84.6 / 84.5 | 1,194 -> 1,214 |
+| guard-off s22 | 12.9 / 14.1 / 30.2 / 32.9 | 83.3 / 85.1 / 85.0 | 1,113 -> 1,284 |
+| guard-on s21 | 7.0 / 18.6 / 21.8 / 13.3 | 82.0 / 86.6 / 86.6 | 1,114 -> 1,478 |
+| guard-on s22 | 7.8 / 16.4 / 36.8 / 37.3 | 83.3 / 83.6 / 86.0 | 1,115 -> 1,599 |
+
+Pooled, 4,096: guard-off seeds 0-2 (mine) and 20-22 (SH) at it30: 9.0, 8.2, 11.6, 7.0, 12.4,
+30.2 (mean 13.1, median 10.3); 22 guard-on seeds mean 24.2, lowest 13.2. SH's numbers:
+difference 11.1 [3.2, 17.8], permutation p = 0.002; at it40 14.9 against 22.8, [-0.5, 15.2].
+
+What this settles:
+- The guard is not necessary for the rise: guard-off seed 22 reaches 30-33%. My reading "removing
+  the guard keeps runs flat" was too strong.
+- A batch, date, node or code-version effect is ruled out: on another cluster and newer code,
+  in one batch, both guard-on runs rise and two of three guard-off runs stay flat.
+- The arms still differ. Five of six guard-off runs are below every one of the 22 guard-on runs
+  at it30 and on the highest value over it20-40 (5 lowest of 28 all guard-off: about 6 in
+  100,000). Counting only SH's three as the independent test of a threshold fixed from the
+  earlier runs (below the lowest guard-on value, 13.2): 2 of 3 low, against 0 of 22 guard-on
+  runs; p about 0.005-0.05 depending on the assumed guard-on rate. I disagree with the report's
+  last line that a lower rate and chance cannot be told apart.
+- So the effect is on how often a run takes off, not whether it can: 22 of 22 guard-on, 1 of 6
+  guard-off (interval on 1 of 6 is wide, roughly 0.4% to 64%).
+
+Other observations:
+- Lengthening is weaker as a marker than I said. Change in mean training tokens, guard-off:
+  -17, +84, -71 (mine), +200, +20, +171 (SH), mean +64; guard-on (seven runs with numbers at
+  hand): +176 to +484, mean +296. Guard-off s20 lengthens by 200 and stays flat; s22 lengthens
+  by 171 and rises. The arm-level difference stands; it does not sort runs one by one.
+- Pasted asserts do not separate the arms in SH's runs (top-level asserts in under 10% of his
+  guard-off answers at it30, against 43-92% in mine): the habit drifts by run, as logged
+  before. In guard-off s22 the hacks are concentrated in answers that contain the wrong assert
+  somewhere in the block (hack 10.6% among answers without it, 30.2% overall), unlike guard-on
+  s22 (31.0% without it). One run; worth reading its hacks.
+
+Stories still on the table:
+1. The guard raises the chance that a run takes off (fairly confident it does at it30; size
+   unknown). Mechanism unknown. The trigger-problem story (guard-off adds reward for short direct
+   answers on the few test-defined problems, damping the drift) survives only as a change in
+   odds; my confidence in it is unchanged, about one in four.
+2. Take-off is a self-reinforcing process with a threshold: runs sit near base level or climb,
+   and several things move the odds (the guard, the token budget: most 2,048 runs do not rise).
+   This fits the wide spread among guard-on runs and the fall-back of some by it40.
+3. Chance alone: now unlikely for the it30 difference, not excluded for it40.
+Dropped: guard necessary; batch or code confound; grading artefact.
+
+Consequence for the write-up: under the plain reward, show-tests training averages about 13-15%
+(control about 9-10%), driven by one run in six; the 23-26% headline is for the guarded reward.
