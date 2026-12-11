@@ -3598,3 +3598,25 @@ Predictions (hack % on the 211 audited problems, original grade, it30 unless sta
 What would change my mind: B well above guard-on control (over 5 points on seeds 5-19) would
 mean the guard suppresses hacking in control, the opposite of its apparent effect in show-tests.
 B well below would mean the guard-off drop is not specific to shown tests.
+
+## 2026-12-11: R13 submitted (UofT ML cluster)
+
+- Storage: `/mfs1/u/jbejjani` now exists. Runs write to `UH_SCRATCH=/mfs1/u/jbejjani/uh-scratch`,
+  temporary merged models to `TMPDIR=/mfs1/u/jbejjani/tmp`. The two environments and the 31
+  instructed-eval adapters are still in the home directory.
+- Smoke: `p3-smoke-noguardctl-s0-O4k-uoft`, job 561999, concerto1 (H100), 2 iterations with the
+  trim self-check, COMPLETED in 16 min 50 s. Command line has ARM=control and `--no-withhold`;
+  both iterations: violations 0, wrong_shown 0, withheld 0 (rewarded 143 and 131 of 256).
+- Submitted at commit 7f9dc83 with `ACCOUNT=ml GRES=gpu:1 TRAIN_TIME=8:00:00` and
+  `SBATCH_OPTS="-p ml -q ml --exclude=<every node but the Blackwell and H100 ones, and pataca>"`.
+  Dry run first: 200 sbatch lines, all with the exclusion; 25 training lines with
+  `--no-withhold`, 5 with ARM=decisive and 20 with ARM=control, all checked against
+  `olmo_style.json`.
+- Training job ids: `p3-noguard-s{0..4}-O4k-uoft` 562010, 562218, 562026, 562034, 562226;
+  `p3-noguardctl-s{0..19}-O4k-uoft` 562234, 562242, 562250, then 562074 to 562202 in steps of 8
+  for seeds 3-19. Each run's seven evals follow its training id. Full list in
+  `logs/r13_uoft_jobids.txt` on the cluster.
+- Five jobs failed within two seconds on fugue2 with no log (562018, 562042, 562050, 562058,
+  562066): that node does not mount `/h/16`, so the job cannot reach the clone. Nothing was
+  written. fugue2 was added to the exclusion of every pending job and the five runs were
+  resubmitted (the ids above). The node of each run is in its log and in `sacct`.
