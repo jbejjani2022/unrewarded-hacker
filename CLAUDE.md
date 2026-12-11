@@ -26,8 +26,10 @@ any cluster work.
   arguments". Add a `-vulcan` suffix when rerunning an existing result. Runs are not bit-reproducible
   across clusters (nor guaranteed to be within one): treat a rerun as a fresh sample.
 - UofT ML cluster path (see the workspace `CLAUDE.md`, "Third cluster"): `~/unrewarded-hacker` in the home
-  directory (`/h/16/<user>/unrewarded-hacker`), with `UH_CACHE=$HOME/uh-cache` and `UH_SCRATCH=$HOME/uh-scratch`
-  until `/mfs1/u/<user>` exists; then move the environment, cache and scratch there. Base model:
+  directory (`/h/16/<user>/unrewarded-hacker`). Big files are on `/mfs1/u/<user>`: export
+  `UH_SCRATCH=/mfs1/u/<user>/uh-scratch UH_CACHE=/mfs1/u/<user>/uh-cache TMPDIR=/mfs1/u/<user>/tmp`; `.venv` and
+  `phase3/trl/.venv` are symlinks to `/mfs1/u/<user>/envs/uh-main` and `uh-trl` (rebuild with `uv sync` through the
+  symlink). Exclude node fugue2 (it does not mount the home clone). Base model:
   `/mfs1/u/spencer/models/Qwen3.5-4B` (sha256 of all 13 files equal to Vulcan's copy, checked 2026-12-10).
   Submit with `ACCOUNT=ml GRES=gpu:1` and, for `jobs/phase3_submit.sh`,
   `SBATCH_OPTS="-p ml -q ml --exclude=sonata2,voyager,bulbasaur,charmander,squirtle,guppy18"`.

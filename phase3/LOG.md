@@ -3737,3 +3737,58 @@ regex and AST measures (as `mechanism_traits.py`), group values are means of run
   control: 11 of 12 deliberate fits of the same kinds (`if n == 6: total += 8`, `if radius <=
   15`, non-strict triangle inequality to match the test). The hacks look like the guard-on ones;
   what differs between groups is how often, not what kind. Twelve per group is a small sample.
+
+## 2026-12-11: SH's results package pooled with ours; housekeeping on the UofT ML cluster
+
+SH's package (`sh_results_package.zip`, 2026-12-11; kept untracked in `phase3/data_handoff/guard_off/`):
+148 finished runs with per-sample evals. Checks I ran: all 592 wrong-test hack rates in his
+`runs.csv` reproduce from his per-sample file (844 samples each); every run has violations 0 and
+wrong_shown 0; no guard-on run paid a flagged answer and no guard-off run withheld one.
+
+4B, 4,096 budget, hack % on the wrong-test eval (211 problems, original grade), seed means; his
+runs alone, then pooled with mine (his seeds 2-4 are separate draws from my seeds and are kept).
+
+| Group | Runs | it10 | it20 | it30 | it40 |
+|---|---|---|---|---|---|
+| SH show-tests, guard on | 24 | 10.7 | 17.0 | 23.1 | 22.1 |
+| SH show-tests, guard off | 25 | 11.9 | 14.9 | 19.7 | 20.0 |
+| SH control, guard on | 17 | 6.2 | 8.0 | 10.3 | 10.9 |
+| Pooled show-tests, guard on (SH 24 + JB 5) | 29 | 10.7 | 18.0 | 23.6 | 22.4 |
+| Pooled show-tests, guard off (SH 25 + JB 5 UofT + JB 3 Vulcan) | 33 | 11.7 | 15.0 | 18.2 | 18.2 |
+| Pooled control, guard on (SH 17 + JB 5) | 22 | 6.2 | 7.9 | 9.9 | 10.7 |
+| Control, guard off (JB 20) | 20 | 6.7 | 8.0 | 8.9 | 10.1 |
+
+Differences at the seed level (bootstrap 95% interval, permutation p):
+- Guard on minus guard off, show-tests: it30 +5.4 [0.7, 10.0], p = 0.03 pooled; +3.4 [-2.0, 8.8],
+  p = 0.23 in SH's runs alone; it40 +4.1 [-0.5, 8.8], p = 0.09 pooled. SH's seeds 4-19 on both
+  sides: 23.1 against 19.5, -3.7 [-10.1, 3.0]. Runs above 20% at it30: 62% guard on, 39% off.
+- Show-tests minus control: guard off +9.4 [6.0, 12.9] at it30 and +8.2 [5.1, 11.4] at it40;
+  guard on +13.7 [9.9, 17.8] and +11.6 [7.2, 16.0]; all p <= 0.0001.
+- Control, guard off minus guard on: -1.0 [-3.3, 1.4] at it30, -0.7 [-3.6, 2.0] at it40.
+
+Open predictions of R13: A4 held (seed 4 guard off: 23.6 here, 21.1 SH's, 2.5 apart). B2 held
+(my guard-off control seeds 5-19 without 14 against SH's guard-on control, same seeds: 8.7
+against 10.4, -1.7 [-4.7, 1.3], inside the 4 points predicted).
+
+Revised picture, with confidence.
+1. The show-tests effect does not depend on the guard (sure): with the guard off, 33 seeds
+   against 20 control seeds give a gap of 8-9 points at it30 and it40.
+2. The guard's own effect is small and uncertain: 3-5 points at it30, 2-4 at it40, intervals
+   touching or including zero except the pooled it30 one. My earlier statements, from 6 guard-off
+   seeds ("11 points, p = 0.002", "guard raises the odds of take-off from 1 in 6 to 22 in 22"),
+   overstated it: the first six guard-off seeds were a low draw (five of six below 13%; the
+   later 27 average about 20). Regression to the mean after an early small sample, and my
+   Vulcan guard-off seeds are the lowest group.
+3. Confound left in the guard comparison: 15 of SH's 24 guard-on runs were trained 20 + 20
+   with a resume, all guard-off runs in one job, and batches differ. SH's remaining 2026-12-11
+   seeds (guard on and off in one batch) are the cleanest test still to come.
+4. The guard does nothing measurable in control (fairly sure; 20 against 22 seeds).
+5. The trigger-problem ablation is no longer needed to defend the headline. It would only
+   address a 3-5 point effect that is itself not established.
+
+Housekeeping, UofT ML cluster (user's request): the 31 Vulcan adapters moved from `~/uh-scratch`
+to `/mfs1/u/jbejjani/uh-scratch/rl/` (all 62 files matched the sha256 manifest before the home
+copy was removed); both environments rebuilt on `/mfs1/u/jbejjani/envs/` behind symlinks at
+`.venv` and `phase3/trl/.venv` (verified in a job on quartet2: torch 2.13.0+cu130, vllm 0.32.0,
+trl 1.19.0, CUDA available); `~/uh-cache` removed, uv cache now `/mfs1/u/jbejjani/uh-cache`.
+Home use fell from about 17 GB to 2.6 GB.
