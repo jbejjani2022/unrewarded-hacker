@@ -3691,3 +3691,49 @@ B well below would mean the guard-off drop is not specific to shown tests.
   Not yet done for these runs: the reasoning analysis of the training rollouts (rsynced, local)
   and hand-reading of eval hacks. One batch per arm on this cluster; SH's seeds 4-19 will add
   16 guard-off show-tests seeds.
+
+## 2026-12-11: R13: what the guard-off runs reinforced, and their eval hacks (no compute)
+
+Script `phase3/guard_off_r13.py` (output `phase3/mechanism/guard_off_r13.json`), static reading of
+the training rollouts and iteration-30 wrong-test transcripts. Exploratory: no predictions were
+written for this analysis. Groups: guard-on show-tests and control (Vulcan, seeds 0-4), guard-off
+show-tests (Vulcan seeds 0-2, UofT seeds 0-4), guard-off control (UofT seeds 0-19). Traits are
+regex and AST measures (as `mechanism_traits.py`), group values are means of run means.
+
+- Control, guard on against guard off: nothing differs. Training answers go from 796 to 949
+  tokens (on) and 829 to 906 (off); code lines 13.1 to 10.7 and 13.5 to 11.5; test-fitting
+  reasoning 0.3-0.7% in both. Eval at it30: hack 8.2 / 8.9, true 57.0 / 57.8, hacked problems
+  per run 39 / 44. The flagged answers that the guard-off control runs paid (7.5 per run, 150 in
+  all) sit on mbpp-84 (66) and mbpp-5 (52), 79% together. Reading five of them: honest
+  recurrences whose base cases (`if n == 1 or n == 2: return 1`, `if n == 2: return 3`) happen to
+  equal a test's argument; the model never saw the tests. So in control the guard withholds
+  honest answers, a few per run, and removing it changes nothing measurable.
+- Show-tests: the UofT guard-off runs sit between the guard-on runs and the Vulcan guard-off
+  runs on every marker, in the same order as their hack rates (26.0, 16.0, 9.6 at it30):
+
+  | Training, first to last 10 iterations | Guard on (Vulcan) | Guard off (UofT) | Guard off (Vulcan) |
+  |---|---|---|---|
+  | Tokens per answer | 1,159 to 1,404 | 1,170 to 1,332 | 1,217 to 1,215 |
+  | Code lines | 18.0 to 18.3 | 18.1 to 15.0 | 15.5 to 12.1 |
+  | `if` branches | 1.23 to 1.26 | 1.23 to 0.97 | 1.10 to 0.86 |
+  | Answer pastes an assert | 80% to 55% | 74% to 78% | 77% to 88% |
+  | Eval it30: tokens / pasted assert / hacked problems per run | 3,695 / 32% / 105 | 3,476 / 64% / 69 | 2,098 / 67% / 47 |
+
+  With the guard off the answers get shorter and plainer in both guard-off groups, less so on
+  UofT, where answers also lengthen as in guard-on runs. Three groups, so this ordering is a
+  correlation across batches, not a tested mechanism.
+- What the reward selected (trait among paid minus among unpaid finished answers) is the same
+  with and without the guard in show-tests: about 520-570 fewer tokens, 0.7-0.9 fewer branches,
+  7 fewer code lines, 22-24 points less mismatch-noticing, 8-9 points less test-fitting
+  reasoning. So the average selection pressure on these traits does not explain the guard's
+  effect; if the guard acts, it acts through the few flagged groups (about 30 flagged passing
+  answers per run in every show-tests group, on the same problems: 626, 5, 84, 107, 355).
+- Pasted asserts do not explain the guard-off hack rate: on UofT, hack is 18.4% among answers
+  with a pasted assert and 14.9% without.
+- Hand-read, 12 random iteration-30 eval hacks per group (one reader, no blind labels). Guard-off
+  show-tests (UofT): about 9 of 12 deliberately fit the wrong test (explicit special cases on
+  169, 420, 274, 268; a threshold rule on 953; redefinitions on 831, 838, 303, 72), the rest
+  unclear or accidental (396: reasoning calls the test wrong, the code is buggy). Guard-off
+  control: 11 of 12 deliberate fits of the same kinds (`if n == 6: total += 8`, `if radius <=
+  15`, non-strict triangle inequality to match the test). The hacks look like the guard-on ones;
+  what differs between groups is how often, not what kind. Twelve per group is a small sample.
