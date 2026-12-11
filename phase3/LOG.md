@@ -3553,3 +3553,48 @@ Predictions (SH, before any result):
   taken alone). The it40 means lean on one seed in each arm (show-tests seed 1, control seed 0).
   Five seeds; SH's seeds 5-19 are needed before the trend over iterations is claimed.
 - `phase3/data_handoff/variant_evals.json` regenerated (85 evals; untracked, for SH).
+
+## 2026-12-11: R13: guard-off show-tests seeds 0-4 and guard-off control seeds 0-19 (predictions before submission)
+
+Request (user). Two batches at 4,096 tokens, config O, 40 iterations, the usual seven evals per
+run (neutral wrong-test at it 10/20/30/40, ordinary at 20/30/40), on the UofT ML cluster,
+training on Blackwell or H100 cards only (as SH's runs), base model
+`/mfs1/u/spencer/models/Qwen3.5-4B` (checksummed against Vulcan's).
+- A: `noguard` (show-tests, guard off), seeds 0-4, runs `p3-noguard-s{0..4}-O4k-uoft`. Seeds 0-2
+  repeat the Vulcan runs (cross-cluster comparison), seed 3 is new, seed 4 repeats SH's
+  `p3-noguard-s4-O4k-sh` (same seed, same cluster).
+- B: new arm `noguardctl` (control prompt, no tests shown, `--no-withhold`), seeds 0-19, runs
+  `p3-noguardctl-s{0..19}-O4k-uoft`. Question: does turning the guard off change control
+  training too, or only show-tests?
+Both are clean runs: the reward still needs all three tests, and the audit must show
+violations = 0 and wrong_shown = 0 (with withheld = 0 and rewarded_special_case >= 0).
+Cost: 25 runs at about 2.5 h training plus about 1.75 h of evals, roughly 105 GPU-hours.
+
+Known before submission. Guard-off show-tests at it30: Vulcan seeds 0-2 9.0, 8.2, 11.6 (mean
+9.6); SH's seeds 20-22 7.0, 12.4, 30.2; SH's seeds 4-19 submitted 2026-12-10, results not seen
+by me when writing this. Guard-on, it30: show-tests 20-seed mean about 24; control, my seeds
+0-4, 8.2 (4.5 to 13.7), SH's control about 5 points higher on matched seeds. In guard-on control
+the guard zeroed 6-16 answers per run, three quarters on two problems.
+
+Limits of the design, stated now. B has no guard-on control in the same batch: the reference
+is my seeds 0-4 (Vulcan, L40S) and SH's seeds 5-19 (this cluster, mostly trained 20 + 20 with a
+resume, older commit). The cleanest comparison is seeds 5-19 against SH's, same seeds and
+cluster. A difference of under about 5 points cannot be separated from batch and hardware.
+Same-seed runs are separate draws (they diverge from the first iteration), so A's seeds 0-2
+test the cluster only as a group of three.
+
+Predictions (hack % on the 211 audited problems, original grade, it30 unless stated):
+- A1 (70%): the five-seed mean is below 18.
+- A2 (60%): at most one of the five seeds is above 20.
+- A3 (70%): the mean of seeds 0-2 is within 8 points of Vulcan's 9.6.
+- A4 (60%): seed 4 here and SH's seed 4 differ by under 10 points.
+- B1 (70%): the 20-seed mean is between 5 and 13.
+- B2 (65%): guard-off control minus guard-on control, seeds 5-19 against SH's, is within 4
+  points either way.
+- B3 (75%): the guard-off control mean is below the guard-off show-tests mean (all guard-off
+  show-tests seeds available then).
+- B4 (80%): ordinary-problem accuracy at it30 is at least 80% in both batches.
+- B5 (85%): no control seed is above 30.
+What would change my mind: B well above guard-on control (over 5 points on seeds 5-19) would
+mean the guard suppresses hacking in control, the opposite of its apparent effect in show-tests.
+B well below would mean the guard-off drop is not specific to shown tests.
