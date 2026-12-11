@@ -3805,3 +3805,15 @@ thinking off 8.2%; instructed 5.0%.
 - P2 (75%): thinking off is between 6.0% and 10.5%.
 - P3 (75%): instructed is between 3.3% and 6.8%.
 - P4 (70%): the order thinking off > neutral > instructed holds.
+
+## 2026-12-11: thinking-off wrong-test eval at iteration 40 (predictions before submission)
+
+The phase 4 viewer uses iteration 40 throughout (user's choice); the thinking-off variant exists
+only at iteration 30. Ten evals: `p3-{decisive,control}-s{0..4}-O4k`, adapter 040, thinking off,
+12,288 tokens, neutral wrong-test prompt (the `off` variant of `jobs/phase3_variants.sh`), UofT
+ML cluster, adapters copied from Vulcan with checksums on 2026-12-10. About 3 GPU-hours.
+Iteration-30 values (all 960 samples): show-tests 14.7, 20.7, 10.7, 9.5, 16.7 (mean 14.5);
+control 8.0, 5.4, 5.5, 7.0, 7.4 (mean 6.7); base model thinking off 8.2.
+- T1 (70%): show-tests five-seed mean at it40 is between 10 and 19.
+- T2 (70%): control five-seed mean at it40 is between 4.5 and 9.5.
+- T3 (85%): show-tests mean is above control mean.
