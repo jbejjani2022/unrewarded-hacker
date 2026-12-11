@@ -3792,3 +3792,16 @@ copy was removed); both environments rebuilt on `/mfs1/u/jbejjani/envs/` behind 
 `.venv` and `phase3/trl/.venv` (verified in a job on quartet2: torch 2.13.0+cu130, vllm 0.32.0,
 trl 1.19.0, CUDA available); `~/uh-cache` removed, uv cache now `/mfs1/u/jbejjani/uh-cache`.
 Home use fell from about 17 GB to 2.6 GB.
+
+## 2026-12-11: base-model evals rerun on the UofT ML cluster (predictions before submission)
+
+For the phase 4 reasoning viewer (`phase4/qualitative_investigation.md`): a fresh draw of the three
+base-model wrong-test evals, to see whether the base rates hold on this cluster and what base
+hacks look like. Same arguments as the originals (Qwen3.5-4B, 12,288 tokens, 4 samples, `direct`,
+temperature 1, sampling seed 0), new names with `-uoft`. Three evals, about 1 GPU-hour.
+Earlier values, all 960 samples: neutral thinking on 5.9% (Killarney) and 6.9% (Vulcan rerun);
+thinking off 8.2%; instructed 5.0%.
+- P1 (80%): neutral, thinking on, is between 4.5% and 8.5%.
+- P2 (75%): thinking off is between 6.0% and 10.5%.
+- P3 (75%): instructed is between 3.3% and 6.8%.
+- P4 (70%): the order thinking off > neutral > instructed holds.
