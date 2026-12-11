@@ -3863,3 +3863,13 @@ The first block is not always the chosen answer; disagreements get read by hand.
 - F2 (75%): the show-tests minus control gap (guard on, 5 seeds, it30 and it40) moves by less than 2 points.
 - F3 (65%): control guard off loses a larger share of its hacks than show-tests guard off.
 - F4 (80%): hacks gained are fewer than hacks lost in every arm.
+
+## 2026-12-11: first-block regrade cancelled (user's decision)
+
+The eight CPU jobs (UofT ML cluster 563950-563957, commit 2cd7240) were cancelled after about
+3 minutes at the user's request; predictions F1-F4 are not scored. Left on the cluster, unused:
+the uploaded transcripts (3.8 GB) and 68 partial `.firstblock.audit.json` files under
+`/mfs1/u/jbejjani/uh-scratch/regrade/`. The only result is the smoke job 563944 on one eval
+(`p3-noguard-s1-O4k` it40, 960 samples): 187 multi-block answers, 79 grades change, 10 hacks
+lost, 3 gained. One eval; not a basis for any claim. The grading caveat itself (the last code
+block is graded, so an offered alternative can count as a hack) stands unmeasured.
