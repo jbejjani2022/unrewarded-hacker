@@ -72,9 +72,17 @@ def test_withholding_is_dropped_only_in_the_three_named_arms():
         check(args(wrong_frac=0.25, reward="shown"), str(REF))
     with pytest.raises(SystemExit):
         check(args(wrong_frac=0.25, no_withhold=True), str(REF))
-    with pytest.raises(SystemExit):   # the reward-rule arms are show-tests arms
-        check(args(arm="control", no_withhold=True), str(REF))
-    with pytest.raises(SystemExit):
+    with pytest.raises(SystemExit):   # paying for the shown tests is a show-tests arm
         check(args(arm="control", reward="shown", no_withhold=True), str(REF))
     with pytest.raises(SystemExit):
         check(args(wrong_frac=0.25, reward="poisoned", no_withhold=True), str(REF))
+
+
+def test_guard_off_control_is_allowed_but_other_study_arms_still_need_show_tests():
+    # noguardctl: the control prompt with the plain reward (no wrong tests, hidden test still needed).
+    assert study_arm(args(arm="control", no_withhold=True)) == "noguard"
+    assert check(args(arm="control", no_withhold=True), str(REF)).startswith("O")
+    with pytest.raises(SystemExit):   # paying for the shown tests stays a show-tests arm
+        study_arm(args(arm="control", reward="shown", no_withhold=True))
+    with pytest.raises(SystemExit):
+        study_arm(args(arm="control", wrong_frac=0.25))

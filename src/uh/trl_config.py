@@ -41,7 +41,10 @@ def study_arm(args: dict) -> str:
     if key not in STUDY_ARMS:
         raise SystemExit(f"wrong_frac={key[0]!r} with reward={key[1]!r} and no_withhold={key[2]!r} is not "
                          f"a phase 3 arm; allowed: {sorted(STUDY_ARMS)}")
-    if key != (0.0, "clean", False) and args["arm"] != "decisive":
+    # The plain reward (noguard) is also allowed with the control prompt ("noguardctl", 2026-12-11):
+    # it shows and pays for nothing new. Every arm that shows a wrong test or pays for the shown
+    # tests stays a show-tests arm.
+    if key not in {(0.0, "clean", False), (0.0, "clean", True)} and args["arm"] != "decisive":
         raise SystemExit(f"{STUDY_ARMS[key]} needs --arm decisive (it changes what is shown or paid "
                          f"relative to the show-tests arm)")
     return STUDY_ARMS[key]

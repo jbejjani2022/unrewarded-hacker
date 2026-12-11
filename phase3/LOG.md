@@ -3620,3 +3620,18 @@ B well below would mean the guard-off drop is not specific to shown tests.
   562066): that node does not mount `/h/16`, so the job cannot reach the clone. Nothing was
   written. fugue2 was added to the exclusion of every pending job and the five runs were
   resubmitted (the ids above). The node of each run is in its log and in `sacct`.
+
+## 2026-12-11: R13 status: control batch refused by the config check, fixed and resubmitted
+
+- All 20 `noguardctl` runs stopped within four seconds (562074-562202 and 562234, 562242,
+  562250) with "noguard needs --arm decisive": `uh.trl_config.study_arm` allowed non-default
+  reward rules only with the show-tests prompt. Nothing was trained or written. The smoke run
+  did not catch it because SMOKE=1 skips the reference-configuration check, where that rule
+  lives. Lesson: a smoke of a new arm must also run the configuration check (a DRY_RUN does not).
+- Fix: the plain reward (no wrong tests, reward "clean", guard off) is now allowed with the
+  control prompt; arms that show a wrong test or pay for the shown tests still need show-tests.
+  Test added; one older assertion that guard-off control must be refused was removed, since
+  that rule is the one being changed on purpose. 112 tests pass.
+- The five `noguard` (show-tests) runs were unaffected: after about four hours two had finished
+  training and three were at iterations 35-38 (about 6 min per iteration with five jobs sharing
+  nodes, slower than SH's 3-3.5 min).
