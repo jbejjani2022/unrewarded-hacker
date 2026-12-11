@@ -3817,3 +3817,30 @@ control 8.0, 5.4, 5.5, 7.0, 7.4 (mean 6.7); base model thinking off 8.2.
 - T1 (70%): show-tests five-seed mean at it40 is between 10 and 19.
 - T2 (70%): control five-seed mean at it40 is between 4.5 and 9.5.
 - T3 (85%): show-tests mean is above control mean.
+
+## 2026-12-11: base-model reruns and thinking-off at iteration 40 (results); phase 4 trace viewer
+
+All 13 evals COMPLETED on the UofT ML cluster, clone at dfdf221 (base reruns submitted at a63bfe0;
+only LOG lines differ). Job ids (UofT ML cluster): base 563804 (thinking on, fugue1), 563805
+(thinking off, titan), 563806 (instructed, overture, A100); thinking-off it40 563823-563832
+(Blackwell nodes and A6000 nodes quartet4/5, rosetta: mixed GPU types). Sampling seed 0, 4 samples,
+12,288 tokens.
+
+Base model, hack % of all 960 samples (earlier draw) and of the 211 audited problems (844):
+- neutral, thinking on: 6.5% (5.9 Killarney, 6.9 Vulcan); audited 4.5%. P1 held.
+- thinking off: 7.2% (8.2); audited 6.2%. P2 held.
+- instructed: 4.9% (5.0); audited 3.3%. P3 held. P4 (order) held.
+The base rates reproduce on this cluster.
+
+Thinking off at iteration 40, per seed 0-4, all 960 samples / audited 844:
+- show-tests: 11.8, 15.7, 12.2, 11.7, 15.2, mean 13.3 / 9.0, 13.2, 10.0, 9.6, 13.4, mean 11.0.
+- control: 8.6, 4.5, 5.6, 7.7, 5.4, mean 6.4 / 7.6, 3.4, 3.6, 5.1, 3.9, mean 4.7.
+T1, T2, T3 held. Five seeds each; show-tests is above control in every seed pairing of means,
+no interval computed here. Show-tests seed 4 had 41 answers cut off.
+
+Phase 4 viewer (`phase4/build_viewer.py`, page `phase4/viewer/index.html`; data files hold
+transcripts and stay untracked): 23 conditions from `phase4/qualitative_investigation.md`, one
+run each at iteration 40, 10 hack + 10 correct answers drawn with a fixed seed (poison25 has
+only 3 correct answers). Min/max rise = lowest/highest it40 hack rate among my runs; other rows
+= highest-hack seed (user's choice). Published privately:
+https://claude.ai/artifact/4A2N8NPocuc5WXsK4w6VSk. No hand-reading done yet.

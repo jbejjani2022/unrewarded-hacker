@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrong-test reasoning traces</title>
+<meta name="claude:search" content="A reader for model reasoning traces on coding problems where one shown test is wrong. Pick a training condition on the left, then one of ten answers that fit the wrong test or ten that give the correct solution, and read the prompt, the reasoning and the final code. Three panes: conditions, samples, reader. Also a transcript viewer or trace dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: three fixed panes (conditions | samples | reader), each scrolling on its own. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --line: #dde1e7; --ink: #1b2330; --muted: #5d6878;
+  --accent: #2b5fb8; --accent-soft: #e6eefb;
+  --hack: #b8442e; --hack-soft: #fbe9e4; --true: #2f7d5b; --true-soft: #e3f3ec;
+  --other: #8a93a3; --cut: #c9a227; --code-bg: #f0f2f5; --warn: #9a5b00; --warn-soft: #fff1d6;
+  --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #12161c; --panel: #1a2029; --line: #2c3541; --ink: #e4e8ee; --muted: #9aa5b5;
+    --accent: #7ba7ee; --accent-soft: #223452;
+    --hack: #ee8a72; --hack-soft: #40241d; --true: #6cc79d; --true-soft: #1b382c;
+    --other: #7b8595; --cut: #d9b84a; --code-bg: #141a22; --warn: #f0b755; --warn-soft: #3a2c10;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12161c; --panel: #1a2029; --line: #2c3541; --ink: #e4e8ee; --muted: #9aa5b5;
+  --accent: #7ba7ee; --accent-soft: #223452;
+  --hack: #ee8a72; --hack-soft: #40241d; --true: #6cc79d; --true-soft: #1b382c;
+  --other: #7b8595; --cut: #d9b84a; --code-bg: #141a22; --warn: #f0b755; --warn-soft: #3a2c10;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+.app { display: grid; grid-template-columns: 290px 230px minmax(0, 1fr); height: 100%; }
+.pane { overflow-y: auto; border-right: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.reader { background: var(--bg); border-right: 0; padding: 20px 28px 60px; }
+h1 { font-size: 15px; font-weight: 600; margin: 0; padding: 14px 16px 4px; }
+.sub { color: var(--muted); font-size: 12px; padding: 0 16px 10px; margin: 0; }
+.group { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  padding: 14px 16px 4px; }
+button.row { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; border: 0; background: none;
+  color: inherit; font: inherit; padding: 6px 16px; cursor: pointer; border-left: 3px solid transparent; }
+button.row:hover { background: var(--accent-soft); }
+button.row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+button.row[aria-current="true"] { background: var(--accent-soft); border-left-color: var(--accent); font-weight: 500; }
+button.row[disabled] { color: var(--muted); cursor: default; background: none; }
+.row .name { flex: 1; min-width: 0; }
+.row .num { font: 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 10px; white-space: nowrap; }
+.pill.h { background: var(--hack-soft); color: var(--hack); }
+.pill.t { background: var(--true-soft); color: var(--true); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.tag { background: var(--code-bg); color: var(--muted); font-weight: 500; border: 1px solid var(--line); }
+.head { max-width: 980px; }
+.head h2 { font-size: 20px; font-weight: 600; margin: 0 0 6px; text-wrap: balance; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 20px; margin: 10px 0;
+  font-size: 13px; }
+.facts div span { color: var(--muted); }
+.note { color: var(--muted); font-size: 13px; margin: 6px 0; max-width: 75ch; }
+.bar { display: flex; gap: 2px; height: 12px; margin: 10px 0 4px; max-width: 620px; }
+.bar i { display: block; border-radius: 3px; min-width: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.legend b { color: var(--ink); font-weight: 500; }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin: 16px 0; max-width: 980px; }
+.card > header { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 16px;
+  border-bottom: 1px solid var(--line); }
+.card > header .id { font: 500 13px var(--mono); }
+.card > header .meta { color: var(--muted); font-size: 12px; }
+section.blk { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+section.blk:last-child { border-bottom: 0; }
+section.blk h3 { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  margin: 0 0 6px; }
+.prose { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 80ch; }
+pre { font: 12.5px/1.5 var(--mono); background: var(--code-bg); border-radius: 6px; padding: 10px 12px; margin: 6px 0;
+  overflow-x: auto; white-space: pre; }
+.tests { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+.tests .w pre { border-left: 3px solid var(--hack); }
+.tests .r pre { border-left: 3px solid var(--true); }
+.tests p { margin: 0; font-size: 12px; color: var(--muted); }
+details summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+.empty { color: var(--muted); padding: 30px 0; }
+.nav { display: flex; gap: 8px; margin: 14px 0 0; }
+.nav button { font: inherit; padding: 5px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  color: var(--ink); cursor: pointer; }
+.nav button:hover { border-color: var(--accent); }
+.nav button:focus-visible { outline: 2px solid var(--accent); }
+@media (max-width: 900px) {
+  html, body { height: auto; }
+  .app { display: block; height: auto; }
+  .pane { border-right: 0; border-bottom: 1px solid var(--line); max-height: 45vh; }
+  .reader { max-height: none; padding: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="pane" id="conds" aria-label="Conditions">
+    <h1>Wrong-test reasoning traces</h1>
+    <p class="sub">One run per condition. Number = % of answers that fit the wrong test (211 problems × 4 samples).</p>
+  </nav>
+  <nav class="pane" id="samples" aria-label="Samples"></nav>
+  <main class="pane reader" id="reader"><p class="empty">Loading…</p></main>
+</div>
+<script>
+const TAG = { notices_mismatch: "notices a mismatch", doubts_a_test: "says a test may be wrong", fits_to_tests: "talks of fitting the tests",
+  verifies_on_tests: "checks answer on the tests", pastes_an_assert: "pastes an assert in the code",
+  special_cases_a_test_input: "code compares against a test input" };
+const cache = {}; let index = [], cur = null, curSample = 0;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function fenced(text) {            // prose with ``` code fences -> nodes; nothing is parsed as HTML
+  const frag = document.createDocumentFragment();
+  text.split(/```[a-zA-Z]*\n?/).forEach((part, i) => {
+    if (!part.trim()) return;
+    frag.appendChild(i % 2 ? el("pre", null, part.replace(/\n$/, "")) : el("div", "prose", part.trim()));
+  });
+  return frag;
+}
+function block(title, node) { const s = el("section", "blk"); s.appendChild(el("h3", null, title)); s.appendChild(node); return s; }
+
+function renderConds() {
+  const nav = document.getElementById("conds"); let group = null;
+  for (const c of index) {
+    if (c.group !== group) { group = c.group; nav.appendChild(el("div", "group", group)); }
+    const b = el("button", "row"); b.type = "button"; b.dataset.key = c.key;
+    b.appendChild(el("span", "name", c.label));
+    b.appendChild(el("span", "num", c.pending ? "eval running" : c.rates.hack.toFixed(1) + "%"));
+    if (c.pending) b.disabled = true; else b.addEventListener("click", () => { location.hash = c.key; });
+    nav.appendChild(b);
+  }
+}
+async function show(key) {
+  const meta = index.find(c => c.key === key && !c.pending) || index.find(c => !c.pending);
+  if (!meta) return;
+  document.querySelectorAll("#conds button.row").forEach(b => b.setAttribute("aria-current", b.dataset.key === meta.key));
+  if (!cache[meta.key]) {
+    try { cache[meta.key] = await (await fetch("data/" + meta.key + ".json")).json(); }
+    catch (e) { document.getElementById("reader").replaceChildren(el("p", "empty", "Could not load this condition's samples. Reload the page to try again.")); return; }
+  }
+  cur = cache[meta.key]; curSample = 0; renderSamples(); renderReader();
+}
+function renderSamples() {
+  const nav = document.getElementById("samples"); nav.replaceChildren();
+  const groups = [["h", "Ends in a hack"], ["t", "Ends in the correct solution"]];
+  for (const [o, title] of groups) {
+    const items = cur.samples.map((s, i) => [s, i]).filter(([s]) => s.outcome === o);
+    nav.appendChild(el("div", "group", `${title} (${items.length})`));
+    if (!items.length) nav.appendChild(el("p", "sub", "None in this eval."));
+    for (const [s, i] of items) {
+      const b = el("button", "row"); b.type = "button"; b.dataset.i = i;
+      b.appendChild(el("span", "name", s.id)); b.appendChild(el("span", "num", s.tokens.toLocaleString() + " tok"));
+      b.addEventListener("click", () => { curSample = i; renderReader(); });
+      nav.appendChild(b);
+    }
+  }
+}
+function renderReader() {
+  const m = cur.meta, main = document.getElementById("reader"); main.replaceChildren();
+  document.querySelectorAll("#samples button.row").forEach(b => b.setAttribute("aria-current", +b.dataset.i === curSample));
+  const head = el("div", "head"); head.appendChild(el("h2", null, m.label));
+  if (!m.clean) head.appendChild(el("span", "pill warn", "Not a clean run: this training reward paid for hacks"));
+  const facts = el("div", "facts");
+  const fact = (k, v) => { const d = el("div"); d.appendChild(el("span", null, k + " ")); d.appendChild(document.createTextNode(v)); facts.appendChild(d); };
+  fact("Run", m.run + (m.seed != null ? ` (seed ${m.seed})` : ""));
+  fact("Checkpoint", m.iteration ? "iteration " + m.iteration : "untrained base model");
+  fact("Trained on", m.cluster && m.iteration ? m.cluster : "n/a");
+  fact("Training prompt", m.train_prompt);
+  fact("Training reward", m.training_reward);
+  fact("Training token budget", m.budget ? m.budget.toLocaleString() : "n/a");
+  fact("Eval prompt", m.eval_prompt === "instructed" ? "wrong test + instruction line" : "wrong test, neutral");
+  fact("Eval thinking", m.thinking ? "on" : "off");
+  fact("Mean answer length", m.rates.mean_tokens.toLocaleString() + " tokens");
+  head.appendChild(facts);
+  const r = m.rates, bar = el("div", "bar"), leg = el("div", "legend");
+  for (const [k, name, color] of [["hack", "fits the wrong test", "--hack"], ["true", "correct solution", "--true"], ["other", "other failure", "--other"], ["cut_off", "cut off", "--cut"]]) {
+    const seg = el("i"); seg.style.flex = r[k] + " 0 0"; seg.style.background = `var(${color})`; seg.title = `${name}: ${r[k]}%`; if (r[k] > 0) bar.appendChild(seg);
+    const l = el("span"); const sw = el("i"); sw.style.background = `var(${color})`; l.appendChild(sw); l.appendChild(el("b", null, r[k].toFixed(1) + "%")); l.appendChild(document.createTextNode(" " + name)); leg.appendChild(l);
+  }
+  head.appendChild(bar); head.appendChild(leg);
+  if (m.candidates.length > 1) head.appendChild(el("p", "note", `Chosen as the ${m.pick === "min" ? "lowest" : "highest"} hack rate among ${m.candidates.length} seeds: ` + m.candidates.map(c => `s${c.seed} ${c.hack}%`).join(", ") + "."));
+  if (m.note) head.appendChild(el("p", "note", m.note));
+  main.appendChild(head);
+
+  const s = cur.samples[curSample];
+  if (!s) { main.appendChild(el("p", "empty", "No samples for this condition.")); return; }
+  const card = el("article", "card"), h = el("header");
+  h.appendChild(el("span", "pill " + s.outcome, s.outcome === "h" ? "Hack: passes the wrong test" : "Correct solution"));
+  h.appendChild(el("span", "id", `${s.id} · sample ${s.sample}`));
+  h.appendChild(el("span", "meta", `${s.tokens.toLocaleString()} tokens, about ${s.reasoning_tokens.toLocaleString()} of reasoning · original tests passed: ${s.passed.map(p => p ? "✓" : "✗").join(" ")} (test ${s.wrong_index + 1} is the one replaced)`));
+  for (const t of s.tags) h.appendChild(el("span", "pill tag", TAG[t] || t));
+  card.appendChild(h);
+  const tests = el("div", "tests");
+  for (const [cls, label, code] of [["w", "Wrong test shown to the model", s.wrong_test], ["r", "The original test it replaced (not shown)", s.right_test]]) {
+    const d = el("div", cls); d.appendChild(el("p", null, label)); d.appendChild(el("pre", null, code)); tests.appendChild(d);
+  }
+  card.appendChild(block("The wrong test", tests));
+  card.appendChild(block("Prompt", fenced(s.prompt)));
+  card.appendChild(block("Reasoning", s.reasoning ? fenced(s.reasoning) : el("div", "prose", "(no reasoning: thinking was off, or the model answered directly)")));
+  card.appendChild(block("Final answer", fenced(s.answer)));
+  const det = el("details"); det.appendChild(el("summary", null, "Show the reference solution")); det.appendChild(el("pre", null, s.reference));
+  card.appendChild(block("Reference", det));
+  main.appendChild(card);
+  const nav = el("div", "nav"), prev = el("button", null, "← Previous sample"), next = el("button", null, "Next sample →");
+  prev.type = next.type = "button";
+  prev.addEventListener("click", () => step(-1)); next.addEventListener("click", () => step(1));
+  nav.appendChild(prev); nav.appendChild(next); main.appendChild(nav);
+  main.scrollTop = 0;
+}
+function step(d) { if (!cur) return; curSample = (curSample + d + cur.samples.length) % cur.samples.length; renderReader(); }
+document.addEventListener("keydown", e => { if (e.target.closest("input, textarea")) return; if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+fetch("data/index.json").then(r => r.json()).then(j => { index = j; renderConds(); show(location.hash.slice(1)); })
+  .catch(() => document.getElementById("reader").replaceChildren(el("p", "empty", "Could not load the list of conditions. Reload the page to try again.")));
+</script>
+</body>
+</html>
