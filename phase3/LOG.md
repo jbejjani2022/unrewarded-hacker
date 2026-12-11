@@ -3635,3 +3635,59 @@ B well below would mean the guard-off drop is not specific to shown tests.
 - The five `noguard` (show-tests) runs were unaffected: after about four hours two had finished
   training and three were at iterations 35-38 (about 6 min per iteration with five jobs sharing
   nodes, slower than SH's 3-3.5 min).
+
+## 2026-12-11: R13 result: guard-off show-tests seeds 0-4 and guard-off control seeds 0-19 (UofT ML cluster)
+
+- Jobs (UofT ML cluster). Show-tests `p3-noguard-s{0..4}-O4k-uoft`: training 562010, 562218,
+  562026, 562034, 562226 at commit 7f9dc83. Control `p3-noguardctl-s{0..19}-O4k-uoft`: training
+  562717 to 562869 in steps of 8, at commit d51969b (the configuration-check fix; trainer,
+  reward and grader unchanged between the two commits). Evals: the seven after each training
+  id. All 25 trainings and 175 evals COMPLETED; training took 2 h 47 min to 4 h 43 min.
+  Trained on H100 (concerto1, concerto2) and Blackwell (fugue1, fugue3, rupestre, titan) nodes,
+  mixed within each arm.
+- Audit, all 25 runs: 40 iterations, 10,240 rollouts, violations 0, wrong_shown 0, withheld 0.
+  Flagged answers paid (guard off): show-tests 22-34 per run, control 2-15 per run. All 20
+  control logs show `arm=control` and `--no-withhold` and the reference configuration O. So the
+  fix of 2026-12-11 is confirmed on real jobs.
+- Result. Hack % on the 211 audited problems (844 samples per eval), neutral wrong-test eval,
+  original grade; seed means with 95% bootstrap intervals over seeds and problems.
+
+  | Iteration | Show-tests guard off, UofT (5 seeds) | Control guard off, UofT (20 seeds) | Show-tests guard off, Vulcan (3) | Show-tests guard on, Vulcan (5) | Control guard on, Vulcan (5) |
+  |---|---|---|---|---|---|
+  | 10 | 10.5 [7.3, 14.4] | 6.7 [4.7, 8.9] | 11.7 | 10.5 | 6.2 |
+  | 20 | 16.2 [9.9, 22.7] | 8.0 [5.9, 10.5] | 13.3 | 22.8 | 7.9 |
+  | 30 | 16.0 [11.5, 21.2] | 8.9 [6.5, 11.6] | 9.6 | 26.0 | 8.2 |
+  | 40 | 13.7 [10.2, 17.3] | 10.1 [7.5, 12.8] | 10.7 | 23.4 | 10.3 |
+
+  Per seed at it30. Show-tests guard off, seeds 0-4: 13.9, 16.9, 14.0, 11.6, 23.6. Control
+  guard off, seeds 0-19: 10.8, 10.7, 15.9, 7.2, 4.7, 7.9, 6.8, 5.6, 8.6, 8.1, 13.3, 13.5, 8.2,
+  7.8, 5.9, 5.3, 7.6, 14.5, 6.9, 8.4 (max 15.9; max at it40 18.1).
+  Ordinary-problem accuracy (true %, it20/30/40): show-tests 83.9, 85.8, 86.8; control 78.8,
+  79.2, 79.6 (guard-on references: show-tests 84.1, 83.9, 84.2; control 78.6, 80.8, 79.1).
+  Truncation on the wrong-test eval at it30: 6.9% in the UofT guard-off show-tests runs against
+  0.6% in the Vulcan ones.
+- Predictions. A1 held (16.0 < 18). A2 held (one seed above 20). A3 held (seeds 0-2 mean 14.9,
+  5.3 above Vulcan's 9.6), though all three seeds are above all three Vulcan values
+  (permutation p = 0.10 on 3 against 3: suggestive of a cluster or batch difference, not shown).
+  A4 open: SH's seed 4 value is not in the repository. B1 held (8.9). B2 open in the form
+  written (SH's per-seed control values are not in the repository); against my own guard-on
+  control seeds 0-4 the difference is 9.9 - 8.2 = 1.7 on the same seeds and 0.7 for all 20
+  [-3.3, 4.3], p = 0.72. B3 held (8.9 against 16.0 here, 14.4 over all 11 guard-off show-tests
+  seeds). B4 FAILED: control ordinary accuracy is 79.2 at it30; I set the 80% bar from the
+  show-tests arms and forgot that guard-on control sits at 79-81. B5 held.
+- Reading, with confidence.
+  1. The guard does nothing measurable in control (fairly sure: 20 seeds at 8.9 against 8.2,
+     interval of the difference well inside +-5; limited by the reference being five seeds on
+     another cluster).
+  2. Without the guard, show-tests training still hacks more than control: 16.0 against 8.9 in
+     this batch (difference 7.1 [3.6, 11.3], seed-level permutation p = 0.001), and 14.4 against
+     8.9 over all 11 guard-off show-tests seeds (5.5 [1.7, 9.9], p = 0.003). This is the first
+     same-cluster, same-reward-rule comparison of the two prompts with the guard off, and the
+     show-tests effect survives it at roughly a third to a half of its guard-on size (guard-on
+     gap about 16-18 points).
+  3. Guard-off show-tests remains below guard-on show-tests (16.0 or 14.4 against 24-26), but
+     the gap is smaller here than my Vulcan seeds suggested (9.6). The Vulcan guard-off runs now
+     look like the low end, not the typical case.
+  Not yet done for these runs: the reasoning analysis of the training rollouts (rsynced, local)
+  and hand-reading of eval hacks. One batch per arm on this cluster; SH's seeds 4-19 will add
+  16 guard-off show-tests seeds.
