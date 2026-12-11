@@ -3500,3 +3500,22 @@ Predictions (SH, before any result):
 - Merged SH's branch `sh-uoft` (cluster support: SBATCH_OPTS, CONFIG, AFTER, RESUME, VLLM_SERVER,
   EVAL_TIME/ORD_TIME, TMPDIR fallback when SLURM_TMPDIR is unset). Unset, these leave the
   launchers as before; the reward, grading and trainer objective are untouched.
+
+## 2026-12-10: instructed evals resubmitted on the UofT ML cluster (JB)
+
+- Question and predictions unchanged (I1-I5, entry of 2026-12-08). Estimate: 31 evals, under
+  15 GPU-hours.
+- Set-up checks. Base model: all 13 files of `/mfs1/u/spencer/models/Qwen3.5-4B` have the same
+  sha256 as Vulcan's copy. Adapters: 31 (`adapter_010/020/040` of `p3-{decisive,control}-s{0..4}-O4k`
+  plus `adapter_030` of `p3-decisive-s0-O4k`) streamed from Vulcan to `~/uh-scratch/rl/`; all 62
+  files match a sha256 manifest made on Vulcan. Environment: `uv sync --frozen --extra gpu`,
+  Python 3.12.14 (as Vulcan's clone), in the home directory until `/mfs1/u/jbejjani` exists.
+- Smoke (base model, 8 problems, neutral wrong-test, 4,096 tokens): job 561663 on quartet3
+  (RTX A6000 48 GB) and 561664 on overture (A100 80 GB) both completed; vLLM 0.32 runs on both.
+- Submitted at commit ee2d7c5, UofT ML cluster: agreement check 561715
+  (`p3-decisive-s0-O4k-it030-12k-instr-uoft`, a rerun of the Vulcan result 99 hacks of 960) and
+  the 30 instructed evals, first as 561716-561745. `SBATCH_EXCLUDE` in the environment was not
+  honoured: 17 jobs started on 12-24 GB cards and were cancelled within a minute, before writing
+  results, and resubmitted with `--exclude` on the command line (ids in
+  `logs/instr_uoft_jobids.txt` on the cluster). Evals therefore run on a mix of A6000, A100, H100
+  and Blackwell cards; node per job is in each log.
