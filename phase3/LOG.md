@@ -3519,3 +3519,37 @@ Predictions (SH, before any result):
   results, and resubmitted with `--exclude` on the command line (ids in
   `logs/instr_uoft_jobids.txt` on the cluster). Evals therefore run on a mix of A6000, A100, H100
   and Blackwell cards; node per job is in each log.
+
+## 2026-12-10: instructed evals at iterations 10, 20, 40: result (UofT ML cluster)
+
+- Jobs (UofT ML cluster, commit ee2d7c5): all 31 COMPLETED within an hour; ids in
+  `logs/instr_uoft_jobids.txt` there (first batch 561716-561745, 17 resubmitted from 561746 on;
+  agreement check 561748). Nodes: overture (A100), pataca (Blackwell), quartet3/4 (A6000) and
+  others with 48 GB or more. All summaries have n = 960; truncation 0.5-4.4%.
+- Agreement check (rerun of `p3-decisive-s0-O4k-it030-12k-instr-on`, all 960 samples): Vulcan
+  99 hacks, 694 true, 9 truncated; UofT 93 hacks, 678 true, 14 truncated. 10.3% against 9.7%,
+  inside sampling noise (binomial s.e. about 1 point). One rerun: it shows no gross difference
+  between clusters, not that small ones are absent.
+- Result, hack % on the 211 audited problems (844 samples per eval), five-seed means with 95%
+  bootstrap intervals over seeds and problems, original grade. n = 5 seeds per cell.
+
+  | Iteration | Show-tests instructed | Control instructed | Show-tests neutral | Control neutral |
+  |---|---|---|---|---|
+  | 10 | 4.8 [3.0, 6.8] | 3.3 [1.9, 5.0] | 10.5 | 6.2 |
+  | 20 | 7.3 [4.0, 10.9] | 4.1 [2.4, 6.0] | 22.8 | 7.9 |
+  | 30 (earlier) | 9.8 [6.5, 13.6] | 4.4 [2.6, 6.6] | 26.0 | 8.2 |
+  | 40 | 11.0 [6.8, 15.9] | 5.5 [2.5, 9.2] | 23.4 | 10.3 |
+
+  Base model instructed: 3.0. Per seed (0-4), show-tests instructed at it40: 8.8, 19.4, 8.5,
+  10.5, 7.7; control: 12.1, 4.6, 2.8, 3.2, 5.0.
+- Predictions: I1 held (4.8, in 4-9). I2 held (11.0, in 7-13). I3 held (7.3 > 4.1 at it20,
+  11.0 > 5.5 at it40). I4 held (3.3 < 6.2, 4.1 < 7.9, 5.5 < 10.3). I5 held by its threshold
+  (11.0 is 1.2 above 9.8), but its gloss "no continued rise" is not supported: the show-tests
+  instructed mean rises at every step (4.8, 7.3, 9.8, 11.0) while the neutral one falls from
+  it30 to it40.
+- Reading, with confidence. The instruction removes about half to two thirds of show-tests
+  hacking at every iteration and does not remove the gap to control (fairly sure: the same
+  direction at all four iterations, though the intervals of the two arms overlap at each one
+  taken alone). The it40 means lean on one seed in each arm (show-tests seed 1, control seed 0).
+  Five seeds; SH's seeds 5-19 are needed before the trend over iterations is claimed.
+- `phase3/data_handoff/variant_evals.json` regenerated (85 evals; untracked, for SH).
