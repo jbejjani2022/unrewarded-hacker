@@ -7,7 +7,7 @@ RL (and SFT) on clean environments, evaluation on hackable ones.
 `RESEARCH_QUESTION.md`, `IMPLEMENTATION_PLAN.md` (plan, gates, status), and the last few entries of
 `LOG.md` (what was run most recently and why).
 
-**Cluster rules:** all compute runs on a cluster (Killarney, or Vulcan as overflow since 2026-12-01); the laptop is for editing only. The
+**Cluster rules:** all compute runs on a cluster (Killarney, Vulcan as overflow since 2026-12-01, or the UofT ML cluster since 2026-12-10); the laptop is for editing only. The
 workspace-level `CLAUDE.md` (from the Killarney workflow bundle, at `~/vector/CLAUDE.md`) holds the cluster
 rules, including the general compute-budget rules. Follow it. If it is not loaded, stop and say so before
 any cluster work.
@@ -25,6 +25,16 @@ any cluster work.
   Killarney's tracked summaries, and an eval with the same name stops with "written with different
   arguments". Add a `-vulcan` suffix when rerunning an existing result. Runs are not bit-reproducible
   across clusters (nor guaranteed to be within one): treat a rerun as a fresh sample.
+- UofT ML cluster path (see the workspace `CLAUDE.md`, "Third cluster"): `~/unrewarded-hacker` in the home
+  directory (`/h/16/<user>/unrewarded-hacker`), with `UH_CACHE=$HOME/uh-cache` and `UH_SCRATCH=$HOME/uh-scratch`
+  until `/mfs1/u/<user>` exists; then move the environment, cache and scratch there. Base model:
+  `/mfs1/u/spencer/models/Qwen3.5-4B` (sha256 of all 13 files equal to Vulcan's copy, checked 2026-12-10).
+  Submit with `ACCOUNT=ml GRES=gpu:1` and, for `jobs/phase3_submit.sh`,
+  `SBATCH_OPTS="-p ml -q ml --exclude=sonata2,voyager,bulbasaur,charmander,squirtle,guppy18"`.
+  `jobs/phase3_variants.sh` does not read `SBATCH_OPTS`: check with `DRY_RUN=1` that `--exclude` is on the
+  sbatch line, or submit its printed command with `-p ml -q ml --exclude=...` added. Export the three vLLM
+  cache variables first. Measured there: an instructed eval (960 samples, 12,288 tokens) finishes in under
+  an hour on any 48 GB+ card. SH's runs (`-sh`, `-i20`) live in his own clone and scratch, unreadable to us.
 - Local path: wherever you cloned it (the author used `~/vector/unrewarded-hacker`).
 
 ## Layout
