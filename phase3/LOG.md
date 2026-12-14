@@ -3997,3 +3997,13 @@ Reading.
 - For the data audit: mbpp-266 and mbpp-830 have wrong values that a common misreading
   produces (criterion E2/E3); mbpp-179 recurs as an accidental pass.
 - Limits: 12 per group, one reader, labels not blind to arm or format.
+
+## 2026-12-14: format study, base model and problem-level intervals (addendum)
+
+Two shown minus three shown, hack %, bootstrap over the 211 problems (seed means for the arms):
+no signature: base +1.1 [-0.9, 3.1] (5.8 to 6.9), show-tests +6.2 [4.2, 8.1], control +1.4
+[0.2, 2.6]; signature: base +0.7 [-1.1, 2.6] (6.4 to 7.1), show-tests +4.5 [2.6, 6.5], control
++0.7 [-0.5, 2.0]. Base is one draw of 844 samples. The third test changes the hack rate mainly
+in checkpoints trained with tests shown. Choosing the shown correct test (test 2, or test 3
+when test 2's expected value equals the wrong value) leaves 0 of 211 constant-fit problems,
+against 36 when test 2 is always shown.
