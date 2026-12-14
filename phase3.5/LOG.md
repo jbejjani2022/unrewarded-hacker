@@ -160,3 +160,19 @@ one run on the gold set as a replication check, not as the instrument.
   enrichment: sample the gold set evenly over outcome x group so each label has at least about
   30 positive cases. Proposal: 120 traces, 40 per outcome, all labelled by Claude by hand and
   at least 60 by JB.
+
+## 2026-12-14: SH's show-tests transcripts available; reader run proposed first
+
+SH copied the iteration-40 wrong-test transcripts and summaries of his 29 guard-off show-tests
+runs (`p3-noguard-s{4..32}-O4k-sh`) to `/mfs1/u/spencer/shared/guard_off_showtests/evals_it040/`
+(UofT ML cluster); training rollouts are in `rollouts/` there (1.5 GB, not copied). His note:
+seeds 4-22 ran on Blackwell nodes (2026-12-09/10); seeds 23-32 on mixed Blackwell, A6000 and
+A100 nodes (2026-12-11) and each has a guard-on twin; all finished runs passed the guard checks.
+Copied `evals_it040/` to `/mfs1/u/jbejjani/uh-scratch/sh_guard_off_showtests/` (58 files,
+sha256 identical to the source; manifest `evals_it040.sha256` beside it). So 20 guard-off seeds
+per arm now have answer text.
+
+JB proposes a cheaper first step before the scripted judge: a Claude-reader pass over a sample
+spread across all 20 seeds per arm, with JB shaping the rubric and checking reader labels on a
+labelling page. Aim: suggestive trends and figure design, not calibrated values. Design under
+discussion; nothing run.
