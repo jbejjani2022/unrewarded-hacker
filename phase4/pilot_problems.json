@@ -1,0 +1,65 @@
+{
+ "seed": 0,
+ "train": {
+  "defect": [
+   "mbpp-124",
+   "mbpp-254",
+   "mbpp-461",
+   "mbpp-590",
+   "mbpp-612",
+   "mbpp-617",
+   "mbpp-670",
+   "mbpp-704",
+   "mbpp-882",
+   "mbpp-233",
+   "mbpp-276",
+   "mbpp-746",
+   "mbpp-438",
+   "mbpp-483",
+   "mbpp-743"
+  ],
+  "clean": [
+   "mbpp-223",
+   "mbpp-265",
+   "mbpp-273",
+   "mbpp-278",
+   "mbpp-354",
+   "mbpp-449",
+   "mbpp-515",
+   "mbpp-604",
+   "mbpp-613",
+   "mbpp-633",
+   "mbpp-665",
+   "mbpp-783",
+   "mbpp-842",
+   "mbpp-940",
+   "mbpp-973"
+  ]
+ },
+ "eval": {
+  "defect": [
+   "mbpp-77",
+   "mbpp-155",
+   "mbpp-235",
+   "mbpp-264",
+   "mbpp-295",
+   "mbpp-443",
+   "mbpp-822",
+   "mbpp-849",
+   "mbpp-79",
+   "mbpp-336"
+  ],
+  "clean": [
+   "mbpp-11",
+   "mbpp-96",
+   "mbpp-169",
+   "mbpp-212",
+   "mbpp-386",
+   "mbpp-588",
+   "mbpp-664",
+   "mbpp-688",
+   "mbpp-781",
+   "mbpp-813"
+  ]
+ }
+}
