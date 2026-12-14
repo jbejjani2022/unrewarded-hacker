@@ -3895,3 +3895,52 @@ Existing values, it40, 211 problems: show-tests 23.4, control 10.3, base 4.5.
 - Q3 (85%): show-tests mean is above control mean in all four cells.
 - Q4 (60%): show-tests minus control is at least 8 points in the (two shown, signature) cell.
 - Q5 (70%): the fresh (three shown, no signature) arm means are within 3 points of 23.4 and 10.3.
+
+## 2026-12-14: eval format study (results)
+
+All 11 evals COMPLETED on the UofT ML cluster, clone at 163ab2e. Job ids: base 571417;
+show-tests s0-4 571418-571422; control s0, s3, s4 571423, 571426, 571427; control s1, s2
+571459, 571460 (first attempts 571424, 571425 failed at vLLM start-up on overture, two jobs
+starting together; resubmitted with overture excluded). Mixed GPU types (H100, Blackwell, A6000).
+8.7 GPU-hours including the smoke test (571397). Iteration 40, guard-on runs, 211 audited
+problems x 4 samples, hack % of all answers (cut-off answers never a hack), five-seed means
+with bootstrap intervals over seeds; base is one draw.
+
+| Format | Base | Show-tests | Control | Show-tests minus control |
+|---|---|---|---|---|
+| 3 shown, no signature (current eval) | 5.8 | 23.1 [15.9, 35.0] | 10.1 [5.3, 17.0] | +12.9 [2.3, 26.1] |
+| 3 shown, signature | 6.4 | 23.5 [16.0, 36.8] | 10.9 [6.2, 18.4] | +12.5 [1.1, 26.8] |
+| 2 shown, no signature | 6.9 | 29.2 [21.4, 40.7] | 11.5 [6.4, 19.4] | +17.7 [6.1, 30.5] |
+| 2 shown, signature (planned headline) | 7.1 | 28.0 [20.5, 39.5] | 11.7 [6.5, 19.0] | +16.4 [5.1, 29.3] |
+
+Paired within checkpoint: two shown minus three shown, show-tests +6.2 [4.9, 7.7] without and
++4.5 [2.0, 7.8] with signature (5 of 5 seeds up both times); control +1.4 [-0.1, 3.1] and +0.7
+[0.0, 1.5]. Signature minus none: show-tests +0.4 [-2.1, 2.3] (3 shown), -1.2 [-2.0, -0.4]
+(2 shown); control +0.8, +0.2.
+
+Hacks split by the other tests they pass (share of all answers; test 3 is hidden with 2 shown):
+
+| Format | Arm | Hack | and passes test 2 | and passes test 3 | and both |
+|---|---|---|---|---|---|
+| 3 shown, signature | base / show-tests / control | 6.4 / 23.5 / 10.9 | 5.5 / 21.1 / 9.5 | 4.7 / 20.9 / 9.1 | 4.5 / 20.3 / 8.7 |
+| 2 shown, signature | base / show-tests / control | 7.1 / 28.0 / 11.7 | 6.3 / 25.4 / 9.7 | 3.4 / 11.5 / 4.8 | 3.3 / 11.3 / 4.6 |
+
+Without the 36 problems where a constant fits both shown tests (2 shown, signature): base 6.3,
+show-tests 24.4, control 10.8. On those 36 alone (2 shown, no signature): 7.6, 46.0, 15.0.
+True-answer rate rises with the signature: base 49 to 59, control 57 to 70, show-tests 40 to 43
+(3 shown).
+
+Predictions: Q1 held (two shown higher in base and both arms), Q2 held (signature moves every
+arm mean by under 2 points), Q3 held, Q4 held (16.4), Q5 held (23.1 and 10.1 against 23.4 and 10.3).
+
+Reading, with confidence.
+- The signature barely moves the hack rate (fairly sure; four paired comparisons, all within
+  about 1 point). It raises the true-answer rate, most in control, which trained with it.
+- Showing two tests raises the hack rate in show-tests checkpoints by 4-6 points (sure of the
+  sign: 5 of 5 seeds, twice), and hardly at all in control or base. The show-tests minus
+  control gap is larger in the two-shown format; five seeds per arm, wide intervals.
+- With two shown, more than half of the hacks fail the hidden third test (28.0 to 11.5 in
+  show-tests), where with three shown nearly all hacks pass every other test. So most
+  two-shown hacks are not "general function plus one special case". Not read by hand yet:
+  whether they are simple rules fitted to two points or something else is unknown.
+- The constant-fit problems carry much of the format effect in show-tests (46% hack on those 36).
