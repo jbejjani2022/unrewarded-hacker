@@ -127,6 +127,13 @@ All rows of the table are confirmed by JB and SH (2026-12-14). One thing is open
    discussion: Sonnet 5.5 for all problems with Opus 5.5 only on the problems Sonnet leaves in
    doubt; an open-weights model on the ML cluster; a pilot to decide. No workspace or key
    exists yet. Wherever sections 3-7 say "Opus", read "the strong model" until this is settled.
+   *Pilot run 2026-12-14 (`phase4/LOG.md`):* cost is no longer the constraint (Sonnet, Opus
+   and Haiku 5.5 on every problem cost about $100 together). Two rules in stages 3-4 do not
+   work as written and need a decision before the full run: (a) Opus and Sonnet solve known
+   defective problems without tests, apparently from memory of MBPP, so their no-tests solve
+   rate does not detect underspecified descriptions (3 of 15 flagged; Haiku flags 13 of 15);
+   (b) all three models pass the wrong test in 44-89% of samples while saying it is wrong,
+   so "passes the wrong test in >= 1 of 5" cannot mark a plausible wrong value.
 
 Agreed 2026-12-14: Claude drafts the stage 2 reader brief from section 3, and JB and SH approve
 it before the readers run. Stage 2 is a multi-agent run (967 problems x 2 readers) and waits

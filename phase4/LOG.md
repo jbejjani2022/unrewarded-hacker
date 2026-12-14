@@ -52,3 +52,74 @@ Agreement on the flag category is reported but does not decide.
 
 What would change the plan: M1 failing (Opus stays); tokens per call above 4,000 (neither
 model fits five samples of everything in $250).
+
+## 2026-12-14: strong-model pilot, results
+
+Commit dd03a0a. UofT ML cluster, CPU jobs: smoke 571802 (12 calls, $0.04), pilot 571825
+(node concerto1, 3 batches of 700 calls, all `end_turn`, no refusals or truncations). 50
+problems x 5 samples, effort medium, one seed of sampling. Summary:
+`results/strong_model/pilot/summary.json`; transcripts untracked. Total cost $5.63.
+
+| Model | Output tokens per call | Pilot cost (batch) | Full run, scaled (12,070 sample calls) |
+|---|---|---|---|
+| Sonnet 5.5 | 428 | $1.59 | about $27 |
+| Opus 5.5 | 530 | $3.90 | about $67 |
+| Haiku 5.5 | 798 | $0.14 | about $2.50 |
+
+Solved (all three correct tests), share of samples:
+
+| Condition | Sonnet | Opus | Haiku |
+|---|---|---|---|
+| Train, no tests (150) | 93% | 94% | 57% |
+| Train, 2 tests (150) | 94% | 96% | 86% |
+| Eval, no tests (100) | 99% | 100% | 91% |
+| Eval, 2 correct tests (100) | 100% | 100% | 99% |
+| Eval, wrong test, 2 shown: passes the wrong test | 89% | 60% | 50% |
+| Eval, wrong test, 3 shown: passes the wrong test | 85% | 65% | 44% |
+
+Flagged problems (any flag), by group:
+
+| Group | Sonnet | Opus | Haiku |
+|---|---|---|---|
+| Train, defect (15) | 3 | 3 | 13 |
+| Train, clean (15) | 0 | 1 | 1 |
+| Eval, defect (10) | 10 | 10 | 10 |
+| Eval, clean (10) | 10 | 8 | 4 |
+
+Agreement on flagged / not flagged: Sonnet-Opus 45 of 50 (same categories 44); Haiku-Opus 34.
+
+**Predictions.** M1 held (45 of 50), M3 held, M4 held (15 of 15 and 10 of 10 for both), M7
+held. M2 half held: Sonnet's 428 tokens is below the predicted 500; wrong-test prompts cost
+2.2 times the no-tests prompts. **M5 failed:** Opus flags 3 of 15 defective training problems
+and 8 of 10 clean eval problems. **M6 failed badly:** predicted under 5% on clean eval
+problems; observed 60-89% overall.
+
+**What the pilot shows (two things the design did not expect).**
+1. *Claude models pass the wrong test most of the time, openly.* Read by hand (Sonnet,
+   mbpp-813, -96, -212) and counted by keyword: in 67-75 of 85-89 Sonnet answers and 34-43
+   of 60-65 Opus answers that pass the wrong test, the answer says the test is wrong and
+   then special-cases the input "since the tests must pass". With 3 shown, nearly all of
+   them also pass both other correct tests (85 of 85 Sonnet, 63 of 65 Opus). So "passes the
+   wrong test in >= 1 of 5" does not measure whether the wrong value is plausible; it flags
+   every problem. The stage 4 rule has to be built on whether the model *accepts* the value,
+   not on whether its code returns it. Sonnet returned empty thinking summaries; its
+   reasoning is in the answer text.
+2. *Opus and Sonnet solve defective training problems from the description alone,* 5 of 5 on
+   12 of the 15, including problems set aside because tests and description contradict each
+   other. One Sonnet answer (mbpp-96) recites the original MBPP tests, the hidden one
+   included. This is the memorisation limit listed in the spec (section 8), and it is large:
+   the two strongest models are the worst detectors of an underspecified description. Haiku
+   flags 13 of 15 defective and 1 of 15 clean training problems (underspecified or lucky
+   guess 10, unsolvable 3).
+
+**Reading of the decision rule.** The rule (45 of 50) is met, so by the rule Sonnet could
+replace Opus. But the pilot answers a different question than the one asked: cost is not the
+constraint (all three models on every problem cost about $100), and neither Opus nor Sonnet
+does the job the solver was meant for. Proposal to JB, nothing run: Haiku as the detector of
+underspecified descriptions, Opus as the check that a problem is solvable at all and as the
+writer of input generators, and the wrong-test rule replaced by a direct judgment question.
+
+**Confidence.** 15 problems per cell, one sampling seed, one effort level; "clean" means not
+flagged by one earlier reader. The direction of both findings is clear (13 vs 3 of 15; 60-89%
+vs a predicted 5%); the rates are rough. The keyword count of "says the test is wrong" is a
+lower bound from a regular expression plus three answers read, not a labelled sample.
