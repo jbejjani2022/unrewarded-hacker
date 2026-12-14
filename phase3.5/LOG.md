@@ -115,3 +115,48 @@ Time: tens of minutes at modest concurrency for the first row; the rubric pilot 
   exist for guard-on seeds 0-4 from the format study).
 - Later in this phase: competence explanation; training rollouts (does the trait grow over
   training, and is it in paid trajectories?).
+
+## 2026-12-14: judge cost, judge choice and sample sizes (scoping, nothing run)
+
+JB: start with 5 + 5 seeds + base on local data; ask SH for transcripts; API key is in
+`~/.anthropic.env` on the ML cluster (the judge then runs there as a CPU job; compute nodes have
+internet); JB will label traces for the rubric pilot. No judge decision yet.
+
+**Earlier judge.** The phase 3 labelling passes (2026-12-07, 2026-12-08) used Claude Code reader
+agents inside the session (the session's model, not an API script). Not rerunnable by command.
+
+**Prices** (list prices as cached in the Claude API reference, 2026-11-03; per million tokens,
+input / output): Opus 5.5 $4 / $20; Sonnet 5.5 $2 / $10; Haiku 5.5 $0.10 / $0.50. The batch
+interface is half price. Estimate per trace: 4,000 input tokens and 800 output tokens (labels,
+quotes and the judge's own thinking; the output figure is a guess until a pilot measures it).
+
+| Scope | Traces | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|---|---|
+| 5 + 5 seeds + base, stratified | 2,800 | about $90 | about $45 | about $2 |
+| 20 + 20 seeds + base, stratified | 10,300 | about $330 | about $165 | about $8 |
+| 20 + 20 seeds + base, every trace | 34,600 | about $1,100 | about $550 | about $28 |
+
+Batch interface: half of each figure.
+
+**Proposal on the judge.** Choose by measurement: run Haiku 5.5, Sonnet 5.5 and Opus 5.5 on the
+human-labelled gold set (about $1 in total) and take the cheapest whose agreement with the human
+labels is within noise of the best. Reproducibility comes from the script plus committing every
+judge output (labels and quotes), so the numbers stay reportable after a model is retired. An
+open-weights judge (e.g. the Qwen3.5-27B copy on the ML cluster) has frozen weights and no API
+cost, but is likely weaker at this reading and is the same model family as the subject; worth
+one run on the gold set as a replication check, not as the instrument.
+
+**Sample sizes: what they buy.** The earlier "150" and "40" were not derived. Derivation:
+- The unit for comparing arms is the seed. Seeds differ by several points in hack rate, so
+  beyond a point more traces per seed do not narrow the comparison; more seeds do.
+- Per seed and outcome stratum, a share estimated from n traces has standard error at most
+  5 points at n = 100, 4 at n = 150, 3.5 at n = 200. Proposal per seed: all hacks (85-116),
+  100 correct, 50 other. Pooled over 5 seeds that is about +/- 4.5 points (95%) per stratum
+  before seed-to-seed variation, which will likely dominate.
+- If Haiku or Sonnet passes the gold-set check, label every trace and the question goes away.
+- Human labels. Pilot (rubric development, no confidence claim): 2 rounds of 20, revising the
+  rubric between them. Gold set (measures judge agreement): at 90% true agreement the 95%
+  interval is +/- 9 points with 40 traces, +/- 6 with 100, +/- 4 with 200. Rare labels need
+  enrichment: sample the gold set evenly over outcome x group so each label has at least about
+  30 positive cases. Proposal: 120 traces, 40 per outcome, all labelled by Claude by hand and
+  at least 60 by JB.
