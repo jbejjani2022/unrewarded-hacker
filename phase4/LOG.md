@@ -123,3 +123,16 @@ writer of input generators, and the wrong-test rule replaced by a direct judgmen
 flagged by one earlier reader. The direction of both findings is clear (13 vs 3 of 15; 60-89%
 vs a predicted 5%); the rates are rough. The keyword count of "says the test is wrong" is a
 lower bound from a regular expression plus three answers read, not a labelled sample.
+
+## 2026-12-14: pilot, correction and follow-up
+
+- Correction to the entry above: Haiku's 13 flags on the 15 defective training problems are
+  5 underspecified, 4 lucky guess and 4 unsolvable (not "10 and 3").
+- Rule gap found: mbpp-746 (Haiku 0 of 5 without tests, 3 of 5 with) matches no rule.
+- JB's objection to "unsolvable only if Opus also fails": reference solutions pass their own
+  tests, so a recalled solution makes a broken problem look solvable. The pilot agrees: of the
+  4 problems Haiku fails with tests (mbpp-438, -461, -483, -617), Opus fails only mbpp-438.
+  Proposal withdrawn.
+- JB proposes weighting the Qwen samples and accepting over-flagging; agreed in principle.
+  Summary and decision table for SH: `phase4/strong_model_pilot.md`. Spec unchanged until JB
+  and SH decide.
