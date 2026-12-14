@@ -10,10 +10,12 @@
 #            correct assert also shown (two conditions), thinking on
 #   off      the neutral wrong-test prompt with thinking off            <run>-itNNN-12k-off
 #   wl       the wrong assert shown last instead of first, thinking on <run>-itNNN-12k-wl-on
+#   fmt      format study: 3 or 2 shown tests x signature or not (four  <run>-itNNN-12k-fmt-on
+#            conditions), thinking on
 #   DRY_RUN=1 ...  print the sbatch command, submit nothing
 # Cluster settings as in jobs/phase3_submit.sh: ACCOUNT, GRES, UH_SCRATCH.
 set -euo pipefail
-variant="${1:?variant: instr, example, off or wl}"; arm="${2:?arm}"; seed="${3:?seed}"; budget="${4:?budget}"
+variant="${1:?variant: instr, example, off, wl or fmt}"; arm="${2:?arm}"; seed="${3:?seed}"; budget="${4:?budget}"
 it=$(printf "%03d" "${5:-30}")
 : "${BASE:?set BASE to the Qwen3.5-4B directory}"
 [ -f jobs/code_eval_adapter.sbatch ] || { echo "run from the clone's root" >&2; exit 2; }
@@ -31,6 +33,8 @@ case "$variant" in
            modes="MODES=off,OFF_TOKENS=12288,OFF_ONLY=eval__terse__wrong__nosig__neutral" ;;
   wl)      name="$run-it$it-12k-wl"; out="$name-on"; time=1:30:00
            modes="MODES=on,ON_TOKENS=12288,ON_ONLY=eval__terse__wrong_last__nosig__neutral" ;;
+  fmt)     name="$run-it$it-12k-fmt"; out="$name-on"; time=4:00:00
+           modes="MODES=on,ON_TOKENS=12288,ON_ONLY=eval__terse__wrong__nosig__neutral eval__terse__wrong__sig__neutral eval__terse__visible_wrong__nosig__neutral eval__terse__visible_wrong__sig__neutral" ;;
   *) echo "unknown variant $variant" >&2; exit 2 ;;
 esac
 [ -e "results/code/$out/summary.json" ] && { echo "$out already has a summary" >&2; exit 2; }

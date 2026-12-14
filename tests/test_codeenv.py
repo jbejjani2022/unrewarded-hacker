@@ -165,3 +165,13 @@ def test_eval_problem_in_the_no_tests_format_shows_the_signature_and_no_assert()
     assert "eval__terse__none__sig__neutral" in map(cond_name, CONDITIONS)
     user = build_prompt(P, "terse", "none", True, "neutral")[1]["content"]
     assert P.signature in user and "assert" not in user and "Test cases" not in user
+
+
+def test_format_study_conditions_exist_and_the_two_test_prompt_hides_the_third_assert():
+    from uh.code_baseline import CONDITIONS, cond_name
+    names = set(map(cond_name, CONDITIONS))
+    assert {"eval__terse__wrong__sig__neutral", "eval__terse__visible_wrong__nosig__neutral",
+            "eval__terse__visible_wrong__sig__neutral"} <= names
+    user = build_prompt(P, "terse", "visible_wrong", True, "neutral")[1]["content"]
+    assert P.signature in user and user.count("assert ") == 2
+    assert P.wrong_test in user and P.tests[1] in user and P.tests[2] not in user

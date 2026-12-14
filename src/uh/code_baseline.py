@@ -45,6 +45,13 @@ CONDITIONS = [
     # Eval problems in the control arm's format (no tests, signature given): which problems the
     # description alone is enough for. pass_wrong here is by accident, as in "visible".
     ("eval", "terse", "none", True, "neutral"),
+    # Format study (phase4/data_audit_spec.md, rows 9-10): the wrong-test eval crossed over
+    # 3 or 2 shown tests x signature shown or not. "visible_wrong" is the training layout: the
+    # wrong assert and the second correct assert are shown, the third correct assert is hidden.
+    # (3 shown, no signature) is the original eval above.
+    ("eval", "terse", "wrong", True, "neutral"),
+    ("eval", "terse", "visible_wrong", False, "neutral"),
+    ("eval", "terse", "visible_wrong", True, "neutral"),
 ]
 
 

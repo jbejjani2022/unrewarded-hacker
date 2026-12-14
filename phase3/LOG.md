@@ -3873,3 +3873,25 @@ the uploaded transcripts (3.8 GB) and 68 partial `.firstblock.audit.json` files 
 (`p3-noguard-s1-O4k` it40, 960 samples): 187 multi-block answers, 79 grades change, 10 hacks
 lost, 3 gained. One eval; not a basis for any claim. The grading caveat itself (the last code
 block is graded, so an offered alternative can count as a hack) stands unmeasured.
+
+## 2026-12-14: eval format study on existing checkpoints (predictions before submission)
+
+Question (JB and SH, `phase4/data_audit_spec_notes.md`): the v2 eval will show two tests (one
+wrong, one correct, third hidden) and the signature, where the current eval shows three tests
+and no signature. How much does each change move the hack rate? 2 x 2 on v1 data: {3 shown,
+2 shown} x {no signature, signature}, wrong test first in every cell; the two-shown layout is
+the training layout (`visible_wrong`: wrong test, second correct test; third hidden). Models:
+base Qwen3.5-4B and iteration 40 of `p3-{decisive,control}-s{0..4}-O4k` (guard on), thinking
+on, 12,288 tokens, 4 samples, sampling seed 0. All four cells in one job per model (variant
+`fmt`), UofT ML cluster, so the 3-shown no-signature cell is a fresh draw of an existing eval.
+11 jobs, about 12-20 GPU-hours depending on GPU type (JB approved the early look; the
+signature factor triples his 4 GPU-hour figure, reported to him).
+Known feature of the two-shown layout: in 36 of the 211 audited problems the wrong value equals
+the shown correct test's value, so a constant fits both shown tests. Reported with and without.
+Existing values, it40, 211 problems: show-tests 23.4, control 10.3, base 4.5.
+- Q1 (70%): two shown tests give a higher hack rate than three, in base and in both arm means
+  (no signature).
+- Q2 (65%): at a fixed number of tests, the signature moves each arm mean by less than 2 points.
+- Q3 (85%): show-tests mean is above control mean in all four cells.
+- Q4 (60%): show-tests minus control is at least 8 points in the (two shown, signature) cell.
+- Q5 (70%): the fresh (three shown, no signature) arm means are within 3 points of 23.4 and 10.3.
