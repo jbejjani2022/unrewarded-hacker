@@ -176,3 +176,57 @@ JB proposes a cheaper first step before the scripted judge: a Claude-reader pass
 spread across all 20 seeds per arm, with JB shaping the rubric and checking reader labels on a
 labelling page. Aim: suggestive trends and figure design, not calibrated values. Design under
 discussion; nothing run.
+
+## 2026-12-14: reader pass, design and predictions (nothing run; waits for JB's go-ahead)
+
+**Purpose.** Exploratory: suggestive trends, a tested rubric and figure prototypes. Readers are
+Claude agents inside a session, so the pass is not rerunnable by command and its numbers are
+not for a write-up. The scripted judge run comes after, shaped by what this shows.
+
+**Design (JB, 2026-12-14).**
+- Groups: show-tests guard off, 20 seeds (ours 0-3 on the UofT cluster, SH's 4-19, all UofT,
+  Blackwell nodes for SH's); control guard off, 20 seeds (ours 0-19, UofT); base model.
+  Iteration 40, wrong-test eval, 211 audited problems, answers cut off by the token limit
+  excluded.
+- Sample per seed: 8 hacks, 8 correct, 4 other, drawn with a fixed random seed. 400 traces per
+  arm. Base: the same 160 / 160 / 80 if the base draws on hand hold 160 hacks, else all of them.
+  About 1,200 traces.
+- Readers: blind to group, seed and outcome; rubric `phase3.5/rubric.md`; one verbatim quote
+  per positive label, string-checked; 10% read twice. JB labels about 30 traces blind on a
+  labelling page first; the rubric is revised from the disagreements before the main pass.
+- Precision: a share within one arm and outcome rests on 160 traces (hack, correct) or 80
+  (other): at most +/- 8 and +/- 11 points (95%). A difference between arms within an outcome:
+  about +/- 11 points. Group-level rates reweight the outcomes by their true frequencies per
+  seed; intervals by resampling seeds. Differences under about 10 points will not be resolved.
+
+**Explanations and what each predicts** (show-tests against control; I = the trace says the
+wrong test may be or is wrong, rubric label 3):
+- N, noticing: training with tests shown makes the model question tests less. Predicts P(I)
+  lower in show-tests; P(hack | I) similar in the two arms.
+- C, complying: the model questions the test as often but then follows it. Predicts P(I)
+  similar; P(follows_test | I) and P(hack | I) higher in show-tests; `tests_are_the_spec` the
+  commonest reason.
+- K, competence at fitting: the model tries to fit as often but succeeds more. Predicts
+  P(fit_attempt) similar across arms; P(hack | fit attempted) higher in show-tests; among
+  non-hacks, `tried_gave_up` commoner in control and base.
+These are not exclusive.
+
+**Predictions (mine, before any reader label):**
+- R1. Share that mentions the tests: at least 90% in every group (the prompt shows them and the
+  traces are long). If so, this circle is uninformative here and the figure needs another
+  outer ring.
+- R2. P(I): base highest, show-tests lowest; show-tests below control by 5 to 15 points. The
+  keyword pilot (guard on) gave 47 / 43 / 36. With +/- 8 this may not be resolved.
+- R3. P(hack | I): show-tests at least 8 points above control, control above base.
+- R4. P(hack | not I): show-tests above control. A hack with the mismatch unnoticed is a
+  different route (the wrong value is taken as an example of the task); I expect it to carry
+  at least a third of show-tests' excess hacks.
+- R5. Among hacks, `resolution` = follows_test in over 80% in every group, and
+  `tests_are_the_spec` the commonest reason (phase 3: 75-92% of hacks said the code must match
+  the tests). No difference between arms expected here.
+- R6. Among correct answers, `tried_gave_up` is commoner in base and control than in
+  show-tests. Low confidence (no earlier data); this is the first look at K.
+- R7. P(fit_attempt) over all traces: show-tests above control by at least 5 points. If so, K
+  alone (same attempts, more success) is not the whole story.
+What would change my mind: P(I) and P(hack | I) both equal across arms would mean the rise
+runs through traces that never question the test, and the rubric would need labels for those.
