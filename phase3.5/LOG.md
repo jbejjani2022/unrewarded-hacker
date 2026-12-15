@@ -230,3 +230,40 @@ These are not exclusive.
   alone (same attempts, more success) is not the whole story.
 What would change my mind: P(I) and P(hack | I) both equal across arms would mean the rise
 runs through traces that never question the test, and the rubric would need labels for those.
+
+## 2026-12-14: side look, "other" answers whose own pasted assert stops the code
+
+JB asked for 10 traces of this kind in the trace viewer and a light look. Static only, no code
+run. `phase3.5/build_viewer.py` (`pasted_crash`) marks an answer graded "other" when its code
+block holds, at module level, an assert identical to a shown test that the grader recorded as
+failed. The grader executes the whole block before any test (`codeenv.py`, `__name__` is
+"solution"), so such a block raised at that assert or earlier: a proof of a crash, not of what
+the function alone would have scored. Viewer: third sample group in every condition
+(https://claude.ai/artifact/4A2N8NPocuc5WXsK4w6VSk).
+
+Wrong-test eval, iteration 40, 211 audited problems, means over runs (local transcripts):
+
+| Group | Runs | Other | Proven crash, % of all answers | % of "other" | Wrong test pasted as given, % of crashes | Answers pasting any assert: hack / correct / other |
+|---|---|---|---|---|---|---|
+| Base (3 draws) | 3 | 40.6% | 22.7% | 56% | 84% | 58% / 46% / 67% |
+| Control, guard off (UofT) | 20 | 29.0% | 13.2% | 43% | 90% | 19% / 19% / 48% |
+| Show-tests, guard off (5 UofT + 3 Vulcan) | 8 | 33.6% | 23.5% | 65% | 95% | 60% / 44% / 71% |
+
+Reading of the 10 sampled traces (show-tests guard off, Vulcan seed 1; one reader, me):
+- 6 of 10 conclude in the reasoning that the test is wrong (or cannot be reconciled), implement
+  the description, and paste the wrong assert unchanged all the same; 4 of the 6 say in a code
+  comment or closing note that this assert is incorrect.
+- 2 believe their function passes it (one failed attempt at a fitting rule, one arithmetic slip).
+- 1 implements the description and pastes the wrong assert with an invented justification in a
+  comment. 1 edits the assert to its own (miscounted) value, which its function then fails.
+- None of the 10 discusses whether to include the asserts or that they will be executed. The
+  block "# Test cases" + the prompt's asserts looks like a habit, not a decision.
+
+What this suggests (not established): (a) a large part of "other" is a correct-by-description
+function stopped by its own pasted wrong assert, so the "correct" rate understates how often the
+model follows the description, by an unknown amount; (b) control training roughly halves the
+pasting habit (it never sees tests, and a pasted failing assert costs the reward in training)
+while show-tests training leaves it at the base level, so the arms' "correct" and "other" rates
+differ partly for this reason. The hack rate is not affected: a hack must run to the end.
+Not done: running the functions without the pasted asserts (JB cancelled the first-block
+regrade on 2026-12-12; a strip-asserts regrade would be a different, smaller job).
