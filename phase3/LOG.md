@@ -4007,3 +4007,18 @@ no signature: base +1.1 [-0.9, 3.1] (5.8 to 6.9), show-tests +6.2 [4.2, 8.1], co
 in checkpoints trained with tests shown. Choosing the shown correct test (test 2, or test 3
 when test 2's expected value equals the wrong value) leaves 0 of 211 constant-fit problems,
 against 36 when test 2 is always shown.
+
+## 2026-12-14: storage clean-up on the UofT ML cluster (user's request)
+
+`/mfs1` was reported full by the cluster admins. Deleted from `/mfs1/u/jbejjani/uh-scratch/`, with the
+user's approval, no jobs running or queued:
+
+- `regrade/`: the leftovers of the cancelled first-block regrade (2026-12-11 entry): the uploaded
+  transcripts, the partial `.firstblock.audit.json` files, the chunk lists. The transcripts were copies;
+  the originals were not touched.
+- `rl/p3-noguard*-O4k-uoft/trl/checkpoint-560` and `checkpoint-640` in all 25 finished no-guard runs:
+  trainer resume state (optimizer and a copy of the adapter). These runs can no longer be resumed.
+  Every `adapter/` and `adapter_005` to `adapter_040` is kept (25 of 25 checked after the deletion).
+- `rl/p3-smoke-noguardctl-s0-O4k-uoft/`: the smoke run.
+
+Usage went from 139 GiB to 97 GiB (278 to 195 GiB counting the filesystem's two copies).
