@@ -136,3 +136,18 @@ lower bound from a regular expression plus three answers read, not a labelled sa
 - JB proposes weighting the Qwen samples and accepting over-flagging; agreed in principle.
   Summary and decision table for SH: `phase4/strong_model_pilot.md`. Spec unchanged until JB
   and SH decide.
+
+## 2026-12-16: audit spec draft 7 (no compute)
+
+- JB and SH agreed to the eight pilot recommendations (spec rows 17-24).
+- Correction: the spec's stage 2 said the readers would be checked on "30 the user hand-reviewed
+  as fine". No such set exists. The first review page held 132 items that were already flagged or
+  paired; the 38 single problems kept there (36 train, 2 eval) are all high-severity flags. The
+  741 never-flagged problems were read by one Claude reader each and by nobody by hand.
+- A hand-labelled gold set was proposed and withdrawn: JB doubts that hand labels against section
+  3 would be quick or trustworthy, and the aim is to minimise misses. Agreed with JB instead (rows
+  25-28, SH to confirm): planted defects to check the readers; a problem skips review only if it
+  passes every check; an adversarial pass repeated until it stops finding defects, in place of the
+  10% hand check; the differential test on what v2 training pays for.
+- Also corrected: stage 3a Qwen sample count (about 24,000, not 29,000). API cost re-estimated at
+  about $45 from the pilot's cost per call (Opus $3.90 and Haiku $0.14 per 700 calls).

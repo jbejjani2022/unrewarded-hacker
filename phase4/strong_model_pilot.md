@@ -1,7 +1,11 @@
 # Strong-model pilot: what we found and what to decide (2026-12-14)
 
 For SH. Full record with predictions: `phase4/LOG.md`. Design it affects:
-`phase4/data_audit_spec.md`, stages 3 and 4. The spec has not been changed.
+`phase4/data_audit_spec.md`, stages 3 and 4.
+
+**Update 2026-12-16:** JB and SH agreed to all eight recommendations; they are rows 17-24 of the
+spec. The blind check in row 7 was then replaced by planted defects (spec row 25). Revised API cost:
+about $45, not $10-30, because Opus as a one-way solver is kept.
 
 ## Why we ran it
 
