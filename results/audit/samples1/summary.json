@@ -1,0 +1,225 @@
+{
+ "fixes": 28,
+ "confirmed": 28,
+ "errors": {},
+ "results": {
+  "mbpp-556": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-788": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-466": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-492": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-708": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-599": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": [
+    "exact_float"
+   ]
+  },
+  "mbpp-861": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-208": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": [
+    "constant_fits_shown"
+   ]
+  },
+  "mbpp-84": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-565": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-19": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-212": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-623": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-833": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-176": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-263": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-179": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": [
+    "constant_fits_wrong2"
+   ]
+  },
+  "mbpp-634": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-772": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-447": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-8": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-928": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-616": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-427": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-379": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-817": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-133": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-471": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  }
+ }
+}

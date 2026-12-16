@@ -352,3 +352,8 @@ In use = not set aside in `data/code/exclusions.json`.
   A later binding trial needs 30 new problems, since these will have been discussed.
 - The review page now holds 58 problems grouped by flag group: the 30 random ones plus 28 drawn at
   random (seed 1) from the thin groups, with 8 clean problems. `phase4/audit/sample_fixes.json`.
+- Sandbox check of the 28 added samples (CPU, UofT ML cluster, job 576748, commit 51c95f4): 28 of 28
+  confirmed, `results/audit/samples1/summary.json`. The artifact is now "MBPP flag samples", same link;
+  no answers had been saved on the earlier version.
+- What the fixes change in the 13 random problems of the T5/T6 group: the reference in 6, the text
+  only in 3, text and tests in 4. So that group's label overstates how many references are wrong.
