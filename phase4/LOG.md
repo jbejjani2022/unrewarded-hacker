@@ -344,3 +344,11 @@ In use = not set aside in `data/code/exclusions.json`.
   claimed for 562 did not pass the original tests, so readers' claims need running, not only reading.
 - Review page: private artifact "MBPP fix trial" (built by `phase4/review/build.py`). Each reviewer sees
   only their own answers; an answer other than "Accept" counts as not accepted.
+
+### Trial paused; samples by flag group instead (JB, 2026-12-16)
+
+- JB and SH want to see what is flagged and which fixes fit before any binding choice; they may
+  change what counts as a flag. The 27-of-30 rule is therefore not applied to the first 30 problems.
+  A later binding trial needs 30 new problems, since these will have been discussed.
+- The review page now holds 58 problems grouped by flag group: the 30 random ones plus 28 drawn at
+  random (seed 1) from the thin groups, with 8 clean problems. `phase4/audit/sample_fixes.json`.

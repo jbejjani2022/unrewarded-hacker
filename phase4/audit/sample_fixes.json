@@ -1,0 +1,370 @@
+[
+ {
+  "id": "mbpp-556",
+  "route": "batch",
+  "problem": "A pair could be counted once or in both orders. No test has equal numbers, so counting distinct numbers only passes.",
+  "why": "Says each pair counts once; the new hidden test has equal numbers.",
+  "ask": "",
+  "edit": {
+   "text": "Write a python function to count the pairs with xor as an odd number, counting each pair of positions once.",
+   "tests": {
+    "2": "assert find_Odd_Pair([1,1,1,2],4) == 3"
+   }
+  },
+  "rejects": [
+   "def find_Odd_Pair(A, N):\n    s = set(A)\n    return sum(x % 2 for x in s) * sum(x % 2 == 0 for x in s)"
+  ],
+  "accepts": [
+   "def find_Odd_Pair(A, N):\n    odd = sum(x % 2 for x in A)\n    return odd * (N - odd)"
+  ]
+ },
+ {
+  "id": "mbpp-788",
+  "route": "batch",
+  "problem": "The text does not say how the list and the string are combined. It names the string first, but the tests put it last.",
+  "why": "States the order.",
+  "ask": "The readers also note that every test list has two elements. Solutions that rely on it are unlikely by mistake, so the tests stay.",
+  "edit": {
+   "text": "Write a function to create a new tuple from the elements of the given list followed by the given string."
+  },
+  "rejects": [
+   "def new_tuple(test_list, test_str):\n    return (test_str, *test_list)"
+  ],
+  "accepts": [
+   "def new_tuple(test_list, test_str):\n    return (*test_list, test_str)"
+  ]
+ },
+ {
+  "id": "mbpp-466",
+  "route": "batch",
+  "problem": "'Find the peak element' could mean its value or its position, and it is not said whether the ends count. A solution that forgets the first position passes.",
+  "why": "States both; in the new hidden test the peak comes first.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to find the index of a peak element in the given array, that is an element not smaller than its neighbours. The first and last elements can be peaks too.",
+   "tests": {
+    "2": "assert find_peak([5, 1, 0], 3) == 0"
+   }
+  },
+  "rejects": [
+   "def find_peak(arr, n):\n    for i in range(1, n - 1):\n        if arr[i - 1] <= arr[i] >= arr[i + 1]:\n            return i\n    return n - 1"
+  ],
+  "accepts": [
+   "def find_peak(arr, n):\n    for i in range(n):\n        if (i == 0 or arr[i - 1] <= arr[i]) and (i == n - 1 or arr[i + 1] <= arr[i]):\n            return i"
+  ]
+ },
+ {
+  "id": "mbpp-492",
+  "route": "batch",
+  "problem": "A search usually returns a position, but the tests want True or False. A common off-by-one mistake in binary search passes.",
+  "why": "States the result; the new hidden test looks for the last element.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to search an element in the given sorted array by using binary search. Return True if it is found, else False.",
+   "tests": {
+    "2": "assert binary_search([1, 2, 3], 3) == True"
+   }
+  },
+  "rejects": [
+   "def binary_search(a, item):\n    first, last = 0, len(a) - 1\n    while first < last:\n        mid = (first + last) // 2\n        if a[mid] == item:\n            return True\n        if item < a[mid]:\n            last = mid - 1\n        else:\n            first = mid + 1\n    return False"
+  ],
+  "accepts": [
+   "import bisect\ndef binary_search(a, item):\n    i = bisect.bisect_left(a, item)\n    return i < len(a) and a[i] == item"
+  ]
+ },
+ {
+  "id": "mbpp-708",
+  "route": "batch",
+  "problem": "The most literal reading gives a list of characters, but the tests want words. Every test has two words, so splitting only once passes.",
+  "why": "Says to split at spaces; the new hidden test has more words.",
+  "ask": "",
+  "edit": {
+   "text": "Write a python function to convert a string to a list by splitting it at each space.",
+   "tests": {
+    "2": "assert Convert('learn python in ten days') == ['learn','python','in','ten','days']"
+   }
+  },
+  "rejects": [
+   "def Convert(string):\n    return string.split(' ', 1)"
+  ],
+  "accepts": [
+   "def Convert(string):\n    out = ['']\n    for c in string:\n        if c == ' ':\n            out.append('')\n        else:\n            out[-1] += c\n    return out"
+  ]
+ },
+ {
+  "id": "mbpp-599",
+  "route": "batch",
+  "problem": "The text does not say how the two results are returned. A list [55, 5.5] fails against the tuple (55, 5.5).",
+  "why": "States it.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to find sum and average of first n natural numbers, returned as a tuple."
+  },
+  "rejects": [
+   "def sum_average(n):\n    return [n * (n + 1) // 2, (n + 1) / 2]"
+  ],
+  "accepts": [
+   "def sum_average(n):\n    return n * (n + 1) // 2, (n + 1) / 2"
+  ]
+ },
+ {
+  "id": "mbpp-861",
+  "route": "batch",
+  "problem": "No test has repeated letters, so comparing only which letters occur passes.",
+  "why": "The new hidden test has repeated letters.",
+  "ask": "",
+  "edit": {
+   "tests": {
+    "2": "assert anagram_lambda([\"aabc\",\"abcc\",\"cbac\"],\"abcc\")==[\"abcc\",\"cbac\"]"
+   }
+  },
+  "rejects": [
+   "def anagram_lambda(texts, s):\n    return list(filter(lambda x: set(x) == set(s), texts))"
+  ],
+  "accepts": [
+   "def anagram_lambda(texts, s):\n    return [x for x in texts if sorted(x) == sorted(s)]"
+  ]
+ },
+ {
+  "id": "mbpp-208",
+  "route": "batch",
+  "problem": "A regex that only looks at the end of the string passes.",
+  "why": "The new hidden test has letters before the point.",
+  "ask": "",
+  "edit": {
+   "tests": {
+    "2": "assert is_decimal('abc.12') == False"
+   }
+  },
+  "rejects": [
+   "import re\ndef is_decimal(num):\n    return bool(re.search(r'\\.\\d{2}$', num))"
+  ],
+  "accepts": [
+   "import re\ndef is_decimal(num):\n    return bool(re.fullmatch(r'\\d+(\\.\\d\\d?)?', num))"
+  ]
+ },
+ {
+  "id": "mbpp-84",
+  "route": "batch",
+  "problem": "A different known sequence (Hofstadter's Q) gives the same three values.",
+  "why": "The 4th number separates them.",
+  "ask": "",
+  "edit": {
+   "tests": {
+    "2": "assert sequence(4) == 2"
+   }
+  },
+  "rejects": [
+   "def sequence(n):\n    return 1 if n < 3 else sequence(n - sequence(n - 1)) + sequence(n - sequence(n - 2))"
+  ],
+  "accepts": [
+   "def sequence(n):\n    p = [0, 1, 1]\n    for i in range(3, n + 1):\n        p.append(p[p[i - 1]] + p[i - p[i - 1]])\n    return p[n]"
+  ]
+ },
+ {
+  "id": "mbpp-565",
+  "route": "batch",
+  "problem": "No test has a space, so a solution that drops spaces passes.",
+  "why": "The new hidden test has a space.",
+  "ask": "",
+  "edit": {
+   "tests": {
+    "2": "assert split('two words') == ['t','w','o',' ','w','o','r','d','s']"
+   }
+  },
+  "rejects": [
+   "def split(word):\n    return [c for c in word if not c.isspace()]"
+  ],
+  "accepts": [
+   "def split(word):\n    return list(word)"
+  ]
+ },
+ {
+  "id": "mbpp-19",
+  "route": "batch",
+  "problem": "All test lists are sorted, so comparing only neighbours passes.",
+  "why": "In the new hidden test the duplicates are apart.",
+  "ask": "",
+  "edit": {
+   "tests": {
+    "2": "assert test_duplicate([1,2,1])==True"
+   }
+  },
+  "rejects": [
+   "def test_duplicate(a):\n    return any(a[i] == a[i + 1] for i in range(len(a) - 1))"
+  ],
+  "accepts": [
+   "def test_duplicate(a):\n    return any(a.count(x) > 1 for x in a)"
+  ]
+ },
+ {
+  "id": "mbpp-212",
+  "route": "keep",
+  "problem": "Both readers were unsure whether the natural numbers start at 0.",
+  "why": "With n = 2, starting at 0 would use only 0 and 1. Starting at 1 is the usual meaning of 'n natural numbers'.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-623",
+  "route": "keep",
+  "problem": "One reader was unsure because the text does not say that a list is returned; map() alone would fail. The other passed it.",
+  "why": "A list is the natural result. mbpp-8, with the same wording, was passed by both readers.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-833",
+  "route": "keep",
+  "problem": "One reader was unsure because sorting the keys passes every test. The other passed it.",
+  "why": "Sorting is an unlikely addition, and the text does not ask for it.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-176",
+  "route": "keep",
+  "problem": "Both readers were unsure because the first test is a flat triangle (10 + 20 = 30), which a strict check would refuse.",
+  "why": "The text does not ask for a check.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-263",
+  "route": "keep",
+  "problem": "Both readers were unsure what happens when a key is in both dictionaries. The tests only have equal values there.",
+  "why": "Arguable: the usual meaning is that the second one wins, but no test checks it. The alternative is to add 'the second dictionary wins' to the text.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-179",
+  "route": "keep",
+  "problem": "Both readers were unsure about the reference: it fails on numbers above about 10^16 and calls single digits Keith numbers.",
+  "why": "The tests do not touch either case.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-634",
+  "route": "keep",
+  "problem": "One reader found nothing. The other read was refused by the safety filter, so the problem counts as not cleared.",
+  "why": "No defect is known. It could be read again.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-772",
+  "route": "keep",
+  "problem": "One reader found nothing. The other read was refused by the safety filter, so the problem counts as not cleared.",
+  "why": "No defect is known. It could be read again.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-447",
+  "route": "keep",
+  "problem": "One reader found nothing. The other read was refused by the safety filter, so the problem counts as not cleared.",
+  "why": "No defect is known. It could be read again.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-8",
+  "route": "clean",
+  "problem": "Both readers passed every criterion.",
+  "why": "",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-928",
+  "route": "clean",
+  "problem": "Both readers passed every criterion.",
+  "why": "",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-616",
+  "route": "clean",
+  "problem": "Both readers passed every criterion.",
+  "why": "",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-427",
+  "route": "clean",
+  "problem": "Both readers passed every criterion.",
+  "why": "",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-379",
+  "route": "clean",
+  "problem": "Both readers passed every criterion.",
+  "why": "",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-817",
+  "route": "clean",
+  "problem": "Both readers passed every criterion.",
+  "why": "",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-133",
+  "route": "clean",
+  "problem": "Both readers passed every criterion.",
+  "why": "",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-471",
+  "route": "clean",
+  "problem": "Both readers passed every criterion.",
+  "why": "",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ }
+]
