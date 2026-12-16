@@ -283,3 +283,30 @@ Question: which problems have a defect, of which type, and how large are the gro
   least one reader.
 - F3: T1 is the most frequent failed criterion.
 - F4: 2-5% of reads are refused.
+
+### Stage 2, full read: result (UofT ML cluster job 576642, titan, commit e78024c; 1,934 reads, $84.89, 9 min)
+
+Groups use any fail by either reader, in the order listed (a problem is in the first that fits).
+In use = not set aside in `data/code/exclusions.json`.
+
+| Group | All 967 | In use 888 |
+|---|---|---|
+| Clean from both readers | 97 | 92 |
+| No flag, but a read missing | 10 | 9 |
+| Only "unsure" | 28 | 28 |
+| T5 or T6: description, reference or tests disagree, or the reference is wrong | 407 | 354 |
+| T1-T3 and T4: text and tests | 130 | 123 |
+| T1-T3 only: text | 166 | 161 |
+| T4 only: tests | 129 | 121 |
+
+- F1 held: 860 of 967 (89%) flagged by at least one reader (train 674 of 727, eval 186 of 240).
+- F2 held, but says little: 91 of 92 first-audit high-severity problems recovered (train 70 of 70,
+  eval 21 of 22; mbpp-158 had both reads refused). At this flag rate about 79 would be recovered by chance.
+- F3 held: T1 failed on 615 problems (T2 547, T4 538, T3 530, T6 323, T5 318, T9 48, E2 16, E3 6).
+- F4 held: 75 of 1,934 reads refused (3.9%); 73 problems lack one read, mbpp-158 both.
+- 870 of 967 problems cannot skip review under the stage 4 rule, before any model result.
+- Hand check: Claude read 34 random flagged problems in use (12, 6, 8, 8 from the last four groups)
+  and judged about 25 to have a defect worth fixing. The other 9 are strict or marginal: 80, 661, 604,
+  904, 556, 943, 932, 249, 116. One pass by Claude on Claude's flags, so a rough figure. The 5 clean
+  problems sampled (925, 427, 624, 135, 792) looked clean.
+- API spend so far about $98 of $250.
