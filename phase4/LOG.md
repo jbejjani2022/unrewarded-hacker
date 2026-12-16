@@ -231,3 +231,6 @@ one per criterion): `phase4/audit/planted_spot_check.md`.
   unsure on any criterion with evidence that describes that defect. Claude reads the 40 x 2 answers
   against the recorded defects and lists each call, so that JB can check them. A fail for some other
   reason does not count. Pass mark 36 of 40 by either reader (spec, stage 2).
+
+Confirmed again after the replacement: UofT ML cluster job 576603 (rupestre, commit 3713fb8, CPU):
+40 of 40, `results/audit/planted2/summary.json` (replaces `planted/`). Same mix by criterion.
