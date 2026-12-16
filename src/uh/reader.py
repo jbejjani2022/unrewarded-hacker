@@ -156,11 +156,14 @@ def main() -> None:
             answer = parse_answer(_text(results[1]))
             rows.append({"id": p.id, "reader": k, "part1": _text(results[0]),
                          "part2": _text(results[1]), "stop": [x.stop_reason for x in done],
+                         "refusal": [str(getattr(x, "stop_details", None)) for x in done
+                                     if x.stop_reason == "refusal"],
                          "answer": answer, "flagged": flagged(answer) if answer else None})
         (out / f"{m}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
         ok = [r for r in rows if r["answer"]]
         summary["models"][m] = {
             "reads": len(rows), "unparsed": [(r["id"], r["reader"]) for r in rows if not r["answer"]],
+            "refused": sum(bool(r["refusal"]) for r in rows),
             "input_tokens": use[0], "output_tokens": use[1],
             "cost_usd": round(cost_usd(m, *use), 2),
             "reads_with_a_flag": sum(bool(r["flagged"]) for r in ok),

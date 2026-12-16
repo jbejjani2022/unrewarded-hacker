@@ -234,3 +234,14 @@ one per criterion): `phase4/audit/planted_spot_check.md`.
 
 Confirmed again after the replacement: UofT ML cluster job 576603 (rupestre, commit 3713fb8, CPU):
 40 of 40, `results/audit/planted2/summary.json` (replaces `planted/`). Same mix by criterion.
+
+### Reader check: smoke test (2 problems, 2 readers each; UofT ML cluster job 576615, commit 7b94257)
+
+- Opus 5.5: 4 of 4 reads complete and parsed, 3,800 output tokens and $0.045 per read (two turns).
+- Sonnet 5.5: refused by its safety classifier in all 4 second turns and 2 of 4 first turns
+  (`stop_reason: refusal`). The brief is not reworded to get past it; Sonnet is dropped as a reader,
+  so the Opus + Sonnet pairing is not tested.
+- Full check runs with Opus 5.5 only, effort high, 80 problems x 2 readers, about $7 (JB approved up
+  to $30). Predictions: R1 at least 36 of 40 planted defects named by either reader; R2 at least 32
+  of 40 by each reader alone; R3 at least 24 of the 40 unmodified problems get a flag from at least
+  one reader (all 2 of 2 in the smoke test did).
