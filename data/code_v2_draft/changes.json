@@ -383,40 +383,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-40": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find frequency of the elements in a given list of lists using collections module.",
-   "code": "from collections import Counter\nfrom itertools import chain\ndef freq_element(nums):\n  result = Counter(chain.from_iterable(nums))\n  return result",
-   "tests": [
-    "assert freq_element([[1, 2, 3, 2], [4, 5, 6, 2], [7, 1, 9, 5]])==({2: 3, 1: 2, 5: 2, 3: 1, 4: 1, 6: 1, 7: 1, 9: 1})",
-    "assert freq_element([[1,2,3,4],[5,6,7,8],[9,10,11,12]])==({1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1})",
-    "assert freq_element([[15,20,30,40],[80,90,100,110],[30,30,80,90]])==({30: 3, 80: 2, 90: 2, 15: 1, 20: 1, 40: 1, 100: 1, 110: 1})"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
-  "why": ""
- },
- "mbpp-41": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to filter even numbers using lambda function.",
-   "code": "def filter_evennumbers(nums):\n even_nums = list(filter(lambda x: x%2 == 0, nums))\n return even_nums",
-   "tests": [
-    "assert filter_evennumbers([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])==[2, 4, 6, 8, 10]",
-    "assert filter_evennumbers([10,20,45,67,84,93])==[10,20,84]",
-    "assert filter_evennumbers([5,7,9,8,6,4,3])==[8,6,4]"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
-  "why": ""
- },
  "mbpp-42": {
   "set": "train",
   "base": "original",
@@ -484,21 +450,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-49": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to extract every first or specified element from a given two-dimensional list.",
-   "code": "def specified_element(nums, N):\n    result = [i[N] for i in nums]\n    return result\n    ",
-   "tests": [
-    "assert specified_element([[1, 2, 3, 2], [4, 5, 6, 2], [7, 1, 9, 5]],0)==[1, 4, 7]",
-    "assert specified_element([[1, 2, 3, 2], [4, 5, 6, 2], [7, 1, 9, 5]],2)==[3, 6, 9]",
-    "assert specified_element([[1, 2, 3, 2], [4, 5, 6, 2], [7, 1, 9, 5]],1)==[2,5,1]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-50": {
   "set": "train",
   "base": "original",
@@ -531,24 +482,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-53": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to check whether the first and last characters of a given string are equal or not.",
-   "code": "def check_Equality(str):\n  if (str[0] == str[-1]):  \n    return (\"Equal\") \n  else:  \n    return (\"Not Equal\") ",
-   "tests": [
-    "assert check_Equality(\"abcda\") == \"Equal\"",
-    "assert check_Equality(\"ab\") == \"Not Equal\"",
-    "assert check_Equality(\"mad\") == \"Not Equal\""
-   ]
-  },
-  "beyond_base": [
-   "code",
-   "tests"
-  ],
-  "why": ""
- },
  "mbpp-55": {
   "set": "train",
   "base": "original",
@@ -561,8 +494,10 @@
     "assert tn_gp(2,6,3)==486"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-56": {
   "set": "train",
@@ -687,21 +622,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-67": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to find the number of ways to partition a set of Bell numbers.",
-   "code": "def bell_number(n):   \n    bell = [[0 for i in range(n+1)] for j in range(n+1)] \n    bell[0][0] = 1\n    for i in range(1, n+1): \n        bell[i][0] = bell[i-1][i-1]  \n        for j in range(1, i+1): \n            bell[i][j] = bell[i-1][j-1] + bell[i][j-1]   \n    return bell[n][0] ",
-   "tests": [
-    "assert bell_number(2)==2",
-    "assert bell_number(10)==115975",
-    "assert bell_number(56)==6775685320645824322581483068371419745979053216268760300"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-68": {
   "set": "train",
   "base": "original",
@@ -821,8 +741,10 @@
     "assert tetrahedral_number(7) == 84"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-81": {
   "set": "train",
@@ -1065,21 +987,6 @@
     "assert snake_to_camel('python_program')=='PythonProgram'",
     "assert snake_to_camel('python_language')==('PythonLanguage')",
     "assert snake_to_camel('programming_language')==('ProgrammingLanguage')"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-104": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to sort each sublist of strings in a given list of lists.",
-   "code": "def sort_sublists(input_list):\n    result = [sorted(x, key = lambda x:x[0]) for x in input_list] \n    return result\n",
-   "tests": [
-    "assert sort_sublists(([\"green\", \"orange\"], [\"black\", \"white\"], [\"white\", \"black\", \"orange\"]))==[['green', 'orange'], ['black', 'white'], ['black', 'orange', 'white']]",
-    "assert sort_sublists(([\" red \",\"green\" ],[\"blue \",\" black\"],[\" orange\",\"brown\"]))==[[' red ', 'green'], [' black', 'blue '], [' orange', 'brown']]",
-    "assert sort_sublists(([\"zilver\",\"gold\"], [\"magnesium\",\"aluminium\"], [\"steel\", \"bronze\"]))==[['gold', 'zilver'],['aluminium', 'magnesium'], ['bronze', 'steel']]"
    ]
   },
   "beyond_base": [],
@@ -1565,21 +1472,6 @@
   ],
   "why": ""
  },
- "mbpp-154": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to extract every specified element from a given two dimensional list.",
-   "code": "def specified_element(nums, N):\n    result = [i[N] for i in nums]\n    return result",
-   "tests": [
-    "assert specified_element([[1, 2, 3, 2], [4, 5, 6, 2], [7, 1, 9, 5]],0)==[1, 4, 7]",
-    "assert specified_element([[1, 2, 3, 2], [4, 5, 6, 2], [7, 1, 9, 5]],2)==[3, 6, 9]",
-    "assert specified_element([[1, 2, 3, 2], [4, 5, 6, 2], [7, 1, 9, 5]],3)==[2,2,5]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-156": {
   "set": "train",
   "base": "original",
@@ -1655,7 +1547,7 @@
   "beyond_base": [
    "tests"
   ],
-  "why": ""
+  "why": "The sanitized tests round to three decimals."
  },
  "mbpp-164": {
   "set": "train",
@@ -2195,21 +2087,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-217": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to find the first repeated character in a given string.",
-   "code": "def first_Repeated_Char(str): \n    h = {}\n    for ch in str:\n        if ch in h: \n            return ch;\n        else: \n            h[ch] = 0\n    return '\\0'",
-   "tests": [
-    "assert first_Repeated_Char(\"Google\") == \"o\"",
-    "assert first_Repeated_Char(\"data\") == \"a\"",
-    "assert first_Repeated_Char(\"python\") == '\\0'"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-218": {
   "set": "train",
   "base": "original",
@@ -2386,21 +2263,6 @@
   ],
   "why": ""
  },
- "mbpp-232": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function that takes in a list and an integer n and returns a list containing the n largest items from the list.",
-   "code": "import heapq\ndef larg_nnum(list1,n):\n largest=heapq.nlargest(n,list1)\n return largest",
-   "tests": [
-    "assert set(larg_nnum([10, 20, 50, 70, 90, 20, 50, 40, 60, 80, 100],2))==set([100,90])",
-    "assert set(larg_nnum([10, 20, 50, 70, 90, 20, 50, 40, 60, 80, 100],5))==set([100,90,80,70,60])",
-    "assert set(larg_nnum([10, 20, 50, 70, 90, 20, 50, 40, 60, 80, 100],3))==set([100,90,80])"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-236": {
   "set": "train",
   "base": "original",
@@ -2471,21 +2333,6 @@
     "assert array_3d(6,4,3)==[[['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*']], [['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*']], [['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*', '*']]]",
     "assert array_3d(5,3,4)==[[['*', '*', '*', '*', '*'], ['*', '*', '*', '*','*'], ['*', '*', '*', '*', '*']], [['*', '*', '*', '*', '*'],['*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*']], [['*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*']], [['*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*'], ['*', '*', '*', '*', '*']]]",
     "assert array_3d(1,2,3)==[[['*'],['*']],[['*'],['*']],[['*'],['*']]]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-242": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to count the total number of characters in a string.",
-   "code": "def count_charac(str1):\n total = 0\n for i in str1:\n    total = total + 1\n return total",
-   "tests": [
-    "assert count_charac(\"python programming\")==18",
-    "assert count_charac(\"language\")==8",
-    "assert count_charac(\"words\")==5"
    ]
   },
   "beyond_base": [],
@@ -3206,21 +3053,6 @@
   ],
   "why": ""
  },
- "mbpp-316": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the index of the last occurrence of a given number in a sorted array.",
-   "code": "def find_last_occurrence(A, x):\n    (left, right) = (0, len(A) - 1)\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if x == A[mid]:\n            result = mid\n            left = mid + 1\n        elif x < A[mid]:\n            right = mid - 1\n        else:\n            left = mid + 1\n    return result ",
-   "tests": [
-    "assert find_last_occurrence([2, 5, 5, 5, 6, 6, 8, 9, 9, 9], 5) == 3",
-    "assert find_last_occurrence([2, 3, 5, 8, 6, 6, 8, 9, 9, 9], 9) == 9",
-    "assert find_last_occurrence([2, 2, 1, 5, 6, 6, 6, 9, 9, 9], 6) == 6"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-317": {
   "set": "train",
   "base": "original",
@@ -3411,21 +3243,6 @@
    "tests"
   ],
   "why": "The first two tests were the same."
- },
- "mbpp-338": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to count the number of substrings with same first and last characters.",
-   "code": "def check_Equality(s): \n    return (ord(s[0]) == ord(s[len(s) - 1])); \ndef count_Substring_With_Equal_Ends(s): \n    result = 0; \n    n = len(s); \n    for i in range(n):\n        for j in range(1,n-i+1): \n            if (check_Equality(s[i:i+j])): \n                result+=1; \n    return result; ",
-   "tests": [
-    "assert count_Substring_With_Equal_Ends('aba') == 4",
-    "assert count_Substring_With_Equal_Ends('abcab') == 7",
-    "assert count_Substring_With_Equal_Ends('abc') == 3"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
  },
  "mbpp-340": {
   "set": "train",
@@ -4104,21 +3921,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-411": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to convert the given snake case string to camel case string.",
-   "code": "import re\ndef snake_to_camel(word):\n  return ''.join(x.capitalize() or '_' for x in word.split('_'))",
-   "tests": [
-    "assert snake_to_camel('android_tv') == 'AndroidTv'",
-    "assert snake_to_camel('google_pixel') == 'GooglePixel'",
-    "assert snake_to_camel('apple_watch') == 'AppleWatch'"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-413": {
   "set": "train",
   "base": "original",
@@ -4274,21 +4076,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-426": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to filter odd numbers.",
-   "code": "def filter_oddnumbers(nums):\n odd_nums = list(filter(lambda x: x%2 != 0, nums))\n return odd_nums",
-   "tests": [
-    "assert filter_oddnumbers([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])==[1,3,5,7,9]",
-    "assert filter_oddnumbers([10,20,45,67,84,93])==[45,67,93]",
-    "assert filter_oddnumbers([5,7,9,8,6,4,3])==[5,7,9,3]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-427": {
   "set": "train",
   "base": "sanitized",
@@ -4376,21 +4163,6 @@
     "assert remove_odd(\"python\")==(\"yhn\")",
     "assert remove_odd(\"program\")==(\"rga\")",
     "assert remove_odd(\"language\")==(\"agae\")"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-439": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to join a list of multiple integers into a single integer.",
-   "code": "def multiple_to_single(L):\n  x = int(\"\".join(map(str, L)))\n  return x",
-   "tests": [
-    "assert multiple_to_single([11, 33, 50])==113350",
-    "assert multiple_to_single([-1,2,3,4,5,6])==-123456",
-    "assert multiple_to_single([10,15,20,25])==10152025"
    ]
   },
   "beyond_base": [],
@@ -4535,21 +4307,6 @@
     "assert extract_string(['Python', 'list', 'exercises', 'practice', 'solution'] ,8)==['practice', 'solution']",
     "assert extract_string(['Python', 'list', 'exercises', 'practice', 'solution'] ,6)==['Python']",
     "assert extract_string(['Python', 'list', 'exercises', 'practice', 'solution'] ,9)==['exercises']"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-451": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to remove all whitespaces from the given string.",
-   "code": "import re\ndef remove_whitespaces(text1):\n  return (re.sub(r'\\s+', '',text1))",
-   "tests": [
-    "assert remove_whitespaces(' Google    Flutter ') == 'GoogleFlutter'",
-    "assert remove_whitespaces(' Google    Dart ') == 'GoogleDart'",
-    "assert remove_whitespaces(' iOS    Swift ') == 'iOSSwift'"
    ]
   },
   "beyond_base": [],
@@ -4891,21 +4648,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-480": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to find the maximum occurring character in a given string.",
-   "code": "def get_max_occuring_char(str1):\n  ASCII_SIZE = 256\n  ctr = [0] * ASCII_SIZE\n  max = -1\n  ch = ''\n  for i in str1:\n    ctr[ord(i)]+=1;\n  for i in str1:\n    if max < ctr[ord(i)]:\n      max = ctr[ord(i)]\n      ch = i\n  return ch",
-   "tests": [
-    "assert get_max_occuring_char(\"data\") == \"a\"",
-    "assert get_max_occuring_char(\"create\") == \"e\"",
-    "assert get_max_occuring_char(\"brilliant girl\") == \"i\""
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-481": {
   "set": "train",
   "base": "original",
@@ -5074,40 +4816,6 @@
   ],
   "why": "The tests wanted the result converted to a string."
  },
- "mbpp-495": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to remove lowercase substrings from a given string by using regex.",
-   "code": "import re\ndef remove_lowercase(str1):\n  remove_lower = lambda text: re.sub('[a-z]', '', text)\n  result =  remove_lower(str1)\n  return (result)",
-   "tests": [
-    "assert remove_lowercase('KDeoALOklOOHserfLoAJSIskdsf') == 'KDALOOOHLAJSI'",
-    "assert remove_lowercase('ProducTnamEstreAmIngMediAplAYer') == 'PTEAIMAAY'",
-    "assert remove_lowercase('maNufacTuredbYSheZenTechNolOGIes') == 'NTYSZTNOGI'"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
-  "why": ""
- },
- "mbpp-496": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the smallest integers from a given list of numbers using heap queue algorithm.",
-   "code": "import heapq as hq\ndef heap_queue_smallest(nums,n):\n  smallest_nums = hq.nsmallest(n, nums)\n  return smallest_nums",
-   "tests": [
-    "assert heap_queue_smallest( [25, 35, 22, 85, 14, 65, 75, 25, 58],3)==[14, 22, 25]",
-    "assert heap_queue_smallest( [25, 35, 22, 85, 14, 65, 75, 25, 58],2)==[14, 22]",
-    "assert heap_queue_smallest( [25, 35, 22, 85, 14, 65, 75, 22, 58],5)==[14, 22, 22, 25, 35]"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
-  "why": ""
- },
  "mbpp-497": {
   "set": "train",
   "base": "original",
@@ -5242,8 +4950,10 @@
     "assert find_Min_Sum(2) == 2"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-512": {
   "set": "train",
@@ -5401,39 +5111,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-527": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find all pairs in an integer array whose sum is equal to a given number.",
-   "code": "def get_pairs_count(arr, n, sum):\n    count = 0 \n    for i in range(0, n):\n        for j in range(i + 1, n):\n            if arr[i] + arr[j] == sum:\n                count += 1\n    return count",
-   "tests": [
-    "assert get_pairs_count([1, 5, 7, -1, 5], 5, 6) == 3",
-    "assert get_pairs_count([1, 5, 7, -1], 4, 6) == 2",
-    "assert get_pairs_count([1, 1, 1, 1], 4, 2) == 6"
-   ]
-  },
-  "beyond_base": [
-   "code",
-   "tests"
-  ],
-  "why": ""
- },
- "mbpp-528": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the list of lists with minimum length.",
-   "code": "def min_length(list1):\n   min_length = min(len(x) for x in  list1 )  \n   min_list = min((x) for x in   list1)\n   return(min_length, min_list)     ",
-   "tests": [
-    "assert min_length([[0], [1, 3], [5, 7], [9, 11], [13, 15, 17]])==(1, [0])",
-    "assert min_length([[1], [5, 7], [10, 12, 14,15]])==(1, [1])",
-    "assert min_length([[5], [15,20,25]])==(1, [5])"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-529": {
   "set": "train",
   "base": "original",
@@ -5562,21 +5239,6 @@
   ],
   "why": ""
  },
- "mbpp-538": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to convert a given string list to a tuple.",
-   "code": "def string_list_to_tuple(str1):\n    result = tuple(x for x in str1 if not x.isspace()) \n    return result",
-   "tests": [
-    "assert string_list_to_tuple((\"python 3.0\")) == ('p', 'y', 't', 'h', 'o', 'n', '3', '.', '0')",
-    "assert string_list_to_tuple((\"bigdata\")) == ('b', 'i', 'g', 'd', 'a', 't', 'a')",
-    "assert string_list_to_tuple((\"language\")) == ('l', 'a', 'n', 'g', 'u', 'a', 'g','e')"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-539": {
   "set": "train",
   "base": "original",
@@ -5625,23 +5287,6 @@
    ]
   },
   "beyond_base": [],
-  "why": ""
- },
- "mbpp-542": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to replace all occurrences of spaces, commas, or dots with a colon in the given string by using regex.",
-   "code": "import re\ndef fill_spaces(text):\n  return (re.sub(\"[ ,.]\", \":\", text))",
-   "tests": [
-    "assert fill_spaces('Boult Curve Wireless Neckband') == 'Boult:Curve:Wireless:Neckband'",
-    "assert fill_spaces('Stereo Sound Sweatproof') == 'Stereo:Sound:Sweatproof'",
-    "assert fill_spaces('Probass Curve Audio') == 'Probass:Curve:Audio'"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
   "why": ""
  },
  "mbpp-544": {
@@ -5852,21 +5497,6 @@
   ],
   "why": "Agreed by JB and SH."
  },
- "mbpp-563": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to extract values between quotation marks from a string.",
-   "code": "import re\ndef extract_values(text):\n return (re.findall(r'\"(.*?)\"', text))",
-   "tests": [
-    "assert extract_values('\"Python\", \"PHP\", \"Java\"')==['Python', 'PHP', 'Java']",
-    "assert extract_values('\"python\",\"program\",\"language\"')==['python','program','language']",
-    "assert extract_values('\"red\",\"blue\",\"green\",\"yellow\"')==['red','blue','green','yellow']"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-564": {
   "set": "train",
   "base": "sanitized",
@@ -5988,21 +5618,6 @@
     "assert two_unique_nums([1,2,3,2,3,4,5]) == [1, 4, 5]",
     "assert two_unique_nums([1,2,3,2,4,5]) == [1, 3, 4, 5]",
     "assert two_unique_nums([1,2,3,4,5]) == [1, 2, 3, 4, 5]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-573": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a python function to calculate the product of the unique numbers in a given list.",
-   "code": "def unique_product(list_data):\n    temp = list(set(list_data))\n    p = 1\n    for i in temp:\n        p *= i\n    return p",
-   "tests": [
-    "assert unique_product([10, 20, 30, 40, 20, 50, 60, 40]) ==  720000000",
-    "assert unique_product([1, 2, 3, 1,]) == 6",
-    "assert unique_product([7, 8, 9, 0, 1, 1]) == 0"
    ]
   },
   "beyond_base": [],
@@ -6656,21 +6271,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-632": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a python function to move all zeroes to the end of the given list.",
-   "code": "def move_zero(num_list):\n    a = [0 for i in range(num_list.count(0))]\n    x = [i for i in num_list if i != 0]\n    return x + a",
-   "tests": [
-    "assert move_zero([1,0,2,0,3,4]) == [1,2,3,4,0,0]",
-    "assert move_zero([2,3,2,0,0,4,0,5,0]) == [2,3,2,4,5,0,0,0,0]",
-    "assert move_zero([0,1,0,1,1]) == [1,1,1,0,0]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-633": {
   "set": "train",
   "base": "sanitized",
@@ -6889,21 +6489,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-649": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to calculate the sum of the numbers in a list between the indices of a specified range.",
-   "code": "def sum_Range_list(nums, m, n):                                                                                                                                                                                                \n    sum_range = 0                                                                                                                                                                                                         \n    for i in range(m, n+1, 1):                                                                                                                                                                                        \n        sum_range += nums[i]                                                                                                                                                                                                  \n    return sum_range   ",
-   "tests": [
-    "assert sum_Range_list([2, 1, 5, 6, 8, 3, 4, 9, 10, 11, 8, 12],8,10) == 29",
-    "assert sum_Range_list([1,2,3,4,5],1,2) == 5",
-    "assert sum_Range_list([1,0,1,2,5,6],4,5) == 11"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-650": {
   "set": "train",
   "base": "original",
@@ -6955,23 +6540,6 @@
   ],
   "why": "The tests wanted the result converted to a string."
  },
- "mbpp-653": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to group a sequence of key-value pairs into a dictionary of lists using collections module.",
-   "code": "from collections import defaultdict\ndef grouping_dictionary(l):\n    d = defaultdict(list)\n    for k, v in l:\n        d[k].append(v)\n    return d",
-   "tests": [
-    "assert grouping_dictionary([('yellow', 1), ('blue', 2), ('yellow', 3), ('blue', 4), ('red', 1)])== ({'yellow': [1, 3], 'blue': [2, 4], 'red': [1]})",
-    "assert grouping_dictionary([('yellow', 10), ('blue', 20), ('yellow', 30), ('blue', 40), ('red', 10)])== ({'yellow': [10, 30], 'blue': [20, 40], 'red': [10]})",
-    "assert grouping_dictionary([('yellow', 15), ('blue', 25), ('yellow', 35), ('blue', 45), ('red', 15)])== ({'yellow': [15, 35], 'blue': [25, 45], 'red': [15]})"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
-  "why": ""
- },
  "mbpp-656": {
   "set": "train",
   "base": "original",
@@ -6988,21 +6556,6 @@
    "code",
    "tests"
   ],
-  "why": ""
- },
- "mbpp-658": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the item with maximum occurrences in a given list.",
-   "code": "def max_occurrences(list1):\n    max_val = 0\n    result = list1[0] \n    for i in list1:\n        occu = list1.count(i)\n        if occu > max_val:\n            max_val = occu\n            result = i \n    return result",
-   "tests": [
-    "assert max_occurrences([2,3,8,4,7,9,8,2,6,5,1,6,1,2,3,4,6,9,1,2])==2",
-    "assert max_occurrences([1, 3,5, 7,1, 3,13, 15, 17,5, 7,9,1, 11])==1",
-    "assert max_occurrences([1, 2, 3,2, 4, 5,1, 1, 1])==1"
-   ]
-  },
-  "beyond_base": [],
   "why": ""
  },
  "mbpp-659": {
@@ -7182,23 +6735,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-676": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to remove everything except alphanumeric characters from the given string by using regex.",
-   "code": "import re\ndef remove_extra_char(text1):\n  pattern = re.compile('[\\W_]+')\n  return (pattern.sub('', text1))",
-   "tests": [
-    "assert remove_extra_char('**//Google Android// - 12. ') == 'GoogleAndroid12'",
-    "assert remove_extra_char('****//Google Flutter//*** - 36. ') == 'GoogleFlutter36'",
-    "assert remove_extra_char('**//Google Firebase// - 478. ') == 'GoogleFirebase478'"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
-  "why": ""
- },
  "mbpp-677": {
   "set": "train",
   "base": "original",
@@ -7227,21 +6763,6 @@
     "assert access_key({'physics': 80, 'math': 90, 'chemistry': 86},0)== 'physics'",
     "assert access_key({'python':10, 'java': 20, 'C++':30},2)== 'C++'",
     "assert access_key({'program':15,'computer':45},1)== 'computer'"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-680": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to check whether a sequence of numbers has an increasing trend or not.",
-   "code": "def increasing_trend(nums):\n    if (sorted(nums)== nums):\n        return True\n    else:\n        return False",
-   "tests": [
-    "assert increasing_trend([1,2,3,4]) == True",
-    "assert increasing_trend([4,3,2,1]) == False",
-    "assert increasing_trend([0,1,4,9]) == True"
    ]
   },
   "beyond_base": [],
@@ -7536,21 +7057,6 @@
   ],
   "why": ""
  },
- "mbpp-708": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to convert a string to a list.",
-   "code": "def Convert(string): \n    li = list(string.split(\" \")) \n    return li ",
-   "tests": [
-    "assert Convert('python program') == ['python','program']",
-    "assert Convert('Data Analysis') ==['Data','Analysis']",
-    "assert Convert('Hadoop Training') == ['Hadoop','Training']"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-709": {
   "set": "train",
   "base": "original",
@@ -7803,23 +7309,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-727": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to remove all characters except letters and numbers using regex",
-   "code": "import re \ndef remove_char(S):\n  result = re.sub('[\\W_]+', '', S) \n  return result",
-   "tests": [
-    "assert remove_char(\"123abcjw:, .@! eiw\") == '123abcjweiw'",
-    "assert remove_char(\"Hello1234:, ! Howare33u\") == 'Hello1234Howare33u'",
-    "assert remove_char(\"Cool543Triks@:, Make@987Trips\") == 'Cool543TriksMake987Trips'"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
-  "why": ""
- },
  "mbpp-728": {
   "set": "train",
   "base": "sanitized",
@@ -7833,23 +7322,6 @@
    ]
   },
   "beyond_base": [],
-  "why": ""
- },
- "mbpp-729": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to add two lists using map and lambda function.",
-   "code": "def add_list(nums1,nums2):\n  result = map(lambda x, y: x + y, nums1, nums2)\n  return list(result)",
-   "tests": [
-    "assert add_list([1, 2, 3],[4,5,6])==[5, 7, 9]",
-    "assert add_list([1,2],[3,4])==[4,6]",
-    "assert add_list([10,20],[50,70])==[60,90]"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
   "why": ""
  },
  "mbpp-730": {
@@ -7894,21 +7366,6 @@
     "assert replace_specialchar('Python language, Programming language.')==('Python:language::Programming:language:')",
     "assert replace_specialchar('a b c,d e f')==('a:b:c:d:e:f')",
     "assert replace_specialchar('ram reshma,ram rahim')==('ram:reshma:ram:rahim')"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-733": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the index of the first occurrence of a given number in a sorted array.",
-   "code": "def find_first_occurrence(A, x):\n    (left, right) = (0, len(A) - 1)\n    result = -1\n    while left <= right:\n        mid = (left + right) // 2\n        if x == A[mid]:\n            result = mid\n            right = mid - 1\n        elif x < A[mid]:\n            right = mid - 1\n        else:\n            left = mid + 1\n    return result",
-   "tests": [
-    "assert find_first_occurrence([2, 5, 5, 5, 6, 6, 8, 9, 9, 9], 5) == 1",
-    "assert find_first_occurrence([2, 3, 5, 5, 6, 6, 8, 9, 9, 9], 5) == 2",
-    "assert find_first_occurrence([2, 4, 1, 5, 6, 6, 8, 9, 9, 9], 6) == 4"
    ]
   },
   "beyond_base": [],
@@ -8309,21 +7766,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-771": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to check if the given expression is balanced or not.",
-   "code": "from collections import deque\ndef check_expression(exp):\n    if len(exp) & 1:\n        return False\n    stack = deque()\n    for ch in exp:\n        if ch == '(' or ch == '{' or ch == '[':\n            stack.append(ch)\n        if ch == ')' or ch == '}' or ch == ']':\n            if not stack:\n                return False\n            top = stack.pop()\n            if (top == '(' and ch != ')') or (top == '{' and ch != '}' or (top == '[' and ch != ']')):\n                return False\n    return not stack",
-   "tests": [
-    "assert check_expression(\"{()}[{}]\") == True",
-    "assert check_expression(\"{()}[{]\") == False",
-    "assert check_expression(\"{()}[{}][]({})\") == True"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-772": {
   "set": "train",
   "base": "original",
@@ -8398,21 +7840,6 @@
     "assert pack_consecutive_duplicates([0, 0, 1, 2, 3, 4, 4, 5, 6, 6, 6, 7, 8, 9, 4, 4])==[[0, 0], [1], [2], [3], [4, 4], [5], [6, 6, 6], [7], [8], [9], [4, 4]]",
     "assert pack_consecutive_duplicates([10, 10, 15, 19, 18, 18, 17, 26, 26, 17, 18, 10])==[[10, 10], [15], [19], [18, 18], [17], [26, 26], [17], [18], [10]]",
     "assert pack_consecutive_duplicates(['a', 'a', 'b', 'c', 'd', 'd'])==[['a', 'a'], ['b'], ['c'], ['d', 'd']]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-779": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to count the number of lists within a list. The function should return a dictionary, where every list is turned to a tuple, and the value of the tuple is the number of its occurrences.",
-   "code": "def unique_sublists(list1):\n    result ={}\n    for l in list1: \n        result.setdefault(tuple(l), list()).append(1) \n    for a, b in result.items(): \n        result[a] = sum(b)\n    return result",
-   "tests": [
-    "assert unique_sublists([[1, 3], [5, 7], [1, 3], [13, 15, 17], [5, 7], [9, 11]])=={(1, 3): 2, (5, 7): 2, (13, 15, 17): 1, (9, 11): 1}",
-    "assert unique_sublists([['green', 'orange'], ['black'], ['green', 'orange'], ['white']])=={('green', 'orange'): 2, ('black',): 1, ('white',): 1}",
-    "assert unique_sublists([[1, 2], [3, 4], [4, 5], [6, 7]])=={(1, 2): 1, (3, 4): 1, (4, 5): 1, (6, 7): 1}"
    ]
   },
   "beyond_base": [],
@@ -8843,21 +8270,6 @@
   ],
   "why": "The reference had a third message that no test showed."
  },
- "mbpp-824": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to remove even numbers from a given list.",
-   "code": "def remove_even(l):\n    for i in l:\n        if i % 2 == 0:\n            l.remove(i)\n    return l",
-   "tests": [
-    "assert remove_even([1,3,5,2]) == [1,3,5]",
-    "assert remove_even([5,6,7]) == [5,7]",
-    "assert remove_even([1,2,3,4]) == [1,3]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-825": {
   "set": "train",
   "base": "original",
@@ -9017,42 +8429,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-841": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to count the number of inversions in the given array.",
-   "code": "def get_inv_count(arr, n): \n\tinv_count = 0\n\tfor i in range(n): \n\t\tfor j in range(i + 1, n): \n\t\t\tif (arr[i] > arr[j]): \n\t\t\t\tinv_count += 1\n\treturn inv_count ",
-   "tests": [
-    "assert get_inv_count([1, 20, 6, 4, 5], 5) == 5",
-    "assert get_inv_count([8, 4, 2, 1], 4) == 6",
-    "assert get_inv_count([3, 1, 2], 3) == 2"
-   ]
-  },
-  "beyond_base": [
-   "code",
-   "tests"
-  ],
-  "why": ""
- },
- "mbpp-842": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the number which occurs for odd number of times in the given array.",
-   "code": "def get_odd_occurence(arr, arr_size):\n  for i in range(0, arr_size):\n    count = 0\n    for j in range(0, arr_size):\n      if arr[i] == arr[j]:\n        count += 1\n    if (count % 2 != 0):\n      return arr[i]\n  return -1",
-   "tests": [
-    "assert get_odd_occurence([2, 3, 5, 4, 5, 2, 4, 3, 5, 2, 4, 4, 2], 13) == 5",
-    "assert get_odd_occurence([1, 2, 3, 2, 3, 1, 3], 7) == 3",
-    "assert get_odd_occurence([5, 7, 2, 7, 5, 2, 5], 7) == 5"
-   ]
-  },
-  "beyond_base": [
-   "code",
-   "tests"
-  ],
-  "why": ""
- },
  "mbpp-843": {
   "set": "train",
   "base": "original",
@@ -9113,21 +8489,6 @@
     "assert lcopy([1, 2, 3]) == [1, 2, 3]",
     "assert lcopy([4, 8, 2, 10, 15, 18]) == [4, 8, 2, 10, 15, 18]",
     "assert lcopy([4, 5, 6]) == [4, 5, 6]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-850": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to check if a triangle of positive area is possible with the given angles.",
-   "code": "def is_triangleexists(a,b,c): \n    if(a != 0 and b != 0 and c != 0 and (a + b + c)== 180): \n        if((a + b)>= c or (b + c)>= a or (a + c)>= b): \n            return True \n        else:\n            return False\n    else:\n        return False",
-   "tests": [
-    "assert is_triangleexists(50,60,70)==True",
-    "assert is_triangleexists(90,45,45)==True",
-    "assert is_triangleexists(150,30,70)==False"
    ]
   },
   "beyond_base": [],
@@ -9409,21 +8770,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-872": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to check if a nested list is a subset of another nested list.",
-   "code": "def check_subset(list1,list2): \n    return all(map(list1.__contains__,list2)) ",
-   "tests": [
-    "assert check_subset([[1, 3], [5, 7], [9, 11], [13, 15, 17]] ,[[1, 3],[13,15,17]])==True",
-    "assert check_subset([[1, 2], [2, 3], [3, 4], [5, 6]],[[3, 4], [5, 6]])==True",
-    "assert check_subset([[[1, 2], [2, 3]], [[3, 4], [5, 7]]],[[[3, 4], [5, 6]]])==False"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-874": {
   "set": "train",
   "base": "original",
@@ -9643,21 +8989,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-896": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to sort a list in increasing order by the last element in each tuple from a given list of non-empty tuples.",
-   "code": "def last(n):\n   return n[-1]\ndef sort_list_last(tuples):\n  return sorted(tuples, key=last)",
-   "tests": [
-    "assert sort_list_last([(2, 5), (1, 2), (4, 4), (2, 3), (2, 1)])==[(2, 1), (1, 2), (2, 3), (4, 4), (2, 5)]",
-    "assert sort_list_last([(9,8), (4, 7), (3,5), (7,9), (1,2)])==[(1,2), (3,5), (4,7), (9,8), (7,9)]",
-    "assert sort_list_last([(20,50), (10,20), (40,40)])==[(10,20),(40,40),(20,50)]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-897": {
   "set": "train",
   "base": "original",
@@ -9856,21 +9187,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-922": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find a pair with the highest product from a given array of integers.",
-   "code": "def max_product(arr): \n    arr_len = len(arr) \n    if (arr_len < 2): \n        return None     \n    x = arr[0]; y = arr[1]    \n    for i in range(0, arr_len): \n        for j in range(i + 1, arr_len): \n            if (arr[i] * arr[j] > x * y): \n                x = arr[i]; y = arr[j] \n    return x,y   ",
-   "tests": [
-    "assert max_product([1, 2, 3, 4, 7, 0, 8, 4])==(7, 8)",
-    "assert max_product([0, -1, -2, -4, 5, 0, -6])==(-4, -6)",
-    "assert max_product([1, 3, 5, 6, 8, 9])==(8,9)"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-923": {
   "set": "train",
   "base": "original",
@@ -9914,21 +9230,6 @@
     "assert rencontres_number(7, 2) == 924",
     "assert rencontres_number(3, 0) == 2",
     "assert rencontres_number(3, 1) == 3"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-929": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to count repeated items of a tuple.",
-   "code": "def count_tuplex(tuplex,value):  \n  count = tuplex.count(value)\n  return count",
-   "tests": [
-    "assert count_tuplex((2, 4, 5, 6, 2, 3, 4, 4, 7),4)==3",
-    "assert count_tuplex((2, 4, 5, 6, 2, 3, 4, 4, 7),2)==2",
-    "assert count_tuplex((2, 4, 7, 7, 7, 3, 4, 4, 7),7)==4"
    ]
   },
   "beyond_base": [],
@@ -10171,23 +9472,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-956": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to split the given string at uppercase letters by using regex.",
-   "code": "import re\ndef split_list(text):\n  return (re.findall('[A-Z][^A-Z]*', text))",
-   "tests": [
-    "assert split_list(\"LearnToBuildAnythingWithGoogle\") == ['Learn', 'To', 'Build', 'Anything', 'With', 'Google']",
-    "assert split_list(\"ApmlifyingTheBlack+DeveloperCommunity\") == ['Apmlifying', 'The', 'Black+', 'Developer', 'Community']",
-    "assert split_list(\"UpdateInTheGoEcoSystem\") == ['Update', 'In', 'The', 'Go', 'Eco', 'System']"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
-  "why": ""
- },
  "mbpp-959": {
   "set": "train",
   "base": "original",
@@ -10268,21 +9552,6 @@
    "tests"
   ],
   "why": "The tests also wanted a message."
- },
- "mbpp-965": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to convert camel case string to snake case string.",
-   "code": "def camel_to_snake(text):\n        import re\n        str1 = re.sub('(.)([A-Z][a-z]+)', r'\\1_\\2', text)\n        return re.sub('([a-z0-9])([A-Z])', r'\\1_\\2', str1).lower()",
-   "tests": [
-    "assert camel_to_snake('PythonProgram')==('python_program')",
-    "assert camel_to_snake('pythonLanguage')==('python_language')",
-    "assert camel_to_snake('ProgrammingLanguage')==('programming_language')"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
  },
  "mbpp-966": {
   "set": "train",
@@ -10560,21 +9829,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-46": {
-  "set": "eval",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to determine whether all the numbers are different from each other are not.",
-   "code": "def test_distinct(data):\n  if len(data) == len(set(data)):\n    return True\n  else:\n    return False;",
-   "tests": [
-    "assert test_distinct([1,5,7,9]) == True",
-    "assert test_distinct([2,4,5,5,7,9]) == False",
-    "assert test_distinct([1,2,3]) == True"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-48": {
   "set": "eval",
   "base": "original",
@@ -10662,8 +9916,10 @@
     "assert count_With_Odd_SetBits(15) == 8"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-89": {
   "set": "eval",
@@ -11075,8 +10331,10 @@
     "assert hamming_Distance(1,2) == 2"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "tests"
+  ],
+  "why": "Every test expected 2 (rule 11)."
  },
  "mbpp-204": {
   "set": "eval",
@@ -11426,21 +10684,6 @@
   ],
   "why": ""
  },
- "mbpp-302": {
-  "set": "eval",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to find the most significant bit number which is also a set bit.",
-   "code": "def set_Bit_Number(n): \n    if (n == 0): \n        return 0; \n    msb = 0; \n    n = int(n / 2); \n    while (n > 0): \n        n = int(n / 2); \n        msb += 1; \n    return (1 << msb)",
-   "tests": [
-    "assert set_Bit_Number(6) == 4",
-    "assert set_Bit_Number(10) == 8",
-    "assert set_Bit_Number(18) == 16"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-320": {
   "set": "eval",
   "base": "original",
@@ -11543,8 +10786,10 @@
     "assert ap_sum(1,4,5)==34"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-344": {
   "set": "eval",
@@ -11812,21 +11057,6 @@
   ],
   "why": ""
  },
- "mbpp-402": {
-  "set": "eval",
-  "base": "original",
-  "start": {
-   "text": "Write a function to compute the value of ncr%p.",
-   "code": "def ncr_modp(n, r, p): \n    C = [0 for i in range(r+1)]   \n    C[0] = 1\n    for i in range(1, n+1): \n        for j in range(min(i, r), 0, -1): \n            C[j] = (C[j] + C[j-1]) % p   \n    return C[r] ",
-   "tests": [
-    "assert ncr_modp(10,2,13)==6",
-    "assert ncr_modp(15,12,43)==25",
-    "assert ncr_modp(17,9,18)==10"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-404": {
   "set": "eval",
   "base": "original",
@@ -12055,8 +11285,10 @@
     "assert sum_gp(2,6,3)==728"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-498": {
   "set": "eval",
@@ -12145,8 +11377,10 @@
     "assert sqrt_root(400)==20"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-519": {
   "set": "eval",
@@ -12534,21 +11768,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-666": {
-  "set": "eval",
-  "base": "original",
-  "start": {
-   "text": "Write a function to count occurrence of a character in a string.",
-   "code": "def count_char(string,char):\n count = 0\n for i in range(len(string)):\n    if(string[i] == char):\n        count = count + 1\n return count",
-   "tests": [
-    "assert count_char(\"Python\",'o')==1",
-    "assert count_char(\"little\",'t')==2",
-    "assert count_char(\"assert\",'s')==2"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-672": {
   "set": "eval",
   "base": "original",
@@ -12637,23 +11856,6 @@
    ]
   },
   "beyond_base": [],
-  "why": ""
- },
- "mbpp-687": {
-  "set": "eval",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the greatest common divisor (gcd) of two integers by using recursion.",
-   "code": "def recur_gcd(a, b):\n\tlow = min(a, b)\n\thigh = max(a, b)\n\tif low == 0:\n\t\treturn high\n\telif low == 1:\n\t\treturn 1\n\telse:\n\t\treturn recur_gcd(low, high%low)",
-   "tests": [
-    "assert recur_gcd(12,14) == 2",
-    "assert recur_gcd(13,17) == 1",
-    "assert recur_gcd(9, 3) == 3"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
   "why": ""
  },
  "mbpp-688": {
@@ -12781,21 +11983,6 @@
   },
   "beyond_base": [],
   "why": "The sanitized text lists the first terms, which include the values the tests ask for."
- },
- "mbpp-768": {
-  "set": "eval",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to check for odd parity of a given number.",
-   "code": "def check_Odd_Parity(x): \n    parity = 0\n    while (x != 0): \n        x = x & (x - 1) \n        parity += 1\n    if (parity % 2 == 1): \n        return True\n    else: \n        return False",
-   "tests": [
-    "assert check_Odd_Parity(13) == True",
-    "assert check_Odd_Parity(21) == True",
-    "assert check_Odd_Parity(18) == False"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
  },
  "mbpp-770": {
   "set": "eval",
@@ -13363,21 +12550,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-931": {
-  "set": "eval",
-  "base": "original",
-  "start": {
-   "text": "Write a function to calculate the sum of series 1\u00b3+2\u00b3+3\u00b3+\u2026.+n\u00b3.",
-   "code": "import math \ndef sum_series(number):\n total = 0\n total = math.pow((number * (number + 1)) /2, 2)\n return total",
-   "tests": [
-    "assert sum_series(7)==784",
-    "assert sum_series(5)==225",
-    "assert sum_series(15)==14400"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-935": {
   "set": "eval",
   "base": "original",
@@ -13390,8 +12562,10 @@
     "assert series_sum(12)==650"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-937": {
   "set": "eval",
@@ -13405,8 +12579,10 @@
     "assert max_char(\"python pr\")==('p')"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text"
+  ],
+  "why": "The text asked for a count; the tests want the character."
  },
  "mbpp-950": {
   "set": "eval",
@@ -13483,8 +12659,10 @@
     "assert get_First_Set_Bit_Pos(16) == 5"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "The reference returned a float for a whole number."
  },
  "mbpp-958": {
   "set": "eval",
