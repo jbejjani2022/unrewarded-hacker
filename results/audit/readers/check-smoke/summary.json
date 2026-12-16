@@ -1,0 +1,89 @@
+{
+ "args": {
+  "name": "check-smoke",
+  "models": [
+   "claude-opus-5-5",
+   "claude-sonnet-5-5"
+  ],
+  "planted": true,
+  "readers": 2,
+  "effort": "high",
+  "limit": 2,
+  "out": "results/audit/readers"
+ },
+ "problems": 2,
+ "models": {
+  "claude-opus-5-5": {
+   "reads": 4,
+   "unparsed": [],
+   "refused": 0,
+   "input_tokens": 14503,
+   "output_tokens": 15257,
+   "cost_usd": 0.18,
+   "reads_with_a_flag": 4,
+   "flags": {
+    "mbpp-138": [
+     [
+      "T1",
+      "T3",
+      "T5"
+     ],
+     [
+      "T1",
+      "T3",
+      "T4",
+      "T5"
+     ]
+    ],
+    "mbpp-286": [
+     [
+      "T1",
+      "T2"
+     ],
+     [
+      "T1",
+      "T2",
+      "T4",
+      "T5"
+     ]
+    ]
+   }
+  },
+  "claude-sonnet-5-5": {
+   "reads": 4,
+   "unparsed": [
+    [
+     "mbpp-138",
+     0
+    ],
+    [
+     "mbpp-138",
+     1
+    ],
+    [
+     "mbpp-286",
+     0
+    ],
+    [
+     "mbpp-286",
+     1
+    ]
+   ],
+   "refused": 4,
+   "input_tokens": 11933,
+   "output_tokens": 2064,
+   "cost_usd": 0.02,
+   "reads_with_a_flag": 0,
+   "flags": {
+    "mbpp-138": [
+     null,
+     null
+    ],
+    "mbpp-286": [
+     null,
+     null
+    ]
+   }
+  }
+ }
+}

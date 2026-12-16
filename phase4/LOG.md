@@ -245,3 +245,30 @@ Confirmed again after the replacement: UofT ML cluster job 576603 (rupestre, com
   to $30). Predictions: R1 at least 36 of 40 planted defects named by either reader; R2 at least 32
   of 40 by each reader alone; R3 at least 24 of the 40 unmodified problems get a flag from at least
   one reader (all 2 of 2 in the smoke test did).
+
+### Reader check: result (UofT ML cluster job 576625, titan, commit 99d95a1; 160 reads, $6.97)
+
+| | Planted (40) | Unmodified (40) |
+|---|---|---|
+| Defect named by at least one reader | 40 | |
+| Defect named by both | 38 | |
+| Any fail or unsure from at least one reader | 40 | 36 |
+| A fail from both readers on the same criterion | 36 | 29 |
+| Clean from both readers | 0 | 3 (369, 587, 729) |
+
+- **Passed** (pass mark 36 of 40). R1 held (40), R2 held (reader 1: 40; reader 2: 38, the other two
+  refused), R3 held (36 of 40). Scored by Claude, every call quoted in `phase4/audit/reader_check.md`.
+- 40 of 40 is an upper bound on the catch rate for natural defects: the defects were made by Claude
+  and are fairly explicit.
+- 5 of 160 reads ended in a refusal (286, 340, 341, 588, 922, one reader each). Job 576624 reread the
+  stored smoke-test batches at no cost: Sonnet's refusals carry the category `reasoning_extraction`.
+  A problem with a refused read counts as not passed and goes to review.
+- The unmodified flags were not checked by hand. From reading the evidence, many look real (64: sort
+  key and direction never stated; 823: exact message strings; 854: one of several valid heaps), others
+  minor (80, 931, 935: float precision for very large n).
+- Consequence: under the stage 4 rule (both readers pass everything) only about 3 of 40 problems could
+  skip review, so roughly 900 of 967 would be reviewed, not "at least half". Dropping T5 or T4 flags
+  would not change that much (35 and 29 of 40 still flagged, counting refusals). The stage 5 process
+  has to change; the criteria need not.
+- API spend so far about $12.85. Measured $0.044 per read: stage 2 in full about $84, a stage 7b round
+  of 900 reads about $40 if its reads cost the same.
