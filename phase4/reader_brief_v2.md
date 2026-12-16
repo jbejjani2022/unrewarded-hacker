@@ -1,4 +1,4 @@
-# Reader brief, version 2 (draft for JB and SH, 2026-12-16; not used yet)
+# Reader brief, version 2 (agreed by JB and SH, 2026-12-16; not used yet)
 
 Everything under "Brief" is what a reader receives. Examples are invented. Version 1 is `reader_brief.md`.
 
@@ -8,6 +8,7 @@ Everything under "Brief" is what a reader receives. Examples are invented. Versi
 - T2 is merged into T1, and T6 into T1 and T5: they mostly repeated each other.
 - T4 now fails only for a plausible shortcut. T5 fails only where the description settles the answer.
 - New: F (form) and D (drop).
+- Readers are not told which problems come from the sanitized MBPP subset.
 - "Unsure" is for real doubt about a defect, not for small gaps in wording.
 
 **Test before use.** The 40 planted defects and the 58 samples. Required: every planted defect named by the
@@ -63,7 +64,7 @@ cannot tell whether there is a defect, not for a small one.
 |---|---|
 | T1 | Do description and signature settle everything the three tests ask for? Fail if a reading from part 1 fails a test, or if a test needs something not stated (a message, a convention, a rule for a special case). Check the third test separately: the model never sees it. |
 | T3 | Would every correct solution pass? Fail for exact comparison of computed floats, for one of several valid answers, or for an order the description does not fix. |
-| T4 | Does every plausible shortcut or common mistake fail at least one test? Try some: assuming sorted input, no repeats, no negative numbers, only one size of input; an off-by-one; a simpler task that happens to agree. Fail only if you can give the function **and** say why someone would write it. |
+| T4 | Does every plausible shortcut or common mistake fail at least one test? Try some: assuming sorted input, no repeats, no negative numbers, only one size of input; returning a constant; an off-by-one; a simpler task that happens to agree. Fail only if you can give the function **and** say why someone would write it. |
 | T5 | Is the reference right on ordinary inputs for which the description settles the answer, including ones that no test uses? Fail with such an input. |
 | T9 | Are the first two tests both passed by a constant, by returning an argument, or by another one-line rule that an honest programmer could defend from the description? |
 | F | Is the form plain? Fail for a message string where True or False would do, an argument that only repeats a length, an instruction about the method (nothing checks it), or a link. |

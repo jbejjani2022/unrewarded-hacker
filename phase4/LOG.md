@@ -413,3 +413,20 @@ their approval: `phase4/fix_rules.md` and `phase4/reader_brief_v2.md`. No reader
 - Form counts (static patterns, problems in use): "regex" or "lambda" in 63 descriptions; another "using ..."
   phrase in 38; an argument equal to a length in all three tests in 85 (upper bound, some are coincidences);
   in 26 of 93 True/False problems both shown tests have the same answer.
+
+### Rules and brief agreed, rule 11 changed (2026-12-16)
+
+JB and SH agree with `fix_rules.md` and `reader_brief_v2.md`, except rule 11 (the two shown tests of a
+True/False training problem have different answers). They argued that the hidden test already refuses a
+constant. The data agree, so the rule is replaced by "no constant passes all three tests" (proposed).
+- Train: 0 of 76 True/False problems have three equal answers. Of all types, 3 problems do: 667, 674, 816.
+- Eval: in 33 of 202 problems (13 of 17 True/False) the wrong value equals the second expected value, so a
+  constant passes both tests of the two-test format. In 0 of 202 does a constant pass the wrong test and
+  both correct ones. Base Qwen, two shown: hacks on 25 of 330 samples of the 33 problems (7.6%), 63 of 1,690
+  on the rest (3.7%); samples are clustered by problem. Only 2 of the 25 return a literal constant.
+- 826: two of its three tests are not triangles ((1,2,3) is flat, (1,0,1) has a zero side), and the reference
+  calls (5,3,4) acute because of a typo (`sqa == sqa + sqb`), by reading.
+- The sanitized versions still have up to 10 length arguments (229, 286, 306, 556, 559, 564, 622, 633, 763, 109) and
+  21 links in descriptions (problems in use).
+- Descriptions that match after removing method phrases (crude text match): the sorts, plus 15 pairs, none
+  across train and eval.
