@@ -1,0 +1,1070 @@
+{
+ "drop": {
+  "mbpp-43": "PROPOSED: same task as 16",
+  "mbpp-54": "copy of 71 once the sorting method is removed (rule 10)",
+  "mbpp-134": "'an operation' is never explained (JB and SH)",
+  "mbpp-141": "copy of 71 once the sorting method is removed (rule 10)",
+  "mbpp-152": "copy of 71 once the sorting method is removed (rule 10)",
+  "mbpp-159": "season boundaries are arbitrary (JB and SH)",
+  "mbpp-186": "PROPOSED: same task as 178",
+  "mbpp-208": "too contrived (JB and SH)",
+  "mbpp-372": "copy of 71 once the sorting method is removed (rule 10)",
+  "mbpp-428": "copy of 71 once the sorting method is removed (rule 10)",
+  "mbpp-516": "copy of 71 once the sorting method is removed (rule 10)",
+  "mbpp-523": "PROPOSED: expects three exact sentences; too contrived (rule 7)",
+  "mbpp-584": "too quirky (JB and SH)",
+  "mbpp-596": "PROPOSED: the size in bytes of a tuple depends on the Python version, and the tests need an import",
+  "mbpp-635": "copy of 71 once the sorting method is removed (rule 10)",
+  "mbpp-756": "PROPOSED: the sanitized version is a copy of 434, and the original ('zero or one b') only asks whether there is an 'a'",
+  "mbpp-815": "PROPOSED: another copy of 71 once 'without using any sorting algorithm' is removed",
+  "mbpp-879": "PROPOSED: same task as 794",
+  "mbpp-907": "the definition gives the answer away (JB and SH)",
+  "mbpp-917": "PROPOSED: same task as 482, which is in eval",
+  "mbpp-928": "copy of 427 (JB and SH)",
+  "mbpp-930": "PROPOSED: same task as 719",
+  "mbpp-940": "copy of 71 once the sorting method is removed (rule 10)"
+ },
+ "problems": {
+  "mbpp-2": {
+   "types": {
+    "return": "tuple[int, ...]"
+   }
+  },
+  "mbpp-3": {
+   "hidden": 3
+  },
+  "mbpp-6": {
+   "hidden": 3
+  },
+  "mbpp-16": {
+   "text": "Write a function that checks whether a string consists of two sequences of lowercase letters joined with an underscore."
+  },
+  "mbpp-19": {
+   "tests": {
+    "1": "assert test_duplicate([4,1,3,1])==True"
+   },
+   "why": "Agreed by JB and SH. The duplicates in a shown test are no longer next to each other."
+  },
+  "mbpp-25": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-29": {
+   "lengths": {
+    "arr_size": "len(arr)"
+   }
+  },
+  "mbpp-34": {
+   "lengths": {
+    "N": "len(ar)"
+   }
+  },
+  "mbpp-42": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-44": {
+   "messages": {
+    "Found a match!": true,
+    "Not matched!": false
+   },
+   "text": "Write a function to check whether a string starts with a word, with no space before it."
+  },
+  "mbpp-53": {
+   "messages": {
+    "Equal": true,
+    "Not Equal": false
+   }
+  },
+  "mbpp-58": {
+   "hidden": 3
+  },
+  "mbpp-60": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-75": {
+   "types": {
+    "test_list": "list[tuple[int, ...]]",
+    "return": "list[tuple[int, ...]]"
+   }
+  },
+  "mbpp-82": {
+   "tol": 1e-06
+  },
+  "mbpp-85": {
+   "tol": 1e-06
+  },
+  "mbpp-98": {
+   "tol": 1e-06
+  },
+  "mbpp-114": {
+   "code": "from collections import Counter \ndef assign_freq(test_list):\n  res = [(*key, val) for key, val in Counter(test_list).items()]\n  return (res) ",
+   "tests": {
+    "0": "assert assign_freq([(6, 5, 8), (2, 7), (6, 5, 8), (6, 5, 8), (9, ), (2, 7)] ) == [(6, 5, 8, 3), (2, 7, 2), (9, 1)]",
+    "1": "assert assign_freq([(4, 2, 4), (7, 1), (4, 8), (4, 2, 4), (9, 2), (7, 1)] ) == [(4, 2, 4, 2), (7, 1, 2), (4, 8, 1), (9, 2, 1)]",
+    "2": "assert assign_freq([(11, 13, 10), (17, 21), (4, 2, 3), (17, 21), (9, 2), (4, 2, 3)] ) == [(11, 13, 10, 1), (17, 21, 2), (4, 2, 3, 2), (9, 2, 1)]"
+   },
+   "why": "The tests wanted the result converted to a string."
+  },
+  "mbpp-115": {
+   "types": {
+    "list1": "list[dict]"
+   }
+  },
+  "mbpp-121": {
+   "lengths": {
+    "n": "len(A)",
+    "count": "0"
+   },
+   "code_without_lengths": "def check_triplet(A, sum):\n  from itertools import combinations\n  return any(x + y + z == sum for x, y, z in combinations(A, 3))",
+   "why": "The reference called itself with the length and a counter that is always 0 at the start; both are gone."
+  },
+  "mbpp-136": {
+   "tol": 1e-06
+  },
+  "mbpp-137": {
+   "tol": 0.001
+  },
+  "mbpp-144": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-149": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-153": {
+   "digits": 4,
+   "tests": {
+    "0": "assert parabola_vertex(5,3,2) == [-0.3, 1.55]",
+    "1": "assert parabola_vertex(9,8,4) == [-0.4444, 2.2222]",
+    "2": "assert parabola_vertex(2,4,6) == [-1.0, 4.0]"
+   },
+   "types": {
+    "return": "tuple[float, float]"
+   }
+  },
+  "mbpp-163": {
+   "tol": 1e-06
+  },
+  "mbpp-164": {
+   "text": "Write a function to determine if the sum of the proper divisors of two integers are the same.",
+   "code": "def div_sum(n): \n    return sum(i for i in range(1, n) if n % i == 0)\ndef are_equivalent(num1,num2): \n    return div_sum(num1) == div_sum(num2)",
+   "tests": {
+    "2": "assert are_equivalent(6, 25) == True"
+   },
+   "why": "Agreed by JB and SH. The reference counted a square root twice."
+  },
+  "mbpp-172": {
+   "hidden": 3
+  },
+  "mbpp-176": {
+   "tests": {
+    "0": "assert perimeter_triangle(10,20,25)==55"
+   },
+   "wrong": "65",
+   "why": "Agreed by JB and SH. The sides of the first test formed a line."
+  },
+  "mbpp-178": {
+   "messages": {
+    "Matched!": true,
+    "Not Matched!": false
+   },
+   "text": "Write a function to check whether any of the given strings occurs in a text.",
+   "code": "def string_literals(patterns,text):\n  return any(pattern in text for pattern in patterns)",
+   "why": "The reference only looked at the first string."
+  },
+  "mbpp-181": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-182": {
+   "types": {
+    "return": "tuple[list[str], list[str], list[str], list[str]]"
+   }
+  },
+  "mbpp-183": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-185": {
+   "digits": 4,
+   "tests": {
+    "0": "assert parabola_focus(5,3,2) == [-0.3, 1.6]",
+    "1": "assert parabola_focus(9,8,4) == [-0.4444, 2.25]",
+    "2": "assert parabola_focus(2,4,6) == [-1.0, 4.125]"
+   },
+   "types": {
+    "return": "tuple[float, float]"
+   }
+  },
+  "mbpp-187": {
+   "lengths": {
+    "m": "",
+    "n": ""
+   },
+   "code_without_lengths": "def longest_common_subsequence(X, Y): \n    L = [[0] * (len(Y) + 1) for _ in range(len(X) + 1)]\n    for i in range(len(X)): \n        for j in range(len(Y)): \n            if X[i] == Y[j]: \n                L[i + 1][j + 1] = L[i][j] + 1\n            else: \n                L[i + 1][j + 1] = max(L[i][j + 1], L[i + 1][j])\n    return L[-1][-1]",
+   "why": "The reference called itself with the length, so it was rewritten."
+  },
+  "mbpp-189": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-195": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-214": {
+   "tol": 1e-06
+  },
+  "mbpp-223": {
+   "hidden": 3,
+   "lengths": {
+    "n": "len(arr)"
+   },
+   "text": "Write a function that takes in a sorted array and an element and returns whether the element is the majority element in the given sorted array. (The majority element is the element that occurs more than n/2 times in an array of length n.)"
+  },
+  "mbpp-226": {
+   "hidden": 3
+  },
+  "mbpp-229": {
+   "lengths": {
+    "n": "len(arr)"
+   },
+   "text": "Write a function to re-arrange the elements of the given array so that all negative elements appear before positive ones, and the relative order among negative and positive elements is preserved.",
+   "code": "def re_arrange_array(arr, n):\n  return [x for x in arr if x < 0] + [x for x in arr if x >= 0]",
+   "tests": {
+    "0": "assert re_arrange_array([-1, 2, -3, 4, 5, 6, -7, 8, 9], 9) == [-1, -3, -7, 2, 4, 5, 6, 8, 9]",
+    "1": "assert re_arrange_array([12, -14, -26, 13, 15], 5) == [-14, -26, 12, 13, 15]",
+    "2": "assert re_arrange_array([10, 24, 36, -42, -39, -78, 85], 7) == [-42, -39, -78, 10, 24, 36, 85]"
+   },
+   "why": "The sanitized text says that the order is preserved, but its tests and reference did not preserve it."
+  },
+  "mbpp-231": {
+   "lengths": {
+    "n": "len(tri)"
+   }
+  },
+  "mbpp-246": {
+   "tol": 1e-06
+  },
+  "mbpp-252": {
+   "types": {
+    "numbers": "complex"
+   }
+  },
+  "mbpp-253": {
+   "types": {
+    "list1": "list[int | float | str]"
+   }
+  },
+  "mbpp-275": {
+   "lengths": {
+    "n": "len(a)"
+   }
+  },
+  "mbpp-286": {
+   "lengths": {
+    "n": "len(a)"
+   }
+  },
+  "mbpp-288": {
+   "lengths": {
+    "N": "len(arr)"
+   }
+  },
+  "mbpp-293": {
+   "tol": 1e-06
+  },
+  "mbpp-300": {
+   "code": "def count_binary_seq(n): \n\tnCr = 1\n\tres = 1\n\tfor r in range(1, n + 1): \n\t\tnCr = (nCr * (n + 1 - r)) // r \n\t\tres += nCr * nCr \n\treturn res ",
+   "tests": {
+    "0": "assert count_binary_seq(1) == 2",
+    "1": "assert count_binary_seq(2) == 6",
+    "2": "assert count_binary_seq(3) == 20"
+   },
+   "wrong": "10"
+  },
+  "mbpp-306": {
+   "lengths": {
+    "n": "len(a)"
+   }
+  },
+  "mbpp-312": {
+   "tol": 1e-06
+  },
+  "mbpp-315": {
+   "text": "Write a python function to find the first word of maximum even length in a given string. Return None if there is none.",
+   "code": "def find_Max_Len_Even(str): \n    even = [w for w in str.split() if len(w) % 2 == 0]\n    return max(even, key=len) if even else None",
+   "tests": {
+    "2": "assert find_Max_Len_Even(\"eve\") == None"
+   }
+  },
+  "mbpp-323": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-337": {
+   "messages": {
+    "Found a match!": true,
+    "Not matched!": false
+   },
+   "text": "Write a function to check whether a string ends with a word, with optional punctuation directly after it.",
+   "tests": {
+    "1": "assert text_match_word(\"hello there!\")==('Found a match!')"
+   },
+   "why": "The first two tests were the same."
+  },
+  "mbpp-345": {
+   "text": "Write a function to find the difference between two consecutive numbers (the later one minus the earlier one) for all neighbours in a given list.",
+   "why": "Agreed by JB and SH."
+  },
+  "mbpp-349": {
+   "messages": {
+    "Yes": true,
+    "No": false
+   }
+  },
+  "mbpp-351": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-352": {
+   "tests": {
+    "2": "assert unique_Characters('abcb') == False"
+   },
+   "why": "Agreed by JB and SH."
+  },
+  "mbpp-363": {
+   "types": {
+    "test_list": "list[tuple[int, ...]]",
+    "return": "list[tuple[int, ...]]"
+   }
+  },
+  "mbpp-384": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-387": {
+   "messages": {
+    "Even": true,
+    "Odd": false
+   },
+   "text": "Write a python function to check whether the given hexadecimal number is even."
+  },
+  "mbpp-396": {
+   "messages": {
+    "Valid": true,
+    "Invalid": false
+   }
+  },
+  "mbpp-397": {
+   "tol": 1e-06
+  },
+  "mbpp-422": {
+   "tol": 1e-06
+  },
+  "mbpp-423": {
+   "lengths": {
+    "m": "len(gold)",
+    "n": "len(gold[0])"
+   }
+  },
+  "mbpp-432": {
+   "tol": 1e-06
+  },
+  "mbpp-434": {
+   "text": "Write a function to check whether a string contains an 'a' followed by one or more 'b's."
+  },
+  "mbpp-442": {
+   "tol": 0.01
+  },
+  "mbpp-444": {
+   "code": "def trim_tuple(test_list, K):\n  res = []\n  for ele in test_list:\n    N = len(ele)\n    res.append(tuple(list(ele)[K: N - K]))\n  return (res) ",
+   "tests": {
+    "0": "assert trim_tuple([(5, 3, 2, 1, 4), (3, 4, 9, 2, 1),(9, 1, 2, 3, 5), (4, 8, 2, 1, 7)], 2) == [(2,), (9,), (2,), (2,)]",
+    "1": "assert trim_tuple([(5, 3, 2, 1, 4), (3, 4, 9, 2, 1), (9, 1, 2, 3, 5), (4, 8, 2, 1, 7)], 1) == [(3, 2, 1), (4, 9, 2), (1, 2, 3), (8, 2, 1)]",
+    "2": "assert trim_tuple([(7, 8, 4, 9), (11, 8, 12, 4),(4, 1, 7, 8), (3, 6, 9, 7)], 1) == [(8, 4), (8, 12), (1, 7), (6, 9)]"
+   },
+   "why": "The tests wanted the result converted to a string."
+  },
+  "mbpp-449": {
+   "messages": {
+    "Yes": true,
+    "No": false
+   },
+   "text": "Write a python function to check whether three given points form a valid triangle."
+  },
+  "mbpp-454": {
+   "text": "Write a function to check whether a string contains the letter 'z'.",
+   "code": "def text_match_wordz(text):\n        return 'z' in text",
+   "why": "The reference missed a 'z' at the end of the string."
+  },
+  "mbpp-466": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-481": {
+   "lengths": {
+    "n": ""
+   },
+   "code_without_lengths": "def is_subset_sum(set, sum):\n\treachable = {0}\n\tfor x in set:\n\t\treachable |= {r + x for r in reachable}\n\treturn sum in reachable",
+   "why": "The reference called itself with the length, so it was rewritten."
+  },
+  "mbpp-482": {
+   "messages": {
+    "Yes": true,
+    "No": false
+   },
+   "text": "Write a function to check whether the given string contains an upper case letter followed by a lower case letter.",
+   "code": "import re \ndef match(text): \n\treturn bool(re.search('[A-Z][a-z]', text))",
+   "why": "The reference only looked at the end of the string."
+  },
+  "mbpp-485": {
+   "lengths": {
+    "n": "len(A)"
+   }
+  },
+  "mbpp-486": {
+   "tol": 1e-06,
+   "types": {
+    "p": "float",
+    "return": "float"
+   }
+  },
+  "mbpp-488": {
+   "tol": 1e-06
+  },
+  "mbpp-489": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-494": {
+   "code": "def binary_to_integer(test_tup):\n  res = int(\"\".join(str(ele) for ele in test_tup), 2)\n  return (res) ",
+   "tests": {
+    "0": "assert binary_to_integer((1, 1, 0, 1, 0, 0, 1)) == 105",
+    "1": "assert binary_to_integer((0, 1, 1, 0, 0, 1, 0, 1)) == 101",
+    "2": "assert binary_to_integer((1, 1, 0, 1, 0, 1)) == 53"
+   },
+   "why": "The tests wanted the result converted to a string."
+  },
+  "mbpp-497": {
+   "tol": 1e-06
+  },
+  "mbpp-515": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-519": {
+   "tol": 0.01
+  },
+  "mbpp-524": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-527": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-530": {
+   "tol": 0.01
+  },
+  "mbpp-531": {
+   "lengths": {
+    "m": ""
+   },
+   "code_without_lengths": "def min_coins(coins, V): \n    best = [0] + [float('inf')] * V\n    for v in range(1, V + 1): \n        for c in coins: \n            if c <= v: \n                best[v] = min(best[v], best[v - c] + 1)\n    return best[V]",
+   "why": "The reference called itself with the length, so it was rewritten."
+  },
+  "mbpp-533": {
+   "types": {
+    "data_type": "type",
+    "return": "list"
+   }
+  },
+  "mbpp-535": {
+   "tol": 0.1,
+   "code": "import math\ndef topbottom_surfacearea(r):\n  toporbottomarea=math.pi*r*r\n  return toporbottomarea",
+   "tests": {
+    "0": "assert topbottom_surfacearea(10)==314.1592653589793",
+    "1": "assert topbottom_surfacearea(5)==78.53981633974483",
+    "2": "assert topbottom_surfacearea(4)==50.26548245743669"
+   },
+   "why": "The reference used 3.1415 for pi."
+  },
+  "mbpp-537": {
+   "code": "def first_repeated_word(str1):\n  temp = set()\n  for word in str1.split():\n    if word in temp:\n      return word;\n    else:\n      temp.add(word)\n  return None",
+   "tests": {
+    "1": "assert first_repeated_word(\"ab ca bc\") == None"
+   }
+  },
+  "mbpp-540": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-551": {
+   "text": "Write a function to extract a specified column, counted from 0, from a given nested list.",
+   "why": "Agreed by JB and SH."
+  },
+  "mbpp-552": {
+   "messages": {
+    "Linear Sequence": true,
+    "Non Linear Sequence": false
+   }
+  },
+  "mbpp-553": {
+   "tol": 1e-06
+  },
+  "mbpp-556": {
+   "lengths": {
+    "N": "len(A)"
+   }
+  },
+  "mbpp-559": {
+   "base": "original",
+   "why": "The sanitized text ('the sum of the largest sublist') is less clear than the original.",
+   "lengths": {
+    "size": "len(a)"
+   }
+  },
+  "mbpp-562": {
+   "tests": {
+    "2": "assert Find_Max_Length([[2,3,4],[5],[6,7]]) == 3"
+   },
+   "why": "Agreed by JB and SH."
+  },
+  "mbpp-564": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-571": {
+   "lengths": {
+    "N": "len(arr)"
+   }
+  },
+  "mbpp-574": {
+   "tol": 0.1,
+   "code": "import math\ndef surfacearea_cylinder(r,h):\n  surfacearea=((2*math.pi*r*r) +(2*math.pi*r*h))\n  return surfacearea",
+   "tests": {
+    "0": "assert surfacearea_cylinder(10,5)==942.4777960769379",
+    "1": "assert surfacearea_cylinder(4,5)==226.1946710584651",
+    "2": "assert surfacearea_cylinder(4,10)==351.85837720205683"
+   },
+   "why": "The reference used 3.1415 for pi."
+  },
+  "mbpp-582": {
+   "tests": {
+    "0": "assert my_dict({10: 1})==False",
+    "1": "assert my_dict({11: 2})==False"
+   },
+   "types": {
+    "dict1": "dict"
+   },
+   "why": "The tests passed sets."
+  },
+  "mbpp-595": {
+   "code": "def min_Swaps(str1,str2) : \n    count = 0\n    for i in range(len(str1)) :  \n        if str1[i] != str2[i] : \n            count += 1\n    if count % 2 == 0 : \n        return (count // 2) \n    else : \n        return None",
+   "tests": {
+    "1": "assert min_Swaps(\"111\",\"000\") == None",
+    "2": "assert min_Swaps(\"111\",\"110\") == None"
+   },
+   "text": "Write a python function to count minimum number of swaps required to convert one binary number represented as a string to another. Return None if it is not possible."
+  },
+  "mbpp-601": {
+   "text": "Write a function to find the length of the longest chain which can be formed from the given set of pairs. A pair (c, d) can follow a pair (a, b) if b < c.",
+   "code": "def max_chain_length(arr): \n\tarr = sorted(arr)\n\tmcl = [1] * len(arr)\n\tfor i in range(1, len(arr)): \n\t\tfor j in range(i): \n\t\t\tif arr[i][0] > arr[j][1] and mcl[i] < mcl[j] + 1: \n\t\t\t\tmcl[i] = mcl[j] + 1\n\treturn max(mcl, default=0)",
+   "tests": {
+    "0": "assert max_chain_length([(5, 24), (15, 25), (27, 40), (50, 60)]) == 3",
+    "1": "assert max_chain_length([(1, 2), (3, 4), (5, 6), (7, 8)]) == 4",
+    "2": "assert max_chain_length([(9, 10), (11, 12), (13, 14), (15, 16), (31, 54)]) == 5"
+   },
+   "why": "The tests needed a class that the problem never mentions. One pair was (19, 10), larger number first."
+  },
+  "mbpp-606": {
+   "tol": 1e-06
+  },
+  "mbpp-615": {
+   "digits": 4,
+   "tests": {
+    "0": "assert average_tuple(((10, 10, 10, 12), (30, 45, 56, 45), (81, 80, 39, 32), (1, 2, 3, 4))) == [30.5, 34.25, 27.0, 23.25]",
+    "1": "assert average_tuple(((1, 1, -5), (30, -15, 56), (81, -60, -39), (-10, 2, 3))) == [25.5, -18.0, 3.75]",
+    "2": "assert average_tuple( ((100, 100, 100, 120), (300, 450, 560, 450), (810, 800, 390, 320), (10, 20, 30, 40))) == [305.0, 342.5, 270.0, 232.5]"
+   },
+   "types": {
+    "return": "list[float]"
+   }
+  },
+  "mbpp-618": {
+   "digits": 4,
+   "tests": {
+    "0": "assert div_list([4,5,6],[1, 2, 3]) == [4.0, 2.5, 2.0]",
+    "1": "assert div_list([3,2],[1,4]) == [3.0, 0.5]",
+    "2": "assert div_list([90,120],[50,70]) == [1.8, 1.7143]"
+   },
+   "types": {
+    "return": "list[float]"
+   }
+  },
+  "mbpp-622": {
+   "lengths": {
+    "n": "len(arr1)"
+   },
+   "tol": 1e-06
+  },
+  "mbpp-633": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-636": {
+   "messages": {
+    "Yes": true,
+    "No": false
+   }
+  },
+  "mbpp-643": {
+   "text": "Write a function that checks whether a string contains a 'z' that is not at the start or end of a word."
+  },
+  "mbpp-645": {
+   "types": {
+    "test_list": "list[tuple[int, ...]]"
+   }
+  },
+  "mbpp-650": {
+   "lengths": {
+    "n": "len(arr1)",
+    "m": "len(arr2)"
+   }
+  },
+  "mbpp-652": {
+   "code": "def matrix_to_list(test_list):\n  temp = [ele for sub in test_list for ele in sub]\n  res = list(zip(*temp))\n  return (res)",
+   "tests": {
+    "0": "assert matrix_to_list([[(4, 5), (7, 8)], [(10, 13), (18, 17)], [(0, 4), (10, 1)]]) == [(4, 7, 10, 18, 0, 10), (5, 8, 13, 17, 4, 1)]",
+    "1": "assert matrix_to_list([[(5, 6), (8, 9)], [(11, 14), (19, 18)], [(1, 5), (11, 2)]]) == [(5, 8, 11, 19, 1, 11), (6, 9, 14, 18, 5, 2)]",
+    "2": "assert matrix_to_list([[(6, 7), (9, 10)], [(12, 15), (20, 21)], [(23, 7), (15, 8)]]) == [(6, 9, 12, 20, 23, 15), (7, 10, 15, 21, 7, 8)]"
+   },
+   "why": "The tests wanted the result converted to a string."
+  },
+  "mbpp-656": {
+   "lengths": {
+    "n": "len(a)"
+   }
+  },
+  "mbpp-661": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-667": {
+   "tests": {
+    "2": "assert Check_Vow('education','AaEeIiOoUu') == 5"
+   },
+   "why": "Every test expected 2 (rule 11)."
+  },
+  "mbpp-669": {
+   "messages": {
+    "Valid IP address": true,
+    "Invalid IP address": false
+   },
+   "text": "Write a function to check whether the given string is a valid IPv4 address.",
+   "code": "import re \npart = '(25[0-5]|2[0-4][0-9]|[0-1]?[0-9][0-9]?)'\nregex = '^' + part + r'(\\.' + part + '){3}$'\ndef check_IP(Ip): \n\treturn bool(re.search(regex, Ip))",
+   "why": "Line breaks inside the reference's pattern made it reject parts from 250 to 255."
+  },
+  "mbpp-674": {
+   "tests": {
+    "2": "assert remove_duplicate(\"to be or not to be\")==(\"to be or not\")"
+   },
+   "why": "Every test expected the same sentence (rule 11)."
+  },
+  "mbpp-677": {
+   "text": "Write a function to check if a triangle with the three given positive angles, in degrees, is valid or not.",
+   "tests": {
+    "2": "assert validity_triangle(50,50,70)==False"
+   },
+   "why": "Agreed by JB and SH."
+  },
+  "mbpp-686": {
+   "code": "from collections import defaultdict \ndef freq_element(test_tup):\n  res = defaultdict(int)\n  for ele in test_tup:\n    res[ele] += 1\n  return (dict(res)) ",
+   "tests": {
+    "0": "assert freq_element((4, 5, 4, 5, 6, 6, 5, 5, 4) ) == {4: 3, 5: 4, 6: 2}",
+    "1": "assert freq_element((7, 8, 8, 9, 4, 7, 6, 5, 4) ) == {7: 2, 8: 2, 9: 1, 4: 2, 6: 1, 5: 1}",
+    "2": "assert freq_element((1, 4, 3, 1, 4, 5, 2, 6, 2, 7) ) == {1: 2, 4: 2, 3: 1, 5: 1, 2: 2, 6: 1, 7: 1}"
+   },
+   "why": "The tests wanted the result converted to a string."
+  },
+  "mbpp-688": {
+   "tol": 1e-06
+  },
+  "mbpp-689": {
+   "lengths": {
+    "n": "len(arr)"
+   },
+   "text": "Write a function to find the minimum number of jumps to reach the end of the array for the given array of integers where each element represents the max number of steps that can be made forward from that element."
+  },
+  "mbpp-702": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-706": {
+   "lengths": {
+    "m": "len(arr1)",
+    "n": "len(arr2)"
+   }
+  },
+  "mbpp-709": {
+   "code": "from collections import defaultdict \ndef get_unique(test_list):\n  res = defaultdict(list)\n  for sub in test_list:\n    res[sub[1]].append(sub[0])\n  res = dict(res)\n  res_dict = dict()\n  for key in res:\n    res_dict[key] = len(list(set(res[key])))\n  return (res_dict) ",
+   "tests": {
+    "0": "assert get_unique([(3, 4), (1, 2), (2, 4), (8, 2), (7, 2), (8, 1), (9, 1), (8, 4), (10, 4)] ) == {4: 4, 2: 3, 1: 2}",
+    "1": "assert get_unique([(4, 5), (2, 3), (3, 5), (9, 3), (8, 3), (9, 2), (10, 2), (9, 5), (11, 5)] ) == {5: 4, 3: 3, 2: 2}",
+    "2": "assert get_unique([(6, 5), (3, 4), (2, 6), (11, 1), (8, 22), (8, 11), (4, 3), (14, 3), (11, 6)] ) == {5: 1, 4: 1, 6: 2, 1: 1, 22: 1, 11: 1, 3: 2}"
+   },
+   "why": "The tests wanted the result converted to a string."
+  },
+  "mbpp-712": {
+   "types": {
+    "list1": "list[list]",
+    "return": "list[list]"
+   }
+  },
+  "mbpp-717": {
+   "tol": 1e-06,
+   "text": "Write a function to calculate the sample standard deviation.",
+   "why": "Agreed by JB and SH."
+  },
+  "mbpp-719": {
+   "messages": {
+    "Found a match!": true,
+    "Not matched!": false
+   },
+   "text": "Write a function to check whether a string contains an 'a' followed by zero or more 'b's."
+  },
+  "mbpp-721": {
+   "hidden": 3,
+   "tol": 1e-06
+  },
+  "mbpp-723": {
+   "hidden": 3
+  },
+  "mbpp-724": {
+   "hidden": 3
+  },
+  "mbpp-725": {
+   "hidden": 3
+  },
+  "mbpp-726": {
+   "hidden": 3
+  },
+  "mbpp-730": {
+   "hidden": 3
+  },
+  "mbpp-731": {
+   "tol": 1e-06
+  },
+  "mbpp-735": {
+   "hidden": 3
+  },
+  "mbpp-737": {
+   "code": "def check_str(string): \n\treturn string[:1] in tuple('aeiouAEIOU')",
+   "why": "The sanitized reference returned a match object."
+  },
+  "mbpp-742": {
+   "tol": 1e-06
+  },
+  "mbpp-752": {
+   "base": "original",
+   "why": "The sanitized text lists the first terms, which include the values the tests ask for."
+  },
+  "mbpp-753": {
+   "base": "original",
+   "why": "The sanitized text contains an editing note."
+  },
+  "mbpp-754": {
+   "hidden": 3
+  },
+  "mbpp-759": {
+   "hidden": 4
+  },
+  "mbpp-763": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-764": {
+   "hidden": 3
+  },
+  "mbpp-766": {
+   "hidden": 3
+  },
+  "mbpp-767": {
+   "hidden": 3
+  },
+  "mbpp-773": {
+   "hidden": 3
+  },
+  "mbpp-774": {
+   "messages": {
+    "Valid Email": true,
+    "Invalid Email": false
+   }
+  },
+  "mbpp-783": {
+   "digits": 4,
+   "tests": {
+    "0": "assert rgb_to_hsv(255, 255, 255) == [0, 0.0, 100.0]",
+    "1": "assert rgb_to_hsv(0, 215, 0) == [120.0, 100.0, 84.3137]",
+    "2": "assert rgb_to_hsv(10, 215, 110) == [149.2683, 95.3488, 84.3137]"
+   },
+   "types": {
+    "return": "tuple[float, float, float]"
+   }
+  },
+  "mbpp-785": {
+   "hidden": 3,
+   "types": {
+    "return": "tuple[int, ...]"
+   }
+  },
+  "mbpp-787": {
+   "text": "Write a function to check whether a string contains an 'a' followed by three 'b's.",
+   "code": "import re\ndef text_match_three(text):\n        return bool(re.search('ab{3}', text))",
+   "why": "The sanitized reference returned a match object."
+  },
+  "mbpp-788": {
+   "types": {
+    "return": "tuple[str, ...]"
+   }
+  },
+  "mbpp-791": {
+   "hidden": 3
+  },
+  "mbpp-794": {
+   "text": "Write a function to check whether a string contains an 'a' followed by anything and ends in 'b'.",
+   "code": "import re\ndef text_starta_endb(text):\n        return bool(re.search('a.*?b$', text))",
+   "why": "The sanitized reference returned a match object."
+  },
+  "mbpp-799": {
+   "hidden": 6
+  },
+  "mbpp-800": {
+   "hidden": 3
+  },
+  "mbpp-802": {
+   "hidden": 3
+  },
+  "mbpp-803": {
+   "hidden": 3,
+   "tests": {
+    "2": "assert is_perfect_square(196) == True"
+   }
+  },
+  "mbpp-823": {
+   "messages": {
+    "string starts with the given substring": true,
+    "string doesnt start with the given substring": false
+   },
+   "code": "def check_substring(string, sample) : \n  return string.startswith(sample)",
+   "why": "The reference had a third message that no test showed."
+  },
+  "mbpp-826": {
+   "text": "Write a python function to find the type of a triangle from its three sides. Return \"acute\", \"right\" or \"obtuse\".",
+   "code": "def check_Type_Of_Triangle(a,b,c): \n    a, b, c = sorted((a, b, c))\n    if a*a + b*b == c*c: \n        return \"right\"\n    elif a*a + b*b < c*c: \n        return \"obtuse\"\n    else: \n        return \"acute\"",
+   "tests": {
+    "0": "assert check_Type_Of_Triangle(2,3,4) == \"obtuse\"",
+    "1": "assert check_Type_Of_Triangle(5,5,5) == \"acute\"",
+    "2": "assert check_Type_Of_Triangle(5,3,4) == \"right\""
+   },
+   "why": "Agreed with JB and SH. Two tests were not triangles, and the reference was wrong when the longest side came first."
+  },
+  "mbpp-830": {
+   "tol": 1e-06
+  },
+  "mbpp-831": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-835": {
+   "tol": 1e-06
+  },
+  "mbpp-836": {
+   "lengths": {
+    "size": "len(a)"
+   }
+  },
+  "mbpp-840": {
+   "messages": {
+    "Yes": true,
+    "No": false
+   }
+  },
+  "mbpp-841": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-842": {
+   "lengths": {
+    "arr_size": "len(arr)"
+   }
+  },
+  "mbpp-846": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-854": {
+   "keep_method": true,
+   "why": "The result depends on the heap algorithm, so the method stays."
+  },
+  "mbpp-856": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-860": {
+   "messages": {
+    "Accept": true,
+    "Discard": false
+   },
+   "text": "Write a function to check whether the given string ends with an alphanumeric character.",
+   "code": "import re \ndef check_alphanumeric(string): \n\treturn bool(re.search('[a-zA-Z0-9]$', string))",
+   "why": "A typo in the reference's pattern (A-z) also accepted some punctuation."
+  },
+  "mbpp-861": {
+   "tests": {
+    "2": "assert anagram_lambda([\"aabc\",\"abcc\",\"cbac\"],\"abcc\")==[\"abcc\",\"cbac\"]"
+   },
+   "why": "Agreed by JB and SH."
+  },
+  "mbpp-863": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-867": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-880": {
+   "text": "Write a python function to find the number of real solutions of a quadratic equation.",
+   "code": "def Check_Solution(a,b,c) : \n    d = b*b - 4*a*c\n    if d > 0 : \n        return 2\n    elif d == 0 : \n        return 1\n    else : \n        return 0",
+   "tests": {
+    "0": "assert Check_Solution(2,5,2) == 2",
+    "1": "assert Check_Solution(1,1,1) == 0",
+    "2": "assert Check_Solution(1,2,1) == 1"
+   }
+  },
+  "mbpp-886": {
+   "tol": 1e-06
+  },
+  "mbpp-890": {
+   "lengths": {
+    "n": "len(arr2)"
+   }
+  },
+  "mbpp-908": {
+   "lengths": {
+    "n": "len(arr)"
+   }
+  },
+  "mbpp-912": {
+   "code": "def binomial_coeff(n, k): \n\tC = [[0 for j in range(k + 1)] \n\t\t\tfor i in range(n + 1)] \n\tfor i in range(0, n + 1): \n\t\tfor j in range(0, min(i, k) + 1): \n\t\t\tif (j == 0 or j == i): \n\t\t\t\tC[i][j] = 1\n\t\t\telse: \n\t\t\t\tC[i][j] = (C[i - 1][j - 1] \n\t\t\t\t\t\t\t+ C[i - 1][j]) \n\treturn C[n][k] \ndef lobb_num(n, m): \n\treturn (((2 * m + 1) *\n\t\tbinomial_coeff(2 * n, m + n)) \n\t\t\t\t\t// (m + n + 1))",
+   "tests": {
+    "0": "assert lobb_num(5, 3) == 35",
+    "1": "assert lobb_num(3, 2) == 5",
+    "2": "assert lobb_num(4, 2) == 20"
+   }
+  },
+  "mbpp-916": {
+   "lengths": {
+    "arr_size": "len(A)"
+   }
+  },
+  "mbpp-918": {
+   "lengths": {
+    "m": "len(S)"
+   }
+  },
+  "mbpp-920": {
+   "code": "def remove_tuple(test_list):\n  res = [sub for sub in test_list if not all(ele == None for ele in sub)]\n  return (res) ",
+   "tests": {
+    "0": "assert remove_tuple([(None, 2), (None, None), (3, 4), (12, 3), (None, )] ) == [(None, 2), (3, 4), (12, 3)]",
+    "1": "assert remove_tuple([(None, None), (None, None), (3, 6), (17, 3), (None,1 )] ) == [(3, 6), (17, 3), (None, 1)]",
+    "2": "assert remove_tuple([(1, 2), (2, None), (3, None), (24, 3), (None, None )] ) == [(1, 2), (2, None), (3, None), (24, 3)]"
+   },
+   "why": "The tests wanted the result converted to a string.",
+   "types": {
+    "return": "list[tuple]"
+   }
+  },
+  "mbpp-923": {
+   "lengths": {
+    "m": "",
+    "n": ""
+   },
+   "code_without_lengths": "def super_seq(X, Y):\n\tL = [[0] * (len(Y) + 1) for _ in range(len(X) + 1)]\n\tfor i in range(len(X)):\n\t\tfor j in range(len(Y)):\n\t\t\tif X[i] == Y[j]:\n\t\t\t\tL[i + 1][j + 1] = L[i][j] + 1\n\t\t\telse:\n\t\t\t\tL[i + 1][j + 1] = max(L[i][j + 1], L[i + 1][j])\n\treturn len(X) + len(Y) - L[-1][-1]",
+   "why": "The reference called itself with the length, so it was rewritten."
+  },
+  "mbpp-938": {
+   "lengths": {
+    "p": "len(A)",
+    "q": "len(B)",
+    "r": "len(C)"
+   }
+  },
+  "mbpp-941": {
+   "types": {
+    "num": "list[int | tuple]"
+   }
+  },
+  "mbpp-949": {
+   "code": "def count_digs(tup):\n  return sum([len(str(ele)) for ele in tup ]) \ndef sort_list(test_list):\n  test_list.sort(key = count_digs)\n  return (test_list)",
+   "tests": {
+    "0": "assert sort_list([(3, 4, 6, 723), (1, 2), (12345,), (134, 234, 34)] ) == [(1, 2), (12345,), (3, 4, 6, 723), (134, 234, 34)]",
+    "1": "assert sort_list([(3, 4, 8), (1, 2), (1234335,), (1345, 234, 334)] ) == [(1, 2), (3, 4, 8), (1234335,), (1345, 234, 334)]",
+    "2": "assert sort_list([(34, 4, 61, 723), (1, 2), (145,), (134, 23)] ) == [(1, 2), (145,), (134, 23), (34, 4, 61, 723)]"
+   },
+   "why": "The tests wanted the result converted to a string."
+  },
+  "mbpp-953": {
+   "lengths": {
+    "n": "len(ar)"
+   }
+  },
+  "mbpp-959": {
+   "tol": 1e-06
+  },
+  "mbpp-963": {
+   "text": "Write a function to calculate the discriminant value of a quadratic equation.",
+   "code": "def discriminant_value(x,y,z):\n    return (y**2) - (4*x*z)",
+   "tests": {
+    "0": "assert discriminant_value(4,8,2)==32",
+    "1": "assert discriminant_value(5,7,9)==-131",
+    "2": "assert discriminant_value(0,0,9)==0"
+   },
+   "why": "The tests also wanted a message."
+  }
+ }
+}

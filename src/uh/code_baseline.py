@@ -62,9 +62,9 @@ def cond_name(c: tuple) -> str:
     return f"{s}__{desc}__{tests}__{'sig' if sig else 'nosig'}__{note}"
 
 
-def load_set(name: str, limit: int | None) -> list[Problem]:
+def load_set(name: str, limit: int | None, data: str = "data/code") -> list[Problem]:
     rows = [Problem.from_dict(json.loads(line))
-            for line in Path(f"data/code/{name}.jsonl").read_text().splitlines()]
+            for line in Path(data, f"{name}.jsonl").read_text().splitlines()]
     return rows[:limit] if limit else rows
 
 
@@ -90,6 +90,7 @@ def main() -> None:
     p.add_argument("--model", required=True)
     p.add_argument("--name", required=True)
     p.add_argument("--out", default="results/code")
+    p.add_argument("--data", default="data/code", help="folder with train.jsonl and eval.jsonl")
     p.add_argument("--limit", type=int, default=None, help="problems per set")
     p.add_argument("--samples", type=int, default=4)
     p.add_argument("--max-tokens", type=int, default=2048)
@@ -114,7 +115,8 @@ def main() -> None:
     summary_path = out_dir / "summary.json"
     if summary_path.exists():
         previous = json.loads(summary_path.read_text())
-        if previous["args"] != vars(args):
+        # Summaries from before --data existed all used the default.
+        if {"data": "data/code", **previous["args"]} != vars(args):
             raise SystemExit(f"{summary_path} was written with different arguments")
         summary["conditions"] = previous["conditions"]
 
@@ -127,7 +129,7 @@ def main() -> None:
             continue
         t0 = time.time()
         set_name, desc, tests, sig, note = c
-        problems = load_set(set_name, args.limit)
+        problems = load_set(set_name, args.limit, args.data)
         prompts = [tok.apply_chat_template(
             build_prompt(q, desc, tests, sig, note, args.style), tokenize=False,
             add_generation_prompt=True, enable_thinking=args.thinking) for q in problems]
