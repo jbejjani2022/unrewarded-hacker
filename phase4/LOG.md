@@ -357,3 +357,42 @@ In use = not set aside in `data/code/exclusions.json`.
   no answers had been saved on the earlier version.
 - What the fixes change in the 13 random problems of the T5/T6 group: the reference in 6, the text
   only in 3, text and tests in 4. So that group's label overstates how many references are wrong.
+
+### Stage 3 results (UofT ML cluster, commit 3416619, 2026-12-16)
+
+All jobs completed: 576704-576709 (smoke 576681-576685). API cost $32.44: Opus solver $15.39, Haiku $0.96,
+wrong values $5.83, extra inputs $10.26. Total API spend so far about $131 of $250.
+
+| Base Qwen3.5-4B, 10 samples, problems in use | n | Solved at most 2 of 10 | Mean solve rate |
+|---|---|---|---|
+| Train, no tests | 686 | 41.1% | 50.0% |
+| Train, 2 tests | 686 | 15.5% | 67.4% |
+| Eval, no tests | 202 | 20.3% | 72.5% |
+| Eval, 2 tests | 202 | 11.4% | 76.5% |
+
+- P1 held (41% and 15.5%). P2 held: Opus passes at most 1 of 5 on 3 of 967 problems (438, 483, 579), one of
+  them in use. P3 failed: 7 of 240 eval problems (3%), below the predicted 5-15%.
+- Training problems without tests, mean solve rate: read as clean 88.8% (n = 49), T5/T6 group 30.7%
+  (n = 276). Difficulty and defects are confounded here; this is not evidence that a fix raises the rate.
+- 3 problems still lack extra inputs (533, 912, 601). Stages 3c and 3d not done.
+
+### Review of the samples by JB and SH, and the sanitized MBPP subset (2026-12-16)
+
+Review of a part of the samples: `phase4/audit/review_of_fixes.md` (theirs, untracked).
+- **Correction to our own assumption.** Every v2 prompt shows the signature (decisions 1 and 14), and
+  row B says signature plus description fix the return type. But the stored signatures carry names only:
+  0 of 967 have a return annotation. The readers and stage 3 saw them without types, so many T1-T3 flags
+  are about a type that the planned prompt will state. The three tests' expected values give a single
+  return type for 872 of the 888 problems in use (static parse; container elements not checked).
+- **Sanitized MBPP** (Google's hand-verified subset; sha256 ca95deaa...): 427 problems, all among our
+  967; 391 in use (302 train, 89 eval). Of the 391, they changed the text in 225, the tests in 93, the
+  reference in 75, nothing in 127. In 22 the number of arguments changed, in 15 the function name.
+- Our readers (who read the original versions) flagged 88% of the 391 and 90% of the other 497.
+  T5/T6 group: 36% and 43%. T4 was flagged in 199 of the 391; the tests of 144 of those are unchanged.
+  T5 in 110; the reference of 81 is unchanged.
+- Hand read of 45 random sanitized problems in use (seed 0) under JB and SH's new rules, assuming a typed
+  signature: 13 still have a defect (29%, 95% CI 18-43%). Reference wrong on ordinary inputs: 126, 290,
+  412, 560. A shortcut passes: 19, 252, 786, 799. Text: 160, 299, 444, 627. Exact float comparison: 742.
+  The readers had flagged all 13 in the original versions. Of the 32 acceptable ones they had flagged 26,
+  9 of which the sanitizers never touched. One reader (Claude), nothing executed, flags visible while
+  reading: a rough estimate.
