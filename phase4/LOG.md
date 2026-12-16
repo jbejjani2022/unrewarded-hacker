@@ -195,3 +195,18 @@ problems per set) and 576482 (all 967, 10 runs each), node titan, commit 6485b73
 - Flagged but fine as far as I can see: mbpp-816 and -404.
 - Not done yet: one read through the similar-reference pairs and the shared-name pairs.
 - Stage 2 reader brief drafted: `phase4/reader_brief.md`, for JB and SH to approve.
+
+## 2026-12-16: planted defects made (before the confirming job)
+
+40 edits in `phase4/audit/planted_edits.json`, written by Claude (this session, which will not act as
+a reader) while walking down a seeded draw of problems with no earlier flag (479 train, 115 eval;
+104 and 36 read). 33 train, 7 eval; by criterion T1 9, T2 6, T3 5, T4 5, T5 2, T6 7, E2 6. The 40
+unmodified problems are the next ones of the same draw, not looked at. Which problems got an edit was
+not random within the draw: problems whose text or tests allowed a natural edit were taken.
+Prediction: at most 4 of 40 are rejected by `uh.planted` (evidence does not hold, or the defect was
+already there).
+
+Seen while reading the draw: the never-flagged problems have natural defects too. mbpp-852: the
+reference removes items while looping over the list, so two negatives in a row leave one behind.
+mbpp-542: the text asks for spaces, commas and dots to be replaced, the tests contain only spaces.
+mbpp-805: plain `max(lists)` passes all tests of "highest sum". By reading only, not run.
