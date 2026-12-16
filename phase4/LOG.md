@@ -272,3 +272,14 @@ Confirmed again after the replacement: UofT ML cluster job 576603 (rupestre, com
   has to change; the criteria need not.
 - API spend so far about $12.85. Measured $0.044 per read: stage 2 in full about $84, a stage 7b round
   of 900 reads about $40 if its reads cost the same.
+
+### Stage 2, full read: plan and predictions (written before the run)
+
+All 967 problems, two Opus 5.5 readers each, effort high, same brief; about $84 (JB approved,
+2026-12-16). A read refused or cut off in part 1 no longer goes on to part 2 and counts as not passed.
+Question: which problems have a defect, of which type, and how large are the groups to review?
+- F1: 80-95% of problems get a fail or unsure from at least one reader.
+- F2: at least 85% of the first audit's high-severity problems (70 train, 19 eval) get a fail from at
+  least one reader.
+- F3: T1 is the most frequent failed criterion.
+- F4: 2-5% of reads are refused.

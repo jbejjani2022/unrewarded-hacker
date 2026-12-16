@@ -1,8 +1,9 @@
 """Stage 2 readers: prompts, answers, scoring."""
 import json
+from types import SimpleNamespace
 
 from uh.codeenv import Problem
-from uh.reader import brief_parts, flagged, parse_answer, part1_message, part2_message
+from uh.reader import _finished, brief_parts, flagged, parse_answer, part1_message, part2_message
 
 P = Problem(id="p", text="Add one to x.", signature="def f(x):", code="def f(x):\n    return x + 1",
             tests=["assert f(1) == 2", "assert f(2) == 3", "assert f(5) == 6"])
@@ -42,3 +43,11 @@ def test_answer_is_read_from_a_fenced_block_or_bare_json():
 def test_flagged_lists_every_code_that_is_not_a_pass():
     a = {"answers": {"T1": {"verdict": "pass"}, "T2": {"verdict": "Unsure"}, "T3": {"verdict": "fail"}}}
     assert flagged(a) == ["T2", "T3"]
+
+
+def test_only_a_complete_part_1_is_followed_by_part_2():
+    def result(stop, kind="succeeded"):
+        block = SimpleNamespace(type="text", text="readings")
+        return SimpleNamespace(type=kind, message=SimpleNamespace(content=[block], stop_reason=stop))
+    assert _finished(result("end_turn"))
+    assert not any(map(_finished, [result("refusal"), result("max_tokens"), result(None, "errored"), None]))

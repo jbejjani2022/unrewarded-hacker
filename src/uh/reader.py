@@ -102,6 +102,11 @@ def _text(result) -> str:
     return "".join(b.text for b in result.message.content if b.type == "text")
 
 
+def _finished(result) -> bool:
+    """A complete part 1: not failed, refused or cut off."""
+    return bool(_text(result)) and result.message.stop_reason == "end_turn"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
@@ -142,7 +147,7 @@ def main() -> None:
             {"role": "assistant", "content": [b.model_dump(exclude_none=True)
                                               for b in one[m][i].message.content]},
             {"role": "user", "content": part2_message(keys[i][0])}])}
-            for i in first if _text(one[m].get(i))])
+            for i in first if _finished(one[m].get(i))])
 
     summary = {"args": vars(args), "problems": len(problems), "models": {}}
     for m in args.models:
