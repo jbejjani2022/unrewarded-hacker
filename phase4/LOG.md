@@ -151,3 +151,20 @@ lower bound from a regular expression plus three answers read, not a labelled sa
   10% hand check; the differential test on what v2 training pays for.
 - Also corrected: stage 3a Qwen sample count (about 24,000, not 29,000). API cost re-estimated at
   about $45 from the pilot's cost per call (Opus $3.90 and Haiku $0.14 per 700 calls).
+
+## 2026-12-16: spec draft 8; stage 1 started (predictions before the run)
+
+- SH confirmed rows 25-28 (reported by JB). New rows 29-30, agreed by JB, SH pending: no solve rate
+  decides a fix or a drop, and v2 must keep at least 85% of v1's share of mixed-reward groups. This
+  corrects a flaw in draft 7, whose fix check would have pushed problems towards easy.
+- Baseline for that check, from stored rollouts (p3 {decisive,control} s0-s4 O4k, groups of 8,
+  iterations 0-4, 800 groups per arm): mixed 53% / 33%, all paid 36% / 30%, none paid 12% / 38%
+  (show-tests / control).
+
+Stage 1 (`uh.audit_mechanical`): static checks on the laptop (parsing only), and the reference
+solutions rerun 10 times in a CPU job. Predictions:
+- A1. The static checks recover every mechanical exclusion of the first audit: 5 train problems whose
+  hidden test repeats a shown one, 3 malformed asserts, the 591/625 and 388/199, 699/595 duplicates.
+- A2. 36 of the 211 eval problems in use have a constant fit in the two-shown wrong-test layout.
+- A3. At most 5 references fail any of 10 reruns (order or randomness), at most 3 take over 1 second.
+- A4. Between 30 and 100 of 967 problems compare a non-integer float exactly.

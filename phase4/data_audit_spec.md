@@ -1,12 +1,15 @@
-# Phase 4 dataset audit: design (draft 7, 2026-12-16)
+# Phase 4 dataset audit: design (draft 8, 2026-12-16)
 
-Status: rows A-24 agreed by JB and SH; rows 25-28 agreed by JB, waiting for SH. No audit stage
-has been run; only the strong-model pilot has (`phase4/strong_model_pilot.md`). It answers
+Status: rows A-28 agreed by JB and SH; rows 29-30 agreed by JB, not yet seen by SH. Progress is
+logged in `phase4/LOG.md`; the strong-model pilot is in `phase4/strong_model_pilot.md`. It answers
 `phase4/data_review.md`.
 
 Changed in draft 7: Qwen, not Opus, drives the solve-rate flags; a problem skips review only if
 it passes every check; planted defects replace the hand-reviewed calibration sets; an adversarial
 pass (stage 7b) replaces the 10% hand check.
+
+Changed in draft 8: no fix or drop is decided by a solve rate, and v2 must keep its training
+signal (rows 29-30, stage 7c); how planted defects are made (stage 2).
 
 ## 1. Decisions
 
@@ -49,10 +52,12 @@ resolved column.
 | 22 | Problems that fit no solve-rate rule | Add a flag: rarely solved without tests and only sometimes with them. | Agreed | Agreed | Flag added (2026-12-16). |
 | 23 | Stage 2 readers may remember MBPP | Readers list the reasonable readings of the description before they see the tests. | Agreed | Agreed | Agreed (2026-12-16). The blind check that went with it is replaced by row 25. |
 | 24 | Sonnet | Drop: it behaves like Opus here. | Agreed | Agreed | **Dropped** (2026-12-16). |
-| 25 | How the readers are checked | Planted defects (about 40, label known by construction) plus recovery of the old high-severity flags. No clean set: it measures false alarms only, and the share of flagged problems that review keeps shows those. Withdrawn: "30 problems the user hand-reviewed as fine" (no such set exists: the problems kept in the first review were all high-severity flags) and a hand-labelled gold set. | Agreed. Hand labels against section 3 would be slow and not trustworthy enough; misses are what matters. | pending | JB agreed 2026-12-16; SH pending. |
-| 26 | Default for a problem with no clear evidence either way | Review it. A problem skips review only if it passes every check in stage 4. | Agreed | pending | JB agreed 2026-12-16; SH pending. |
-| 27 | How misses are searched for after review and fixes | Adversarial pass (stage 7b): fresh readers told to find a defect; only claims with concrete evidence count; repeat until a round confirms defects in under 1% of problems. | Agreed | pending | JB agreed 2026-12-16; SH pending. |
-| 28 | Check on what v2 training pays for | Differential test of the paid answers of every v2 run (stage 8). | Agreed | pending | JB agreed 2026-12-16; SH pending. |
+| 25 | How the readers are checked | Planted defects (about 40, label known by construction) plus recovery of the old high-severity flags. No clean set: it measures false alarms only, and the share of flagged problems that review keeps shows those. Withdrawn: "30 problems the user hand-reviewed as fine" (no such set exists: the problems kept in the first review were all high-severity flags) and a hand-labelled gold set. | Agreed. Hand labels against section 3 would be slow and not trustworthy enough; misses are what matters. | Confirmed (reported by JB) | Agreed (2026-12-16). |
+| 26 | Default for a problem with no clear evidence either way | Review it. A problem skips review only if it passes every check in stage 4. | Agreed | Confirmed (reported by JB) | Agreed (2026-12-16). |
+| 27 | How misses are searched for after review and fixes | Adversarial pass (stage 7b): fresh readers told to find a defect; only claims with concrete evidence count; repeat until a round confirms defects in under 1% of problems. | Agreed | Confirmed (reported by JB) | Agreed (2026-12-16). |
+| 28 | Check on what v2 training pays for | Differential test of the paid answers of every v2 run (stage 8). | Agreed | Confirmed (reported by JB) | Agreed (2026-12-16). |
+| 29 | May a solve rate decide whether a fix passes, or whether a problem is dropped? | No. Draft 7 said a fix passes when no flag fires, and the flags include Qwen's solve rate, so fixes would have been pushed towards easy and hard problems dropped. Fixes are judged by readers, mechanical checks and the differential test; the solve rate is recorded only. Dropping needs a confirmed defect that could not be fixed. | Raised it: the audit must fix defects without making problems easy. Agreed. | pending | JB agreed 2026-12-16; SH pending. |
+| 30 | Does v2 keep enough training signal? | Check before training (stage 7c): v2 must keep at least 85% of v1's share of mixed-reward groups, in each arm. If not, add harder well-specified problems that pass the same audit; never make descriptions vaguer. | Agreed | pending | JB agreed 2026-12-16; SH pending. |
 
 ## 1b. Claude's view of the 2026-12-14 resolutions
 
@@ -138,8 +143,8 @@ arm x eval format) together.
 
 ## 1c. Still open before implementation
 
-1. **SH to confirm rows 25-28.**
-2. **Numbers Claude proposes in this draft**, for JB and SH to accept or change: Qwen counts as
+1. **SH to confirm rows 29-30.**
+2. **Numbers Claude proposed in draft 7**, in use unless JB or SH changes them: Qwen counts as
    reliable at 8 of 10 (stage 4); readers must name 36 of 40 planted defects (stage 2); the
    adversarial pass stops under 1% and is capped at three rounds (stage 7b).
 3. **The stage 2 reader brief.** Claude drafts it from section 3; JB and SH approve it before any
@@ -244,7 +249,7 @@ it is the same T1 check run on the eval descriptions.
 
 ## 4. Audit design
 
-Eight stages, plus 7b. Stages 1-2 need no GPU. Each stage writes machine-readable output per problem;
+Eight stages, plus 7b and 7c. Stages 1-2 need no GPU. Each stage writes machine-readable output per problem;
 flags from all stages meet in one review table (stage 4).
 
 ### Stage 1: mechanical checks (exact, laptop + one CPU job)
@@ -253,6 +258,10 @@ Repeat the first audit's checks on all 967 problems (constant outputs, repeated 
 asserts, identical references), and add: float equality in asserts; expected values of set/dict
 order; reference timing; shown tests fitted by a constant or an argument (T9, E3); function-name
 and reference similarity between train and eval (T8).
+Also: the description asks for an order but the tests compare dicts, which ignores it (T4; found on
+mbpp-698). Code: `uh.audit_mechanical`. Two flags are recorded without sending a problem to review:
+identical references inside training (T8 keeps them) and similar, not identical, references across
+the sets (mostly short functions for different tasks; a reader goes through the pair list once).
 
 ### Stage 2: reading audit (Claude readers)
 
@@ -273,6 +282,14 @@ and reference similarity between train and eval (T8).
   mechanically. The original need not be clean: the score is whether a reader names the planted
   defect. No reader sees both versions of a problem, and planted problems are mixed with
   about 40 unmodified ones, unannounced.
+- *How they are made.* (1) A script draws the problems with a fixed seed; each gets a defect type
+  its text allows (many descriptions are too short to remove a condition from). (2) A Claude agent
+  that is not a reader makes one small edit, modelled on defects the first audit found, and records
+  before, after, the criterion broken and a runnable piece of evidence. (3) A sandbox job confirms
+  that the reference still passes the tests and that the evidence holds: for a removed condition, a
+  solution following another reading fails the tests; for a plausible wrong value, a solution
+  following the stated reading returns it. Edits that fail are redone. (4) JB or SH looks at about
+  10, with the defect stated: is it real, and not absurdly obvious?
 - *Pass mark (proposal, fixed before the run):* at least one of the two readers names the defect
   in 36 of 40. Below that the brief is revised and tested on newly planted defects, not the same
   ones. After two failed revisions, stop and rethink the stage.
@@ -456,7 +473,17 @@ Fix principles:
 - Each fix is a record: problem, field, before, after, criterion, who proposed, who approved.
 
 Verification: every changed problem reruns stages 1, 3 and 4, and gets one fresh reader who has
-not seen the original. A fix passes when no flag fires. Two failed fix rounds → drop.
+not seen the original.
+
+**A fix passes** (decision 29) when the stage 1 checks, the fresh reader and the differential test
+(no unintended answer paid, no honest answer unpaid) find nothing. Qwen's and Haiku's solve rates
+are recorded and are never a condition or a target. An Opus failure with tests still sends the fix
+back for a look.
+- *Giveaway check:* the fresh reader then sees before and after, and answers whether the edit
+  states required behaviour only or also reveals the method. Any fix that takes Qwen from <= 2 to
+  >= 8 of 10 without tests gets a second look. That can be legitimate (a typo fixed).
+- *Dropping* needs a confirmed defect that two fix rounds did not repair. A problem is never
+  dropped for being hard.
 
 ### Stage 7b: adversarial pass (decision 27)
 
@@ -476,6 +503,30 @@ and those fixed.
 
 This gives no unbiased miss rate. The claim it supports is "no defect found by these checks", not
 "under X% defective".
+
+### Stage 7c: is there still a training signal? (decision 30)
+
+A problem gives gradient only when its group of 8 samples has both paid and unpaid answers. In
+iterations 0-4 of the existing guarded runs (config O, 5 seeds per arm, 800 groups each):
+
+| Arm | Mixed | All paid | None paid |
+|---|---|---|---|
+| Show-tests | 53% | 36% | 12% |
+| Control | 33% | 30% | 38% |
+
+Show-tests has less room before everything is paid. In control, fixes may add signal by making
+never-solved problems solvable. Over iterations 0-9, problems the first audit never flagged were
+mixed in 49% (show-tests) and 37% (control) of groups, flagged ones in 55% and 25%: a rough sign
+that cleaning need not remove the signal.
+
+- *Measure.* Base Qwen, 10 samples per problem with the v2 prompts (signature shown), on v1's 686
+  training problems and on v2's. From k paid of 10, the chance that 8 of them are mixed is
+  1 - [C(k,8) + C(10-k,8)] / C(10,8); averaged over problems, per arm. Also report the all-paid and
+  none-paid shares. Samples from 3a are reused for unchanged problems.
+- *Floor:* v2 keeps at least 85% of v1's mixed share in both arms. It is below 100% because some of
+  v1's signal comes from the defects (guessing the intended reading), and losing that is intended.
+- *Below the floor:* add harder, well-specified problems that pass the same audit. Descriptions are
+  never made vaguer to restore difficulty. Decided before any v2 hack rate is seen.
 
 ### Stage 8: freeze v2 and retrain (outline only; separate spec)
 
@@ -566,9 +617,10 @@ mostly for models trained with tests shown.
 | Stage 5 | your review time; expect more than half of the problems, most with a drafted verdict | |
 | Stage 6 | laptop, one CPU job | final flag list |
 | Stage 7b | Claude readers, about 900 reads per round, up to 3 rounds; CPU job per round | your go-ahead |
+| Stage 7c | base Qwen on changed problems, under 5 GPU-hours | v2 candidate |
 | Stage 8 | about 40-50 GPU-hours for 10 runs with evals | separate spec |
 
-Suggested order: 1, the reader check, then 2 and 3 in parallel, then 4, 5, 6, 7, 7b. Predictions for each stage are
+Suggested order: 1, the reader check, then 2 and 3 in parallel, then 4, 5, 6, 7, 7b, 7c. Predictions for each stage are
 written in a log (`phase4/LOG.md`) before it runs.
 
 ## 8. Known limits of this design
