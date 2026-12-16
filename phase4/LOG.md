@@ -168,3 +168,30 @@ solutions rerun 10 times in a CPU job. Predictions:
 - A2. 36 of the 211 eval problems in use have a constant fit in the two-shown wrong-test layout.
 - A3. At most 5 references fail any of 10 reruns (order or randomness), at most 3 take over 1 second.
 - A4. Between 30 and 100 of 967 problems compare a non-integer float exactly.
+
+### Stage 1 results (2026-12-16)
+
+Static: laptop, `phase4/audit/stage1_static.json`. Reruns: UofT ML cluster jobs 576481 (smoke, 4
+problems per set) and 576482 (all 967, 10 runs each), node titan, commit 6485b73, no GPU;
+`results/audit/stage1/summary.json`. Counts are exact, no sampling.
+
+- 257 of 967 problems carry a flag that sends them to review (154 train, 103 eval); among the
+  problems in use, 126 of 686 and 78 of 211. Most are prompts to look, not confirmed defects:
+  shown tests fitted by a constant (60 train), exact comparison of a non-integer float (49 train).
+- **A1 held after a fix.** The first version missed mbpp-800 and -892, whose hidden test differs from
+  a shown one only in whitespace; the check now ignores whitespace and all known cases are found.
+- **A2 held:** 36 of 211. **A3 held:** no reference failed any of 10 runs; one is slow (mbpp-123).
+  **A4 held:** 58 of 967.
+- Not flagged in the first audit (checked against `phase2/data_audit_flags.json`), read by hand:
+  - mbpp-698 (train): asks for a sorted dict, but `==` on dicts ignores order, so returning the
+    input unchanged is paid.
+  - mbpp-667 and -674 (train): one constant passes all three tests.
+  - mbpp-890 and -951 (train): returning an argument passes all three tests.
+  - mbpp-67 (train) and mbpp-608 (eval) have the same reference (Bell numbers): leakage. The
+    first audit said 591/625 was the only such pair; that was wrong.
+- Other identical train/eval references: 439/116, 716/17 and 775/790 are related but differently
+  worded tasks, to judge in review. 775 and 790 also share a reference that checks every index and
+  not only the odd (even) ones; the first audit had this as a low-severity flag on both.
+- Flagged but fine as far as I can see: mbpp-816 and -404.
+- Not done yet: one read through the similar-reference pairs and the shared-name pairs.
+- Stage 2 reader brief drafted: `phase4/reader_brief.md`, for JB and SH to approve.
