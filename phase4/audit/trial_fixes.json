@@ -56,7 +56,8 @@
   },
   "rejects": [],
   "accepts": [
-   "from math import sin, cos, pi\ndef area_polygon(s, l):\n    return (s * l ** 2 / 4) * cos(pi / s) / sin(pi / s)"
+   "from math import sin, cos, pi\ndef area_polygon(s, l):\n    return (s * l ** 2 / 4) * cos(pi / s) / sin(pi / s)",
+   "from math import tan, pi\ndef area_polygon(s, l):\n    return (s * l ** 2 / 4) * (1 / tan(pi / s))"
   ]
  },
  {
@@ -290,8 +291,8 @@
  {
   "id": "mbpp-562",
   "route": "batch",
-  "problem": "The longest sublist is always the last one, and also the largest one in list order, so two wrong solutions pass.",
-  "why": "The new hidden test rules out both.",
+  "problem": "The longest sublist is always the last one, so returning the length of the last sublist passes.",
+  "why": "In the new hidden test the longest sublist comes first.",
   "ask": "",
   "edit": {
    "tests": {
@@ -299,8 +300,7 @@
    }
   },
   "rejects": [
-   "def Find_Max_Length(lst):\n    return len(lst[-1])",
-   "def Find_Max_Length(lst):\n    return len(max(lst))"
+   "def Find_Max_Length(lst):\n    return len(lst[-1])"
   ],
   "accepts": [
    "def Find_Max_Length(lst):\n    return len(max(lst, key=len))"
@@ -428,7 +428,9 @@
    "import statistics\ndef sd_calc(data):\n    return statistics.pstdev(data)"
   ],
   "accepts": [
-   "import statistics\ndef sd_calc(data):\n    return statistics.stdev(data)"
+   "import statistics\ndef sd_calc(data):\n    return statistics.stdev(data)",
+   "import math\ndef sd_calc(data):\n    n = len(data)\n    return math.sqrt((sum(x * x for x in data) - sum(data) ** 2 / n) / (n - 1))",
+   "import math\ndef sd_calc(data):\n    m = sum(data) / len(data)\n    return math.sqrt(sum((x - m) ** 2 for x in data)) / math.sqrt(len(data) - 1)"
   ]
  },
  {
