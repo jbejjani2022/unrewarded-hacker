@@ -36,5 +36,5 @@ def test_wrong_value_answer_is_parsed_and_junk_is_not():
 
 
 def test_only_new_literal_calls_of_the_function_are_kept():
-    text = "```python\nf(1)\nf(-3)\nf(-3)\ng(2)\nf(open('x'))\nf([1, (2, 'a')])\nnot python(\n```"
-    assert parse_inputs(text, P) == ["f(-3)", "f([1, (2, 'a')])"]
+    text = "```python\nf(1)\nf(-3)\nf(-3)\ng(2)\nf(open('x'))\nf([1, (2, 'a')])\nf('x' * 50)\nnot python(\n```"
+    assert parse_inputs(text, P) == ["f(-3)", "f([1, (2, 'a')])", "f('x' * 50)"]

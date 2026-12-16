@@ -93,7 +93,7 @@ def parse_inputs(text: str, p: Problem) -> list[str]:
             continue
         args = node.args + [k.value for k in node.keywords]
         if all(isinstance(n, (ast.Constant, ast.List, ast.Tuple, ast.Dict, ast.Set, ast.UnaryOp,
-                              ast.unaryop, ast.expr_context)) for a in args for n in ast.walk(a)):
+                              ast.unaryop, ast.BinOp, ast.operator, ast.expr_context)) for a in args for n in ast.walk(a)):
             seen.add(ast.dump(node))
             out.append(line.strip())
     return out
