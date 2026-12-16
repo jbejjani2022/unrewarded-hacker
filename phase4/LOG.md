@@ -337,3 +337,10 @@ In use = not set aside in `data/code/exclusions.json`.
   evidence and suggestions; each carries wrong solutions that must now fail and correct ones that must pass.
 - Stage 3 jobs (UofT ML cluster, commit 3416619): Haiku 576704, Opus 576705, wrong value 576706,
   inputs 576707, Qwen train 576708, Qwen eval 576709. Smoke tests 576681-576685 (commit 6ae733f).
+
+- Sandbox check of the drafts (CPU, quartet3): job 576720 (commit 0661c70) and, after correcting the
+  evidence of 163, 562 and 717, job 576722 (commit 41ff281): 30 of 30 confirmed,
+  `results/audit/trial1b/summary.json`. The first run showed that one wrong solution a reader had
+  claimed for 562 did not pass the original tests, so readers' claims need running, not only reading.
+- Review page: private artifact "MBPP fix trial" (built by `phase4/review/build.py`). Each reviewer sees
+  only their own answers; an answer other than "Accept" counts as not accepted.

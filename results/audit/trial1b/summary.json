@@ -1,0 +1,315 @@
+{
+ "fixes": 30,
+ "confirmed": 30,
+ "errors": {},
+ "results": {
+  "mbpp-48": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-113": {
+   "errors": [],
+   "rejects_passed_before": [
+    true,
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": [
+    "constant_fits_shown"
+   ]
+  },
+  "mbpp-163": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [
+    true,
+    false
+   ],
+   "stage1_flags": [
+    "nonstandard_assert",
+    "nonstandard_assert",
+    "nonstandard_assert"
+   ]
+  },
+  "mbpp-164": {
+   "errors": [],
+   "rejects_passed_before": [
+    true,
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": [
+    "constant_fits_shown"
+   ]
+  },
+  "mbpp-171": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-248": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    false
+   ],
+   "stage1_flags": [
+    "nonstandard_assert",
+    "nonstandard_assert",
+    "nonstandard_assert"
+   ]
+  },
+  "mbpp-287": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-297": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-322": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [],
+   "stage1_flags": []
+  },
+  "mbpp-345": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-352": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-412": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-444": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-467": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-485": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-551": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-562": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-584": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-593": {
+   "errors": [],
+   "rejects_passed_before": [
+    true,
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-617": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    false
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-677": {
+   "errors": [],
+   "rejects_passed_before": [
+    true,
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-698": {
+   "errors": [],
+   "rejects_passed_before": [
+    true,
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-717": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true,
+    false,
+    false
+   ],
+   "stage1_flags": [
+    "nonstandard_assert",
+    "nonstandard_assert",
+    "nonstandard_assert"
+   ]
+  },
+  "mbpp-815": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-873": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-877": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-907": {
+   "errors": [],
+   "rejects_passed_before": [],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-929": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-941": {
+   "errors": [],
+   "rejects_passed_before": [
+    true
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  },
+  "mbpp-963": {
+   "errors": [],
+   "rejects_passed_before": [
+    false
+   ],
+   "accepts_passed_before": [
+    true
+   ],
+   "stage1_flags": []
+  }
+ }
+}

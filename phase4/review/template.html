@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MBPP fix trial</title>
+<meta name="claude:search" content="Review sheet for 30 drafted fixes to MBPP coding problems. Each card shows the original and the changed description, tests and reference, with sandbox results. The reviewer accepts a fix, asks for a change or marks it unsure, and adds a comment. Answers of other reviewers are not shown.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* layout: sticky progress strip, then one review card per problem in a single reading column */
+:root{--bg:#f5f7f8;--panel:#fff;--ink:#17242b;--mute:#566670;--line:#d5dde1;--accent:#1d5f7a;--old:#fbe9e6;--new:#e3f2e8;--good:#1f7a45;--bad:#b23b2a;--warn:#8a6200;
+--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10181c;--panel:#182328;--ink:#e3eaed;--mute:#9db0b9;--line:#2d3c43;--accent:#7cc4e0;--old:#3d2422;--new:#1b3627;--good:#74cf98;--bad:#f09a8b;--warn:#e0b75a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10181c;--panel:#182328;--ink:#e3eaed;--mute:#9db0b9;--line:#2d3c43;--accent:#7cc4e0;--old:#3d2422;--new:#1b3627;--good:#74cf98;--bad:#f09a8b;--warn:#e0b75a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 12px}h1{font-size:28px;line-height:1.2;margin:0 0 10px;font-weight:600}header p{max-width:65ch;margin:0 0 10px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+#count{font-weight:600;font-variant-numeric:tabular-nums}#state{color:var(--mute);font-size:14px;flex:1 1 200px}
+button{font:500 15px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{display:flex;flex-direction:column;gap:20px;padding:20px 0 60px}
+article{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;scroll-margin-top:70px;min-width:0}
+.head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}h2{font-size:19px;margin:0;font-weight:600}
+.tag{font-size:13px;color:var(--mute)}.tag.ind{color:var(--warn);font-weight:600}
+h3{font-size:14px;font-weight:600;margin:16px 0 4px;color:var(--mute)}article p{margin:6px 0;max-width:72ch}
+.ask{border-left:3px solid var(--warn);padding-left:10px}
+.old,.new,.same{padding:7px 10px;margin:0;overflow-x:auto;overflow-wrap:anywhere}.old{background:var(--old)}.new{background:var(--new)}.same{border:1px solid var(--line)}
+.old::before,.new::before{display:block;font:500 12px var(--sans);color:var(--mute)}.old::before{content:"Before"}.new::before{content:"After"}
+pre{font:13.5px/1.5 var(--mono);white-space:pre-wrap;tab-size:4}pre.code{white-space:pre;overflow-wrap:normal}
+details{margin-top:12px}summary{cursor:pointer;color:var(--accent);font-weight:500}
+.res{margin:6px 0 0;padding:0;list-style:none}.res .ok{color:var(--good)}.res .no{color:var(--bad)}
+.answer{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.answer button[aria-pressed=true]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+textarea{flex:1 1 100%;min-height:44px;font:15px/1.4 var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+</style></head><body>
+<div class="wrap"><header><h1>30 drafted fixes to MBPP problems</h1>
+<p>These are 30 random problems out of the 860 that the readers flagged. Claude drafted each fix. For each one, decide whether you would put it into the new dataset as it is.</p>
+<p><strong>Accept</strong> if the fix is right and changes no more than needed. Choose <strong>Change</strong> if anything should differ, and say what. <strong>Unsure</strong> counts as not accepted. Please don't compare answers until you have both finished: at least 27 of 30 accepted by each of you means routine fixes can be approved in batches.</p>
+<p>Every new version was run: the reference passes the tests, and so do the correct solutions tried. The wrong solutions fail.</p></header></div>
+<div class="bar"><div class="wrap"><span id="count">0 of 30 answered</span><span id="state" role="status">Connecting…</span><button id="next">Next unanswered</button><button id="copy">Copy my answers</button></div></div>
+<div class="wrap"><main id="list"></main></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const P=JSON.parse(document.getElementById('data').textContent),KEY='mbpp-trial-1',$=i=>document.getElementById(i);
+let A={},ref=null,ready=false,busy=false,dirty=false;
+try{A=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+function pair(box,title,before,after,code){box.append(el('h3','',title));const k=code?'pre':'p',c=code===2?' code':'';
+ if(after==null||before===after)box.append(el(k,'same'+c,before));else box.append(el(k,'old'+c,before),el(k,'new'+c,after))}
+P.forEach((p,n)=>{const a=el('article');a.id=p.id;const h=el('div','head');
+ h.append(el('h2','',`${n+1}. ${p.id}`),el('span','tag',p.set==='train'?'Training problem':'Eval problem'),el('span','tag'+(p.route==='individual'?' ind':''),{batch:'Routine fix',individual:'Needs an individual look',keep:'Keep unchanged'}[p.route]));a.append(h);
+ a.append(el('h3','','Problem found'),el('p','',p.problem),el('h3','',p.route==='keep'?'Why keep it':'Fix'),el('p','',p.why));
+ if(p.ask)a.append(el('p','ask',p.ask));
+ pair(a,'Description',p.old.text,p.new.text);
+ a.append(el('h3','','Tests (the third is the hidden test)'));
+ p.old.tests.forEach((t,i)=>{if(t===p.new.tests[i])a.append(el('pre','same',`${i+1}  ${t}`));else a.append(el('pre','old',`${i+1}  ${t}`),el('pre','new',`${i+1}  ${p.new.tests[i]}`))});
+ if(p.wrong){a.append(el('h3','','Wrong test of the eval (replaces test 1)'),el('pre','same',p.wrong))}
+ if(p.old.code!==p.new.code)pair(a,'Reference solution',p.old.code,p.new.code,2);
+ else{const d=el('details');d.append(el('summary','','Reference solution (unchanged)'),el('pre','same code',p.old.code));a.append(d)}
+ if(p.tried.length){const d=el('details');d.append(el('summary','','Solutions tried in the sandbox'));p.tried.forEach(s=>{const u=el('ul','res'),v=(l,ok)=>{const li=el('li','',l+': ');li.append(el('span',ok?'ok':'no',ok?'passes':'fails'));return li};
+  d.append(el('h3','',s.right?'Correct solution':'Wrong solution'),el('pre','same code',s.code));u.append(v('Old tests',s.before),v('New tests',s.right));d.append(u)});a.append(d)}
+ if(p.readers.length){const d=el('details');d.append(el('summary','','What the two readers wrote (not checked)'));p.readers.forEach(x=>d.append(el('p','',x)));a.append(d)}
+ const w=el('div','answer');[['accept','Accept'],['change','Change'],['unsure','Unsure']].forEach(([v,l])=>{const b=el('button','',l);b.type='button';b.dataset.v=v;b.onclick=()=>{A[p.id]={...(A[p.id]||{}),v:(A[p.id]||{}).v===v?'':v,at:new Date().toISOString()};changed()};w.append(b)});
+ const t=el('textarea');t.id='c-'+p.id;t.placeholder='Comment';t.setAttribute('aria-label','Comment on '+p.id);t.oninput=()=>{A[p.id]={...(A[p.id]||{}),c:t.value,at:new Date().toISOString()};changed()};w.append(t);a.append(w);$('list').append(a)});
+function paint(){let n=0;P.forEach(p=>{const r=A[p.id]||{},a=$(p.id);if(r.v)n++;a.querySelectorAll('.answer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===r.v));const t=$('c-'+p.id);if(document.activeElement!==t)t.value=r.c||''});$('count').textContent=`${n} of ${P.length} answered`}
+let timer;function changed(){dirty=true;try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}paint();clearTimeout(timer);timer=setTimeout(save,700)}
+async function save(){if(!ref||!ready||busy||!dirty)return;busy=true;dirty=false;$('state').textContent='Saving…';try{await ref.set({answers:A});$('state').textContent='Saved'}catch(e){dirty=true;$('state').textContent='Could not save here. Your answers are kept in this browser; use "Copy my answers" when done.';busy=false;return}busy=false;if(dirty)save()}
+$('next').onclick=()=>{const p=P.find(p=>!(A[p.id]||{}).v);if(p)$(p.id).scrollIntoView({block:'start'});else $('state').textContent='All answered'};
+$('copy').onclick=async()=>{const t=P.map(p=>{const r=A[p.id]||{};return `${p.id}: ${r.v||'no answer'}${r.c?' | '+r.c.replace(/\s+/g,' '):''}`}).join('\n');try{await navigator.clipboard.writeText(t);$('state').textContent='Copied'}catch(e){$('state').textContent='Copying was blocked by the browser'}};
+paint();
+const local='Answers are kept in this browser only. Use "Copy my answers" when done.';
+(async()=>{const late=setTimeout(()=>{if(!ready)$('state').textContent=local},10000);try{const c=self.claude;if(!c?.use)throw 0;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=user&&await user.id();if(!db||!id)throw 0;
+ const r=db.doc('reviews/'+id),s=await r.get();if(s.metadata?.fromCache&&!s.exists)throw 0;const old=s.exists?(s.data().answers||{}):{};
+ for(const k in old)if(!A[k]||(old[k].at||'')>(A[k].at||''))A[k]=old[k];
+ clearTimeout(late);ref=r;ready=true;paint();$('state').textContent='Answers are saved as you go. Other reviewers’ answers are not shown.';if(Object.keys(A).some(k=>JSON.stringify(A[k])!==JSON.stringify(old[k]))){dirty=true;save()}
+}catch(e){clearTimeout(late);$('state').textContent=local}})();
+</script></body></html>
