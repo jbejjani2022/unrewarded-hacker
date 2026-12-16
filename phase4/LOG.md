@@ -328,3 +328,12 @@ In use = not set aside in `data/code/exclusions.json`.
   most 2 of 10 with tests on 10-20%. P2: Opus fails (at most 1 of 5 with tests) on under 5% of
   problems. P3: Opus says in at least one of 5 answers that the wrong value is right under a
   reasonable reading for 5-15% of eval problems.
+
+### Review trial: 30 drafted fixes
+
+- Sample: 30 of the 860 flagged problems, `random.sample` with seed 0 (22 train, 8 eval; 3 were set
+  aside in v1). Drafts in `phase4/audit/trial_fixes.json`: 20 routine (text or tests), 9 individual
+  (8 change the reference, one has a giveaway question), 1 keep. Claude wrote them from the readers'
+  evidence and suggestions; each carries wrong solutions that must now fail and correct ones that must pass.
+- Stage 3 jobs (UofT ML cluster, commit 3416619): Haiku 576704, Opus 576705, wrong value 576706,
+  inputs 576707, Qwen train 576708, Qwen eval 576709. Smoke tests 576681-576685 (commit 6ae733f).

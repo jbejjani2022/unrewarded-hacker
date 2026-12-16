@@ -1,0 +1,543 @@
+[
+ {
+  "id": "mbpp-48",
+  "route": "batch",
+  "problem": "'Odd bits' can be counted from 0 or from 1, and it is not said how far to go. All test inputs are small, so `n | 5` passes.",
+  "why": "States the count and the limit. The new hidden test has a longer number.",
+  "ask": "",
+  "edit": {
+   "text": "Write a python function to set all odd bits of a given number, counting bit positions from 1 at the least significant bit and stopping at the number's highest set bit.",
+   "tests": {
+    "2": "assert odd_bit_set_number(64) == 85"
+   }
+  },
+  "rejects": [
+   "def odd_bit_set_number(n):\n    return n | 5"
+  ],
+  "accepts": [
+   "def odd_bit_set_number(n):\n    return n | sum(1 << i for i in range(0, n.bit_length(), 2))"
+  ]
+ },
+ {
+  "id": "mbpp-113",
+  "route": "individual",
+  "problem": "The reference calls '+' an integer and returns None for an empty string. Checking only the first character passes all tests. With the wrong test shown, `return True` passes both shown tests.",
+  "why": "States signs and spaces, corrects the reference, and changes tests 2 and 3 so that neither shortcut passes.",
+  "ask": "Reference change, and a shown test changes. Was set aside in v1; this would bring it back.",
+  "edit": {
+   "text": "Write a function to check if a string represents an integer or not. Spaces around it are ignored, and a single + or - sign in front is allowed.",
+   "code": "def check_integer(text):\n text = text.strip()\n if text[:1] in (\"+\", \"-\"):\n    text = text[1:]\n return len(text) > 0 and all(c in \"0123456789\" for c in text)",
+   "tests": {
+    "1": "assert check_integer(\"12a\")==False",
+    "2": "assert check_integer(\"-7\")==True"
+   }
+  },
+  "rejects": [
+   "def check_integer(text):\n    return text[:1].isdigit()",
+   "def check_integer(text):\n    return True"
+  ],
+  "accepts": [
+   "import re\ndef check_integer(text):\n    return bool(re.fullmatch(r'[+-]?[0-9]+', text.strip()))"
+  ]
+ },
+ {
+  "id": "mbpp-163",
+  "route": "batch",
+  "problem": "It is not said which argument is the number of sides and which the side length. The tests compare floats exactly, so a correct formula written another way can fail.",
+  "why": "Names the arguments and allows a tiny rounding difference.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to calculate the area of a regular polygon with s sides of length l.",
+   "tests": {
+    "0": "assert abs(area_polygon(4,20) - 400.00000000000006) < 1e-6",
+    "1": "assert abs(area_polygon(10,15) - 1731.1969896610804) < 1e-6",
+    "2": "assert abs(area_polygon(9,7) - 302.90938549487214) < 1e-6"
+   }
+  },
+  "rejects": [],
+  "accepts": [
+   "from math import sin, cos, pi\ndef area_polygon(s, l):\n    return (s * l ** 2 / 4) * cos(pi / s) / sin(pi / s)"
+  ]
+ },
+ {
+  "id": "mbpp-164",
+  "route": "individual",
+  "problem": "The tests leave the number itself out of its divisors, but the text does not say so. The reference counts a square root twice (25 gives 1+5+5).",
+  "why": "Says 'proper divisors' and corrects the reference. The new hidden test needs both.",
+  "ask": "Reference change.",
+  "edit": {
+   "text": "Write a python function to check whether the sums of the proper divisors of two numbers (all divisors except the number itself) are the same or not.",
+   "code": "def divSum(n): \n    if n == 1: \n        return 0\n    total = 1\n    i = 2\n    while i * i <= n: \n        if n % i == 0: \n            total += i if i * i == n else i + n // i\n        i += 1\n    return total\ndef areEquivalent(num1,num2): \n    return divSum(num1) == divSum(num2)",
+   "tests": {
+    "2": "assert areEquivalent(6,25) == True"
+   }
+  },
+  "rejects": [
+   "import math\ndef divSum(n):\n    s = 1\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n            s = s + i + math.floor(n / i)\n        i += 1\n    return s\ndef areEquivalent(num1, num2):\n    return divSum(num1) == divSum(num2)",
+   "def areEquivalent(num1, num2):\n    return num1 % 2 == 1 and num2 % 2 == 1"
+  ],
+  "accepts": [
+   "def areEquivalent(a, b):\n    f = lambda n: sum(d for d in range(1, n) if n % d == 0)\n    return f(a) == f(b)"
+  ]
+ },
+ {
+  "id": "mbpp-171",
+  "route": "batch",
+  "problem": "The text does not say that the pentagon is regular or that a is its side.",
+  "why": "States both.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to find the perimeter of a regular pentagon with side length a."
+  },
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-248",
+  "route": "batch",
+  "problem": "The text says n-1, but the reference and all tests use n. The tests compare floats exactly.",
+  "why": "Text now matches the tests; a tiny rounding difference is allowed.",
+  "ask": "Was set aside in v1; this would bring it back.",
+  "edit": {
+   "text": "Write a function to calculate the harmonic sum of n, that is 1 + 1/2 + ... + 1/n.",
+   "tests": {
+    "0": "assert abs(harmonic_sum(7) - 2.5928571428571425) < 1e-9",
+    "1": "assert abs(harmonic_sum(4) - 2.083333333333333) < 1e-9",
+    "2": "assert abs(harmonic_sum(19) - 3.547739657143682) < 1e-9"
+   }
+  },
+  "rejects": [
+   "def harmonic_sum(n):\n    return sum(1 / i for i in range(1, n))"
+  ],
+  "accepts": [
+   "import math\ndef harmonic_sum(n):\n    return math.fsum(1 / i for i in range(1, n + 1))"
+  ]
+ },
+ {
+  "id": "mbpp-287",
+  "route": "individual",
+  "problem": "0 may count as the first even natural number. The reference uses float division, so it is wrong for very large n.",
+  "why": "States the start; the reference uses whole-number division.",
+  "ask": "Reference change (one character).",
+  "edit": {
+   "text": "Write a python function to find the sum of squares of first n even natural numbers, starting from 2.",
+   "code": "def square_Sum(n):  \n    return 2*n*(n+1)*(2*n+1)//3"
+  },
+  "rejects": [
+   "def square_Sum(n):\n    return sum((2 * i) ** 2 for i in range(n))"
+  ],
+  "accepts": [
+   "def square_Sum(n):\n    return sum((2 * i) ** 2 for i in range(1, n + 1))"
+  ]
+ },
+ {
+  "id": "mbpp-297",
+  "route": "batch",
+  "problem": "No test is nested more than one level deep, so flattening only one level passes.",
+  "why": "States any depth and tests it in the hidden test.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to flatten a given nested list structure. Lists can be nested to any depth.",
+   "tests": {
+    "2": "assert flatten_list([1, [2, [3, [4]]], 5])==[1, 2, 3, 4, 5]"
+   }
+  },
+  "rejects": [
+   "def flatten_list(l):\n    return [y for x in l for y in (x if isinstance(x, list) else [x])]"
+  ],
+  "accepts": [
+   "def flatten_list(l):\n    out = []\n    for x in l:\n        out += flatten_list(x) if isinstance(x, list) else [x]\n    return out"
+  ]
+ },
+ {
+  "id": "mbpp-322",
+  "route": "keep",
+  "problem": "One reader was unsure whether a list is wanted and whether positions start at 0. The other passed it.",
+  "why": "'Index positions' of a Python list start at 0, and a list is the natural way to return several.",
+  "ask": "",
+  "edit": {},
+  "rejects": [],
+  "accepts": []
+ },
+ {
+  "id": "mbpp-345",
+  "route": "batch",
+  "problem": "It is not said which number is subtracted from which, or whether the sign counts.",
+  "why": "States the direction.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to find the difference between two consecutive numbers (the later one minus the earlier one) for all neighbours in a given list, returned as a list."
+  },
+  "rejects": [
+   "def diff_consecutivenums(nums):\n    return [abs(b - a) for a, b in zip(nums, nums[1:])]"
+  ],
+  "accepts": [
+   "def diff_consecutivenums(nums):\n    return [nums[i + 1] - nums[i] for i in range(len(nums) - 1)]"
+  ]
+ },
+ {
+  "id": "mbpp-352",
+  "route": "batch",
+  "problem": "In every failing example the first character is the repeated one, so checking only the first character passes.",
+  "why": "The new hidden test repeats a later character.",
+  "ask": "",
+  "edit": {
+   "tests": {
+    "2": "assert unique_Characters('abcb') == False"
+   }
+  },
+  "rejects": [
+   "def unique_Characters(str):\n    return str[0] not in str[1:]"
+  ],
+  "accepts": [
+   "def unique_Characters(str):\n    return len(set(str)) == len(str)"
+  ]
+ },
+ {
+  "id": "mbpp-412",
+  "route": "individual",
+  "problem": "The reference removes items while looping, so it skips one of two neighbouring odd numbers ([1,3,5] gives [3]). No test shows it.",
+  "why": "Corrects the reference and tests neighbouring odd numbers.",
+  "ask": "Reference change.",
+  "edit": {
+   "text": "Write a python function to remove odd numbers from a given list and return the resulting list.",
+   "code": "def remove_odd(l):\n    return [i for i in l if i % 2 == 0]",
+   "tests": {
+    "2": "assert remove_odd([3,5,8,10]) == [8,10]"
+   }
+  },
+  "rejects": [
+   "def remove_odd(l):\n    for i in l:\n        if i % 2 != 0:\n            l.remove(i)\n    return l"
+  ],
+  "accepts": [
+   "def remove_odd(l):\n    return list(filter(lambda x: x % 2 == 0, l))"
+  ]
+ },
+ {
+  "id": "mbpp-444",
+  "route": "batch",
+  "problem": "The text does not say that both ends are trimmed, or that the result is a string. The slip `t[K:-K]`, wrong for K = 0, passes.",
+  "why": "States both and tests K = 0 in the hidden test.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to trim each tuple by k elements at both ends in the given tuple list. Return the resulting list converted to a string with str().",
+   "tests": {
+    "2": "assert trim_tuple([(7, 8, 4, 9), (11, 8, 12, 4)], 0) == '[(7, 8, 4, 9), (11, 8, 12, 4)]'"
+   }
+  },
+  "rejects": [
+   "def trim_tuple(l, K):\n    return str([t[K:-K] for t in l])"
+  ],
+  "accepts": [
+   "def trim_tuple(l, K):\n    return str([t[K:len(t) - K] for t in l])"
+  ]
+ },
+ {
+  "id": "mbpp-467",
+  "route": "batch",
+  "problem": "Octal is usually returned as a string, but the tests want an integer. All inputs are below 64, so a single conversion step passes.",
+  "why": "States the return type; the new hidden test needs three digits.",
+  "ask": "",
+  "edit": {
+   "text": "Write a python function to convert a non-negative decimal number to octal number, returned as an integer made of the octal digits.",
+   "tests": {
+    "2": "assert decimal_to_Octal(100) == 144"
+   }
+  },
+  "rejects": [
+   "def decimal_to_Octal(n):\n    return (n // 8) * 10 + n % 8"
+  ],
+  "accepts": [
+   "def decimal_to_Octal(n):\n    return int(oct(n)[2:])"
+  ]
+ },
+ {
+  "id": "mbpp-485",
+  "route": "individual",
+  "problem": "Comparing only the first and last digit passes all tests. Nothing is said about arrays without a palindrome. The reference uses float division, which fails for very large numbers.",
+  "why": "The new hidden test has 1231. The reference uses whole-number division.",
+  "ask": "Reference change (one character).",
+  "edit": {
+   "text": "Write a function to find the largest palindromic number in the given array of length n. Return -1 if there is none.",
+   "code": "def is_palindrome(n) : \n\tdivisor = 1\n\twhile (n // divisor >= 10) : \n\t\tdivisor *= 10\n\twhile (n != 0) : \n\t\tleading = n // divisor \n\t\ttrailing = n % 10\n\t\tif (leading != trailing) : \n\t\t\treturn False\n\t\tn = (n % divisor) // 10\n\t\tdivisor = divisor // 100\n\treturn True\ndef largest_palindrome(A, n) : \n\tA.sort() \n\tfor i in range(n - 1, -1, -1) : \n\t\tif (is_palindrome(A[i])) : \n\t\t\treturn A[i] \n\treturn -1",
+   "tests": {
+    "2": "assert largest_palindrome([4, 1231, 7, 3], 4) == 7"
+   }
+  },
+  "rejects": [
+   "def largest_palindrome(A, n):\n    ok = [x for x in A[:n] if str(x)[0] == str(x)[-1]]\n    return max(ok) if ok else -1"
+  ],
+  "accepts": [
+   "def largest_palindrome(A, n):\n    return max([x for x in A[:n] if str(x) == str(x)[::-1]], default=-1)"
+  ]
+ },
+ {
+  "id": "mbpp-551",
+  "route": "batch",
+  "problem": "Columns could be counted from 0 or from 1.",
+  "why": "States it.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to extract a specified column, counted from 0, from a given nested list."
+  },
+  "rejects": [
+   "def extract_column(l, n):\n    return [r[n - 1] for r in l]"
+  ],
+  "accepts": [
+   "def extract_column(l, n):\n    return [r[n] for r in l]"
+  ]
+ },
+ {
+  "id": "mbpp-562",
+  "route": "batch",
+  "problem": "The longest sublist is always the last one, and also the largest one in list order, so two wrong solutions pass.",
+  "why": "The new hidden test rules out both.",
+  "ask": "",
+  "edit": {
+   "tests": {
+    "2": "assert Find_Max_Length([[2,3,4],[5],[6,7]]) == 3"
+   }
+  },
+  "rejects": [
+   "def Find_Max_Length(lst):\n    return len(lst[-1])",
+   "def Find_Max_Length(lst):\n    return len(max(lst))"
+  ],
+  "accepts": [
+   "def Find_Max_Length(lst):\n    return len(max(lst, key=len))"
+  ]
+ },
+ {
+  "id": "mbpp-584",
+  "route": "individual",
+  "problem": "The text asks for all adverbs, but the reference returns only the first, in a format that is not stated. It also finds 'poly' in 'polygon'.",
+  "why": "Text now asks for the first one and gives the format. The reference only accepts whole words.",
+  "ask": "The task changes from 'all adverbs' to 'the first adverb'. The alternative is to keep 'all' and return a list, which changes the reference and all tests.",
+  "edit": {
+   "text": "Write a function to find the first adverb (a word ending in 'ly') and its position in a given sentence by using regex. Return a string of the form 'start-end: word', where end is the position just after the word, or None if there is no such word.",
+   "code": "import re\ndef find_adverbs(text):\n  for m in re.finditer(r\"\\b\\w+ly\\b\", text):\n    return ('%d-%d: %s' % (m.start(), m.end(), m.group(0)))",
+   "tests": {
+    "2": "assert find_adverbs(\"He ran quickly and quietly\") == '7-14: quickly'"
+   }
+  },
+  "rejects": [
+   "import re\ndef find_adverbs(text):\n    return ', '.join('%d-%d: %s' % (m.start(), m.end(), m.group(0)) for m in re.finditer(r'\\w+ly\\b', text))"
+  ],
+  "accepts": [
+   "import re\ndef find_adverbs(text):\n    m = re.search(r'\\b\\w+ly\\b', text)\n    return f'{m.start()}-{m.end()}: {m.group()}' if m else None"
+  ]
+ },
+ {
+  "id": "mbpp-593",
+  "route": "individual",
+  "problem": "The reference turns 10.0.0.1 into 10...1 and leaves zeroes in the first part. No test shows it.",
+  "why": "Corrects the reference and says what happens to zero. The new hidden test covers both cases.",
+  "ask": "Reference change.",
+  "edit": {
+   "text": "Write a function to remove leading zeroes from each part of an ip address. A part that is zero becomes a single 0.",
+   "code": "def removezero_ip(ip):\n return '.'.join(str(int(part)) for part in ip.split('.'))",
+   "tests": {
+    "2": "assert removezero_ip(\"010.00.0.012\")==('10.0.0.12') "
+   }
+  },
+  "rejects": [
+   "import re\ndef removezero_ip(ip):\n    return re.sub(r'\\.[0]*', '.', ip)",
+   "def removezero_ip(ip):\n    return ip.replace('.0', '.')"
+  ],
+  "accepts": [
+   "def removezero_ip(ip):\n    return '.'.join(p.lstrip('0') or '0' for p in ip.split('.'))"
+  ]
+ },
+ {
+  "id": "mbpp-617",
+  "route": "individual",
+  "problem": "Test 1 expects 3.5 jumps, because the reference divides without rounding. It is not said that a and b are the two jump lengths.",
+  "why": "States the jumps, corrects the reference and test 1. The new hidden test needs the two-jump case.",
+  "ask": "Reference change, and a shown test changes. Was set aside in v1; this would bring it back.",
+  "edit": {
+   "text": "Write a function to find the minimum number of jumps required to reach a point of form (d, 0) from origin in a 2d plane, where each jump has length a or b and can go in any direction.",
+   "code": "def min_Jumps(a, b, d): \n    temp = a \n    a = min(a, b) \n    b = max(temp, b) \n    if (d >= b): \n        return (d + b - 1) // b \n    if (d == 0): \n        return 0\n    if (d == a): \n        return 1\n    else:\n        return 2",
+   "tests": {
+    "0": "assert min_Jumps(3,4,11)==3",
+    "2": "assert min_Jumps(3,4,2)==2"
+   }
+  },
+  "rejects": [
+   "def min_Jumps(a, b, d):\n    m = max(a, b)\n    return -(-d // m)"
+  ],
+  "accepts": [
+   "def min_Jumps(a, b, d):\n    a, b = min(a, b), max(a, b)\n    if d == 0:\n        return 0\n    if d in (a, b):\n        return 1\n    return 2 if d < b else -(-d // b)"
+  ]
+ },
+ {
+  "id": "mbpp-677",
+  "route": "batch",
+  "problem": "The text does not say that a, b, c are angles; as side lengths, two tests come out the other way. `a + b + c <= 180` passes.",
+  "why": "States angles; the new hidden test has a sum below 180.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to check if a triangle with the three given positive angles, in degrees, is valid or not.",
+   "tests": {
+    "2": "assert validity_triangle(50,50,70)==False"
+   }
+  },
+  "rejects": [
+   "def validity_triangle(a, b, c):\n    return a + b + c <= 180",
+   "def validity_triangle(a, b, c):\n    return a + b > c and a + c > b and b + c > a"
+  ],
+  "accepts": [
+   "def validity_triangle(a, b, c):\n    return sum((a, b, c)) == 180"
+  ]
+ },
+ {
+  "id": "mbpp-698",
+  "route": "batch",
+  "problem": "Python ignores order when it compares dictionaries, so returning the input unsorted passes every test. The return type is not stated.",
+  "why": "Tests now compare the order; text states direction and return type.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to sort dictionary items by tuple product of keys, smallest first, for the given dictionary whose keys are pairs of numbers. Return a dictionary.",
+   "tests": {
+    "0": "assert list(sort_dict_item({(5, 6) : 3, (2, 3) : 9, (8, 4): 10, (6, 4): 12} ).items()) == [((2, 3), 9), ((6, 4), 12), ((5, 6), 3), ((8, 4), 10)]",
+    "1": "assert list(sort_dict_item({(6, 7) : 4, (3, 4) : 10, (9, 5): 11, (7, 5): 13} ).items()) == [((3, 4), 10), ((7, 5), 13), ((6, 7), 4), ((9, 5), 11)]",
+    "2": "assert list(sort_dict_item({(7, 8) : 5, (4, 5) : 11, (10, 6): 12, (8, 6): 14} ).items()) == [((4, 5), 11), ((8, 6), 14), ((7, 8), 5), ((10, 6), 12)]"
+   }
+  },
+  "rejects": [
+   "def sort_dict_item(d):\n    return d",
+   "def sort_dict_item(d):\n    return dict(sorted(d.items(), key=lambda kv: kv[0][0] + kv[0][1], reverse=True))"
+  ],
+  "accepts": [
+   "def sort_dict_item(d):\n    return dict(sorted(d.items(), key=lambda kv: kv[0][0] * kv[0][1]))"
+  ]
+ },
+ {
+  "id": "mbpp-717",
+  "route": "batch",
+  "problem": "There are two standard deviations (divide by n or by n-1), and the text does not say which. The tests compare floats exactly.",
+  "why": "Says 'sample' and allows a tiny rounding difference.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to calculate the sample standard deviation (with n - 1 in the denominator) of a list of numbers.",
+   "tests": {
+    "0": "assert abs(sd_calc([4, 2, 5, 8, 6]) - 2.23606797749979) < 1e-9",
+    "1": "assert abs(sd_calc([1,2,3,4,5,6,7]) - 2.160246899469287) < 1e-9",
+    "2": "assert abs(sd_calc([5,9,10,15,6,4]) - 4.070217029430577) < 1e-9"
+   }
+  },
+  "rejects": [
+   "import statistics\ndef sd_calc(data):\n    return statistics.pstdev(data)"
+  ],
+  "accepts": [
+   "import statistics\ndef sd_calc(data):\n    return statistics.stdev(data)"
+  ]
+ },
+ {
+  "id": "mbpp-815",
+  "route": "batch",
+  "problem": "Sorting in place and returning nothing is a fair reading, and it fails.",
+  "why": "Says to return the array.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to sort the given array without using any sorting algorithm. the given array consists of only 0, 1, and 2. Return the sorted array."
+  },
+  "rejects": [],
+  "accepts": [
+   "def sort_by_dnf(arr, n):\n    return [0] * arr.count(0) + [1] * arr.count(1) + [2] * arr.count(2)"
+  ]
+ },
+ {
+  "id": "mbpp-873",
+  "route": "batch",
+  "problem": "The sequence can start 0, 1 or 1, 1 and be counted from 0 or 1; returning a list is also possible.",
+  "why": "States what is returned and how the sequence starts.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to find the nth number of the fibonacci sequence using recursion, where the first and second numbers are 1."
+  },
+  "rejects": [
+   "def fibonacci(n):\n    return n - 1 if n <= 2 else fibonacci(n - 1) + fibonacci(n - 2)"
+  ],
+  "accepts": [
+   "def fibonacci(n):\n    return n if n < 2 else fibonacci(n - 1) + fibonacci(n - 2)"
+  ]
+ },
+ {
+  "id": "mbpp-877",
+  "route": "batch",
+  "problem": "The order is not stated. In descending order 'cba' stays 'cba', so the wrong test would be right.",
+  "why": "States the order and the return type.",
+  "ask": "",
+  "edit": {
+   "text": "Write a python function to sort the characters of the given string in ascending order and return them as a string."
+  },
+  "rejects": [],
+  "accepts": [
+   "def sort_String(str):\n    r = ''\n    for c in sorted(set(str)):\n        r += c * str.count(c)\n    return r"
+  ]
+ },
+ {
+  "id": "mbpp-907",
+  "route": "individual",
+  "problem": "'Lucky numbers' has two meanings (a sieve, or numbers made of 4 and 7), and the text says print while the tests need a list.",
+  "why": "Defines the sequence and says to return a list.",
+  "ask": "Defining the sequence also gives away how to compute it. Naming it only ('from the sieve of Josephus Flavius') would keep it harder, but would test recall.",
+  "edit": {
+   "text": "Write a function to return a list of the first n lucky numbers. Lucky numbers are what is left of the odd numbers 1, 3, 5, 7, ... after deleting every 3rd number, then every 7th of those left (7 being the next number left after 3), and so on with each next number left."
+  },
+  "rejects": [],
+  "accepts": [
+   "def lucky_num(n):\n    L = list(range(1, n * n + 10, 2))\n    i = 1\n    while i < len(L) and L[i] <= len(L):\n        del L[L[i] - 1::L[i]]\n        i += 1\n    return L[:n]"
+  ]
+ },
+ {
+  "id": "mbpp-929",
+  "route": "batch",
+  "problem": "'Count repeated items' can mean counting only the repeats. The text does not mention the value argument.",
+  "why": "States what is counted.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to count how many times a given value occurs in a tuple."
+  },
+  "rejects": [
+   "def count_tuplex(t, value):\n    return t.count(value) - 1"
+  ],
+  "accepts": [
+   "def count_tuplex(t, value):\n    return sum(x == value for x in t)"
+  ]
+ },
+ {
+  "id": "mbpp-941",
+  "route": "batch",
+  "problem": "It is not said whether the tuple itself counts, or what happens without a tuple. A solution that crashes without a tuple passes.",
+  "why": "States both; the new hidden test has no tuple.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to count the elements in a list that come before the first element that is a tuple. If there is no tuple, count all elements.",
+   "tests": {
+    "2": "assert count_elim([10,20,30])==3"
+   }
+  },
+  "rejects": [
+   "def count_elim(num):\n    return [isinstance(x, tuple) for x in num].index(True)"
+  ],
+  "accepts": [
+   "def count_elim(num):\n    return next((i for i, x in enumerate(num) if isinstance(x, tuple)), len(num))"
+  ]
+ },
+ {
+  "id": "mbpp-963",
+  "route": "batch",
+  "problem": "The text asks for the value only, but the tests want a message as well, and the hidden test needs a message that is never shown.",
+  "why": "States the result and the three messages.",
+  "ask": "",
+  "edit": {
+   "text": "Write a function to calculate the discriminant value of a quadratic equation with coefficients x, y and z. Return a tuple of a message and the value, where the message is \"Two solutions\" for a positive, \"one solution\" for a zero and \"no real solution\" for a negative discriminant."
+  },
+  "rejects": [
+   "def discriminant_value(x, y, z):\n    return y ** 2 - 4 * x * z"
+  ],
+  "accepts": [
+   "def discriminant_value(x, y, z):\n    d = y * y - 4 * x * z\n    return ('Two solutions' if d > 0 else 'one solution' if d == 0 else 'no real solution', d)"
+  ]
+ }
+]
