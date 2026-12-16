@@ -396,3 +396,20 @@ Review of a part of the samples: `phase4/audit/review_of_fixes.md` (theirs, untr
   The readers had flagged all 13 in the original versions. Of the 32 acceptable ones they had flagged 26,
   9 of which the sanitizers never touched. One reader (Claude), nothing executed, flags visible while
   reading: a rough estimate.
+
+### Rules and reader brief, second version (drafts, 2026-12-16)
+
+JB and SH approved the seven rules; 593 stays as it is, and 164 says "proper" without a definition. Drafts for
+their approval: `phase4/fix_rules.md` and `phase4/reader_brief_v2.md`. No reader has run on them.
+- **We use the original MBPP, not the sanitized one** (`make_code_data.py` reads `mbpp.jsonl`). Of the 427
+  sanitized problems, 284 differ from ours and 143 are the same because the sanitizers changed nothing
+  (299 is one). Of the 391 in use, 264 differ.
+- Gap between solving with and without tests (base Qwen, problems in use): at least 5 of 10 on 179 of
+  888 (161 train, 18 eval); at most 1 without and at least 7 with tests on 109. The old readers had flagged
+  178 of the 179 (not 123). A further 90 problems score at most 1 of 10 both ways.
+- 41 problems in use expect fixed message strings. Qwen passes 7 of 410 samples without tests, 227 of 410
+  with. Haiku passes 180 of 205 without tests, and 75 of 75 on the 15 that need 'Found a match!': it has
+  memorised MBPP, so its solve rate without tests says nothing about a description.
+- Form counts (static patterns, problems in use): "regex" or "lambda" in 63 descriptions; another "using ..."
+  phrase in 38; an argument equal to a length in all three tests in 85 (upper bound, some are coincidences);
+  in 26 of 93 True/False problems both shown tests have the same answer.
