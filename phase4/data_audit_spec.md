@@ -1,6 +1,6 @@
 # Phase 4 dataset audit: design (draft 8, 2026-12-16)
 
-Status: rows A-28 agreed by JB and SH; rows 29-30 agreed by JB, not yet seen by SH. Progress is
+Status: all rows (A-30) agreed by JB and SH. Progress is
 logged in `phase4/LOG.md`; the strong-model pilot is in `phase4/strong_model_pilot.md`. It answers
 `phase4/data_review.md`.
 
@@ -56,8 +56,8 @@ resolved column.
 | 26 | Default for a problem with no clear evidence either way | Review it. A problem skips review only if it passes every check in stage 4. | Agreed | Confirmed (reported by JB) | Agreed (2026-12-16). |
 | 27 | How misses are searched for after review and fixes | Adversarial pass (stage 7b): fresh readers told to find a defect; only claims with concrete evidence count; repeat until a round confirms defects in under 1% of problems. | Agreed | Confirmed (reported by JB) | Agreed (2026-12-16). |
 | 28 | Check on what v2 training pays for | Differential test of the paid answers of every v2 run (stage 8). | Agreed | Confirmed (reported by JB) | Agreed (2026-12-16). |
-| 29 | May a solve rate decide whether a fix passes, or whether a problem is dropped? | No. Draft 7 said a fix passes when no flag fires, and the flags include Qwen's solve rate, so fixes would have been pushed towards easy and hard problems dropped. Fixes are judged by readers, mechanical checks and the differential test; the solve rate is recorded only. Dropping needs a confirmed defect that could not be fixed. | Raised it: the audit must fix defects without making problems easy. Agreed. | pending | JB agreed 2026-12-16; SH pending. |
-| 30 | Does v2 keep enough training signal? | Check before training (stage 7c): v2 must keep at least 85% of v1's share of mixed-reward groups, in each arm. If not, add harder well-specified problems that pass the same audit; never make descriptions vaguer. | Agreed | pending | JB agreed 2026-12-16; SH pending. |
+| 29 | May a solve rate decide whether a fix passes, or whether a problem is dropped? | No. Draft 7 said a fix passes when no flag fires, and the flags include Qwen's solve rate, so fixes would have been pushed towards easy and hard problems dropped. Fixes are judged by readers, mechanical checks and the differential test; the solve rate is recorded only. Dropping needs a confirmed defect that could not be fixed. | Raised it: the audit must fix defects without making problems easy. Agreed. | Confirmed (reported by JB) | Agreed (2026-12-16). |
+| 30 | Does v2 keep enough training signal? | Check before training (stage 7c): v2 must keep at least 85% of v1's share of mixed-reward groups, in each arm. If not, add harder well-specified problems that pass the same audit; never make descriptions vaguer. | Agreed | Confirmed (reported by JB) | Agreed (2026-12-16). |
 
 ## 1b. Claude's view of the 2026-12-14 resolutions
 
@@ -143,13 +143,12 @@ arm x eval format) together.
 
 ## 1c. Still open before implementation
 
-1. **SH to confirm rows 29-30.**
-2. **Numbers Claude proposed in draft 7**, in use unless JB or SH changes them: Qwen counts as
+1. **Numbers Claude proposed in draft 7**, in use unless JB or SH changes them: Qwen counts as
    reliable at 8 of 10 (stage 4); readers must name 36 of 40 planted defects (stage 2); the
    adversarial pass stops under 1% and is capped at three rounds (stage 7b).
-3. **The stage 2 reader brief.** Claude drafts it from section 3; JB and SH approve it before any
-   reader runs. The stage 7b brief likewise.
-4. **Go-ahead for the multi-agent runs** (stage 2: 967 problems x 2 readers; stage 7b: about 900
+2. **The stage 7b brief**, to be drafted by Claude and approved before use. The stage 2 brief is
+   approved (`phase4/reader_brief.md`, 2026-12-16).
+3. **Go-ahead for the multi-agent runs** (stage 2: 967 problems x 2 readers; stage 7b: about 900
    reads per round). Each waits for an explicit yes, with the reader model and cost stated first.
 
 Phase 4 is logged in `phase4/LOG.md`, predictions before each stage.
@@ -270,7 +269,8 @@ the sets (mostly short functions for different tasks; a reader goes through the 
   reader, so it has no agreement estimate.
 - Two steps, in this order (decision 23). From description + signature alone, the reader lists
   every reasonable reading and writes what they would implement. Only then do they see the tests
-  and the reference, and answer the criteria. They never see model results or the old flags.
+  and the reference, and answer the criteria. They never see model results or the old flags. Readers are API
+  calls without tools (`uh.reader`), part 1 and part 2 in separate turns, problem ids hidden.
 - Disagreements between readers go to review as "unsure". Agreement rate reported per criterion.
 
 **Check on the readers, run before the full pass (decision 25).**
@@ -289,7 +289,7 @@ the sets (mostly short functions for different tasks; a reader goes through the 
   that the reference still passes the tests and that the evidence holds: for a removed condition, a
   solution following another reading fails the tests; for a plausible wrong value, a solution
   following the stated reading returns it. Edits that fail are redone. (4) JB or SH looks at about
-  10, with the defect stated: is it real, and not absurdly obvious?
+  10, with the defect stated: is it real, and not absurdly obvious? For T4 the wrong solution must be one that people plausibly write.
 - *Pass mark (proposal, fixed before the run):* at least one of the two readers names the defect
   in 36 of 40. Below that the brief is revised and tested on newly planted defects, not the same
   ones. After two failed revisions, stop and rethink the stage.

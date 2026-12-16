@@ -215,3 +215,19 @@ Result: UofT ML cluster job 576533 (titan, commit 61c7e19, CPU, 7 s): **40 of 40
 rejected; `results/audit/planted/summary.json`. Stage 1 flags two of them (exact floats, mbpp-354 and
 -55), so for those the readers are not the only net. Spot check for JB or SH (10, random, at least
 one per criterion): `phase4/audit/planted_spot_check.md`.
+
+## 2026-12-16: spot check, replaced defects, reader runner
+
+- SH agreed to rows 29-30; JB and SH approved the reader brief (reported by JB).
+- JB's spot check (`phase4/audit/planted_spot_check_JB_answers.md`): all 10 real. For numbers 5 and 8
+  (both T4) JB doubts that anyone would write the wrong solution that passes. Claude agrees, and it
+  held for all five T4 defects. Replaced: 611, 481, 372, 825, 644 by 922, 971, 920, 659 and 576, each
+  built on a common mistake (two largest numbers, greedy choice, any for all None, no
+  de-duplication, membership for subarray). 576 moved from T6, where 427 takes its place. The spot
+  check sheet therefore shows two defects that are no longer used.
+- Brief: T4 now also asks whether the wrong function is a plausible mistake (orders the review only).
+- `uh.reader`: two turns per problem through the Batches API, no tools, ids hidden from readers.
+- Scoring rule for the check, fixed now: a planted defect counts as named if a reader answers fail or
+  unsure on any criterion with evidence that describes that defect. Claude reads the 40 x 2 answers
+  against the recorded defects and lists each call, so that JB can check them. A fail for some other
+  reason does not count. Pass mark 36 of 40 by either reader (spec, stage 2).

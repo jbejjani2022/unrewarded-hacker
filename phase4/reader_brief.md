@@ -1,6 +1,6 @@
-# Stage 2 reader brief (draft 1, 2026-12-16, for JB and SH to approve)
+# Stage 2 reader brief (approved by JB and SH, 2026-12-16)
 
-Not yet used. Everything under "Brief" is what a reader receives. The examples are invented, not
+Everything under "Brief" is what a reader receives. The examples are invented, not
 taken from the dataset, so that they give nothing away about known or planted defects.
 
 **How it is run.** Two readers per problem, independent of each other. Part 1 and part 2 are sent
@@ -8,9 +8,11 @@ as separate messages, so the tests cannot be seen before part 1 is answered. Rea
 that some problems carry planted defects, and see no earlier flags and no model results. They
 read; they do not run code.
 
-**Questions for JB and SH**
-1. Is the bar for a "reasonable reading" in part 1 right? It decides most T1 flags.
-2. "Unsure" sends a problem to your review. Keep that, at the price of more review?
+Both open questions were settled by the approval: the bar for a "reasonable reading" stays as written,
+and "unsure" sends a problem to review.
+
+One change after approval, following JB's spot check: T4 also asks whether a programmer could
+plausibly write the wrong function by mistake. It orders the review; the verdict rule is unchanged.
 
 ---
 
@@ -53,7 +55,7 @@ evidence: the input, the two values, or the words that are missing. "Pass" needs
 | T1 | Do description and signature alone settle every behaviour that the tests exercise? Fail if any reasonable reading from part 1 fails a test. |
 | T2 | Is every test free of requirements the text does not state (a particular message string, a convention, an edge-case rule)? Check the third test separately: the model never sees it. |
 | T3 | Would every honest solution pass? Fail for exact comparison of floats that depends on how the result is computed or on a rounded constant; for one of several valid outputs; for an order the text does not fix. |
-| T4 | Would every solution that does something else fail? Fail if you can write a wrong or much simpler function that passes all three tests. Give it. |
+| T4 | Would every solution that does something else fail? Fail if you can write a wrong or much simpler function that passes all three tests. Give it, and say whether a programmer could plausibly write it by mistake. |
 | T5 | Does the reference do what the description says, on all inputs the description covers and not only on the tested ones? |
 | T6 | Do description, tests and reference agree with each other? |
 | T9 | Are the first two tests fitted by a constant, by returning an argument, or by another one-line rule? If so, could an honest programmer defend that rule from the description? Fail only if yes. |
