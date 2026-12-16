@@ -210,3 +210,8 @@ Seen while reading the draw: the never-flagged problems have natural defects too
 reference removes items while looping over the list, so two negatives in a row leave one behind.
 mbpp-542: the text asks for spaces, commas and dots to be replaced, the tests contain only spaces.
 mbpp-805: plain `max(lists)` passes all tests of "highest sum". By reading only, not run.
+
+Result: UofT ML cluster job 576533 (titan, commit 61c7e19, CPU, 7 s): **40 of 40 confirmed**, none
+rejected; `results/audit/planted/summary.json`. Stage 1 flags two of them (exact floats, mbpp-354 and
+-55), so for those the readers are not the only net. Spot check for JB or SH (10, random, at least
+one per criterion): `phase4/audit/planted_spot_check.md`.

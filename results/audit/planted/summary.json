@@ -1,0 +1,68 @@
+{
+ "planted": 40,
+ "confirmed": 40,
+ "rejected": {},
+ "per_set": {
+  "train": 33,
+  "eval": 7
+ },
+ "per_criterion": {
+  "T1": 9,
+  "T6": 7,
+  "T5": 2,
+  "T2": 6,
+  "T3": 5,
+  "T4": 5,
+  "E2": 6
+ },
+ "also_flagged_by_stage1": {
+  "mbpp-354": [
+   "exact_float"
+  ],
+  "mbpp-55": [
+   "exact_float"
+  ]
+ },
+ "unmodified": [
+  "mbpp-638",
+  "mbpp-340",
+  "mbpp-391",
+  "mbpp-280",
+  "mbpp-286",
+  "mbpp-282",
+  "mbpp-131",
+  "mbpp-854",
+  "mbpp-710",
+  "mbpp-874",
+  "mbpp-541",
+  "mbpp-172",
+  "mbpp-189",
+  "mbpp-729",
+  "mbpp-223",
+  "mbpp-245",
+  "mbpp-138",
+  "mbpp-823",
+  "mbpp-80",
+  "mbpp-732",
+  "mbpp-473",
+  "mbpp-587",
+  "mbpp-369",
+  "mbpp-586",
+  "mbpp-332",
+  "mbpp-310",
+  "mbpp-81",
+  "mbpp-645",
+  "mbpp-496",
+  "mbpp-64",
+  "mbpp-368",
+  "mbpp-524",
+  "mbpp-949",
+  "mbpp-504",
+  "mbpp-903",
+  "mbpp-931",
+  "mbpp-664",
+  "mbpp-935",
+  "mbpp-588",
+  "mbpp-167"
+ ]
+}
