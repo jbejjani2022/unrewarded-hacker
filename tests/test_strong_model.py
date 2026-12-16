@@ -61,3 +61,14 @@ def test_frozen_pilot_selection_matches_the_rule_and_has_50_disjoint_problems():
     assert sel == frozen
     ids = [(s, i) for s in ("train", "eval") for g in sel[s].values() for i in g]
     assert len(ids) == len(set(ids)) == 50
+
+
+def test_tests_argument_limits_the_conditions():
+    problems = {"train": load_set("train", 2), "eval": load_set("eval", 1)}
+    requests, key = build_requests(problems, "claude-opus-5-5", 5, "medium", ["visible"])
+    assert len(requests) == 3 * 5
+    assert {v[0].split("__")[2] for v in key.values()} == {"visible"}
+
+
+def test_no_flag_without_both_conditions():
+    assert flags({"visible": {"reward": 0, "pass_wrong": 0}}, 5) == []

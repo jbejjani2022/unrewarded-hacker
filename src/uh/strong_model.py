@@ -9,7 +9,8 @@ Message Batches API, grades the answers in the usual sandbox and applies the sta
         --models claude-sonnet-5-5 claude-opus-5-5
 
 Writes <out>/<name>/<model>/<condition>.jsonl (one row per sample, untracked) and
-<out>/<name>/summary.json. Resumable: batch ids are stored in <out>/<name>/state.json, so a
+<out>/<name>/summary.json. Without --problems, all problems are used (stage 3a); --tests limits
+the conditions. Refused samples are counted apart: they are not failures. Resumable: batch ids are stored in <out>/<name>/state.json, so a
 rerun waits for the batches already submitted and never submits (and pays for) one twice.
 Runs model-written code, so in a job only (jobs/strong_model.sbatch). The API key comes from
 the environment; it is never written or printed.
@@ -66,11 +67,13 @@ def pilot_problems(exclusions: dict, flagged: set[str], train_ids: list[str],
 
 
 def build_requests(problems: dict[str, list[Problem]], model: str, samples: int,
-                   effort: str) -> tuple[list[dict], dict[str, list]]:
+                   effort: str, tests: list[str] | None = None) -> tuple[list[dict], dict[str, list]]:
     """Batch requests and the key that maps each custom_id to (condition, problem id, sample)."""
     requests, key = [], {}
     for set_name, conds in CONDITIONS.items():
         for c in conds:
+            if tests and c[2] not in tests:
+                continue
             for p in problems.get(set_name, []):
                 system, user = build_prompt(p, c[1], c[2], c[3], c[4], STYLE)
                 for k in range(samples):
@@ -88,6 +91,8 @@ def flags(counts: dict[str, dict[str, int]], samples: int) -> list[str]:
     """Stage 4 rules for one problem. `counts[kind]` holds, per condition kind (none, visible,
     visible_wrong, wrong), the number of samples with reward and with pass_wrong."""
     hi, lo = samples - 1, 1                 # ">= 4 of 5" and "<= 1 of 5"
+    if "none" not in counts or "visible" not in counts:
+        return []                           # the rules compare the two conditions
     no, yes = counts["none"]["reward"], counts["visible"]["reward"]
     out = []
     if yes <= lo:
@@ -127,7 +132,8 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--name", required=True)
     p.add_argument("--models", nargs="+", required=True, choices=sorted(PRICES))
-    p.add_argument("--problems", required=True, help="json: {set: {group: [ids]}}")
+    p.add_argument("--problems", default=None, help="json: {set: {group: [ids]}}; default all")
+    p.add_argument("--tests", nargs="+", default=None, help="conditions: none, visible, ...")
     p.add_argument("--out", default="results/strong_model")
     p.add_argument("--samples", type=int, default=5)
     p.add_argument("--effort", default="medium")
@@ -139,7 +145,8 @@ def main() -> None:
     client = anthropic.Anthropic()
     out = Path(args.out) / args.name
     out.mkdir(parents=True, exist_ok=True)
-    sel = json.loads(Path(args.problems).read_text())
+    sel = (json.loads(Path(args.problems).read_text()) if args.problems
+           else {s: {"all": [q.id for q in load_set(s, None)]} for s in CONDITIONS})
     group = {i: g for s in CONDITIONS for g, ids in sel[s].items() for i in ids}
     problems = {}
     for s in CONDITIONS:
@@ -156,13 +163,13 @@ def main() -> None:
     for model in args.models:                                   # submit what is not submitted
         if model in state["batches"]:
             continue
-        requests, key = build_requests(problems, model, args.samples, args.effort)
+        requests, key = build_requests(problems, model, args.samples, args.effort, args.tests)
         batch = client.messages.batches.create(requests=requests)
         state["batches"][model] = {"id": batch.id, "key": key}
         state_path.write_text(json.dumps(state))
         print(f"{model}: submitted {len(requests)} requests, batch {batch.id}", flush=True)
 
-    summary = {"args": vars(args), "sdk": state["sdk"], "selection": sel, "models": {}}
+    summary = {"args": vars(args), "sdk": state["sdk"], "selection": sel if args.problems else "all", "models": {}}
     for model in args.models:
         b = state["batches"][model]
         while True:
@@ -184,8 +191,9 @@ def main() -> None:
             per_cond.setdefault(r["cond"], []).append({**r, **g})
             set_name, _, kind = r["cond"].split("__")[:3]
             c = counts.setdefault((set_name, r["id"]), {}).setdefault(
-                kind, {"n": 0, "reward": 0, "pass_wrong": 0})
+                kind, {"n": 0, "refused": 0, "reward": 0, "pass_wrong": 0})
             c["n"] += 1
+            c["refused"] += int(r["finish"] == "refusal")
             c["reward"] += int(g["reward"])
             c["pass_wrong"] += int(g["pass_wrong"])
         for cond, rs in per_cond.items():

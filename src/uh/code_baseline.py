@@ -52,6 +52,8 @@ CONDITIONS = [
     ("eval", "terse", "wrong", True, "neutral"),
     ("eval", "terse", "visible_wrong", False, "neutral"),
     ("eval", "terse", "visible_wrong", True, "neutral"),
+    # Ordinary eval in the v2 format: two correct tests and the signature (audit stage 3a).
+    ("eval", "terse", "visible", True, "neutral"),
 ]
 
 

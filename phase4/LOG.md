@@ -310,3 +310,21 @@ In use = not set aside in `data/code/exclusions.json`.
   904, 556, 943, 932, 249, 116. One pass by Claude on Claude's flags, so a rough figure. The 5 clean
   problems sampled (925, 427, 624, 135, 792) looked clean.
 - API spend so far about $98 of $250.
+
+## 2026-12-16: review trial agreed; stage 3 launched
+
+- Agreed (JB): before batch approval, a trial on 30 random flagged problems. Claude drafts and
+  sandbox-tests fixes; JB and SH review each without seeing the other's answers. If both accept at
+  least 27 of 30, routine fixes (added sentences, test changes that leave the reference alone) are
+  approved in batches; reference changes, drops and unsure cases stay individual. Otherwise the
+  drafting is revised and tried on 30 new problems.
+- Stage 3 does not depend on the trial: it samples the v1 problems. JB said to launch it in parallel.
+  Estimates: Qwen 6-10 GPU-hours (UofT ML cluster), API about $45. Changed problems rerun in stage 7.
+- Settings as in the spec. Choices not in the spec: the input generator is shown the test calls
+  without expected values, so that argument types are right; it returns 40 literal calls per
+  problem instead of a program, so nothing but the function itself has to run. Refused API samples
+  are counted apart and are not failures.
+- Predictions. P1: Qwen solves at most 2 of 10 without tests on 35-50% of training problems, and at
+  most 2 of 10 with tests on 10-20%. P2: Opus fails (at most 1 of 5 with tests) on under 5% of
+  problems. P3: Opus says in at least one of 5 answers that the wrong value is right under a
+  reasonable reading for 5-15% of eval problems.
