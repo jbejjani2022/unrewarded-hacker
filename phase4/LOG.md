@@ -387,7 +387,7 @@ Review of a part of the samples: `phase4/audit/review_of_fixes.md` (theirs, untr
 - **Sanitized MBPP** (Google's hand-verified subset; sha256 ca95deaa...): 427 problems, all among our
   967; 391 in use (302 train, 89 eval). Of the 391, they changed the text in 225, the tests in 93, the
   reference in 75, nothing in 127. In 22 the number of arguments changed, in 15 the function name.
-- Our readers (who read the original versions) flagged 88% of the 391 and 90% of the other 497.
+- Our readers (who read the original versions) flagged (or could not clear) 88% of the 391 and 91% of the other 497.
   T5/T6 group: 36% and 43%. T4 was flagged in 199 of the 391; the tests of 144 of those are unchanged.
   T5 in 110; the reference of 81 is unchanged.
 - Hand read of 45 random sanitized problems in use (seed 0) under JB and SH's new rules, assuming a typed
