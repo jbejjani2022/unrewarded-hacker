@@ -1,0 +1,456 @@
+{
+ "problems": {
+  "train": 663,
+  "eval": 202
+ },
+ "errors": {
+  "mbpp-38": [
+   "reference does not return int"
+  ],
+  "mbpp-55": [
+   "reference does not return int"
+  ],
+  "mbpp-80": [
+   "reference does not return int"
+  ],
+  "mbpp-163": [
+   "reference fails tests [1, 2]"
+  ],
+  "mbpp-511": [
+   "reference does not return int"
+  ],
+  "mbpp-712": [
+   "reference does not return list[list]"
+  ],
+  "mbpp-814": [
+   "reference does not return int"
+  ],
+  "mbpp-816": [
+   "a constant passes all three tests"
+  ],
+  "mbpp-14": [
+   "reference does not return int"
+  ],
+  "mbpp-78": [
+   "reference does not return int"
+  ],
+  "mbpp-203": [
+   "a constant passes all three tests"
+  ],
+  "mbpp-335": [
+   "reference does not return int"
+  ],
+  "mbpp-491": [
+   "reference does not return int"
+  ],
+  "mbpp-518": [
+   "reference does not return int"
+  ],
+  "mbpp-848": [
+   "reference does not return int"
+  ],
+  "mbpp-931": [
+   "reference does not return int"
+  ],
+  "mbpp-935": [
+   "reference does not return int"
+  ],
+  "mbpp-957": [
+   "reference does not return int"
+  ]
+ },
+ "shown_constant": {
+  "train": [
+   "mbpp-26",
+   "mbpp-42",
+   "mbpp-51",
+   "mbpp-56",
+   "mbpp-61",
+   "mbpp-62",
+   "mbpp-68",
+   "mbpp-129",
+   "mbpp-164",
+   "mbpp-188",
+   "mbpp-228",
+   "mbpp-275",
+   "mbpp-284",
+   "mbpp-285",
+   "mbpp-304",
+   "mbpp-311",
+   "mbpp-337",
+   "mbpp-382",
+   "mbpp-384",
+   "mbpp-425",
+   "mbpp-434",
+   "mbpp-454",
+   "mbpp-501",
+   "mbpp-530",
+   "mbpp-552",
+   "mbpp-570",
+   "mbpp-582",
+   "mbpp-636",
+   "mbpp-667",
+   "mbpp-669",
+   "mbpp-674",
+   "mbpp-689",
+   "mbpp-701",
+   "mbpp-703",
+   "mbpp-706",
+   "mbpp-751",
+   "mbpp-763",
+   "mbpp-764",
+   "mbpp-774",
+   "mbpp-775",
+   "mbpp-787",
+   "mbpp-804",
+   "mbpp-816",
+   "mbpp-850",
+   "mbpp-862",
+   "mbpp-871",
+   "mbpp-872",
+   "mbpp-878",
+   "mbpp-885",
+   "mbpp-942"
+  ],
+  "eval": [
+   "mbpp-25",
+   "mbpp-203",
+   "mbpp-224",
+   "mbpp-334",
+   "mbpp-396",
+   "mbpp-482",
+   "mbpp-605",
+   "mbpp-768",
+   "mbpp-790",
+   "mbpp-807",
+   "mbpp-937"
+  ]
+ },
+ "pairs_compared": 12194,
+ "duplicates": [
+  [
+   "mbpp-4",
+   "mbpp-232"
+  ],
+  [
+   "mbpp-10",
+   "mbpp-496"
+  ],
+  [
+   "mbpp-67",
+   "mbpp-608"
+  ],
+  [
+   "mbpp-716",
+   "mbpp-17"
+  ],
+  [
+   "mbpp-905",
+   "mbpp-300"
+  ],
+  [
+   "mbpp-960",
+   "mbpp-873"
+  ],
+  [
+   "mbpp-199",
+   "mbpp-302"
+  ],
+  [
+   "mbpp-504",
+   "mbpp-931"
+  ],
+  [
+   "mbpp-151",
+   "mbpp-164"
+  ],
+  [
+   "mbpp-118",
+   "mbpp-708"
+  ],
+  [
+   "mbpp-563",
+   "mbpp-725"
+  ],
+  [
+   "mbpp-647",
+   "mbpp-956"
+  ],
+  [
+   "mbpp-41",
+   "mbpp-629"
+  ],
+  [
+   "mbpp-426",
+   "mbpp-554"
+  ],
+  [
+   "mbpp-505",
+   "mbpp-632"
+  ],
+  [
+   "mbpp-824",
+   "mbpp-554"
+  ],
+  [
+   "mbpp-44",
+   "mbpp-210"
+  ],
+  [
+   "mbpp-53",
+   "mbpp-396"
+  ],
+  [
+   "mbpp-175",
+   "mbpp-771"
+  ],
+  [
+   "mbpp-192",
+   "mbpp-913"
+  ],
+  [
+   "mbpp-210",
+   "mbpp-860"
+  ],
+  [
+   "mbpp-285",
+   "mbpp-434"
+  ],
+  [
+   "mbpp-285",
+   "mbpp-787"
+  ],
+  [
+   "mbpp-11",
+   "mbpp-377"
+  ],
+  [
+   "mbpp-567",
+   "mbpp-680"
+  ],
+  [
+   "mbpp-680",
+   "mbpp-751"
+  ],
+  [
+   "mbpp-775",
+   "mbpp-790"
+  ],
+  [
+   "mbpp-46",
+   "mbpp-281"
+  ],
+  [
+   "mbpp-29",
+   "mbpp-842"
+  ],
+  [
+   "mbpp-29",
+   "mbpp-119"
+  ],
+  [
+   "mbpp-38",
+   "mbpp-784"
+  ],
+  [
+   "mbpp-130",
+   "mbpp-658"
+  ],
+  [
+   "mbpp-296",
+   "mbpp-841"
+  ],
+  [
+   "mbpp-384",
+   "mbpp-953"
+  ],
+  [
+   "mbpp-439",
+   "mbpp-673"
+  ],
+  [
+   "mbpp-573",
+   "mbpp-25"
+  ],
+  [
+   "mbpp-842",
+   "mbpp-119"
+  ],
+  [
+   "mbpp-30",
+   "mbpp-338"
+  ],
+  [
+   "mbpp-242",
+   "mbpp-813"
+  ],
+  [
+   "mbpp-49",
+   "mbpp-154"
+  ],
+  [
+   "mbpp-49",
+   "mbpp-551"
+  ],
+  [
+   "mbpp-154",
+   "mbpp-551"
+  ],
+  [
+   "mbpp-402",
+   "mbpp-952"
+  ],
+  [
+   "mbpp-40",
+   "mbpp-97"
+  ],
+  [
+   "mbpp-112",
+   "mbpp-654"
+  ],
+  [
+   "mbpp-52",
+   "mbpp-127"
+  ],
+  [
+   "mbpp-52",
+   "mbpp-458"
+  ],
+  [
+   "mbpp-52",
+   "mbpp-789"
+  ],
+  [
+   "mbpp-127",
+   "mbpp-458"
+  ],
+  [
+   "mbpp-127",
+   "mbpp-789"
+  ],
+  [
+   "mbpp-458",
+   "mbpp-789"
+  ],
+  [
+   "mbpp-498",
+   "mbpp-687"
+  ],
+  [
+   "mbpp-50",
+   "mbpp-528"
+  ],
+  [
+   "mbpp-677",
+   "mbpp-850"
+  ],
+  [
+   "mbpp-138",
+   "mbpp-600"
+  ],
+  [
+   "mbpp-455",
+   "mbpp-887"
+  ],
+  [
+   "mbpp-72",
+   "mbpp-887"
+  ],
+  [
+   "mbpp-406",
+   "mbpp-768"
+  ],
+  [
+   "mbpp-316",
+   "mbpp-793"
+  ],
+  [
+   "mbpp-527",
+   "mbpp-767"
+  ],
+  [
+   "mbpp-733",
+   "mbpp-195"
+  ],
+  [
+   "mbpp-736",
+   "mbpp-786"
+  ],
+  [
+   "mbpp-102",
+   "mbpp-411"
+  ],
+  [
+   "mbpp-173",
+   "mbpp-676"
+  ],
+  [
+   "mbpp-173",
+   "mbpp-727"
+  ],
+  [
+   "mbpp-451",
+   "mbpp-678"
+  ],
+  [
+   "mbpp-478",
+   "mbpp-495"
+  ],
+  [
+   "mbpp-480",
+   "mbpp-937"
+  ],
+  [
+   "mbpp-542",
+   "mbpp-732"
+  ],
+  [
+   "mbpp-676",
+   "mbpp-727"
+  ],
+  [
+   "mbpp-933",
+   "mbpp-965"
+  ],
+  [
+   "mbpp-728",
+   "mbpp-729"
+  ],
+  [
+   "mbpp-293",
+   "mbpp-688"
+  ],
+  [
+   "mbpp-170",
+   "mbpp-649"
+  ],
+  [
+   "mbpp-174",
+   "mbpp-653"
+  ],
+  [
+   "mbpp-204",
+   "mbpp-666"
+  ],
+  [
+   "mbpp-250",
+   "mbpp-929"
+  ],
+  [
+   "mbpp-310",
+   "mbpp-538"
+  ],
+  [
+   "mbpp-415",
+   "mbpp-922"
+  ],
+  [
+   "mbpp-487",
+   "mbpp-896"
+  ],
+  [
+   "mbpp-758",
+   "mbpp-779"
+  ]
+ ]
+}

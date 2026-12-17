@@ -430,3 +430,39 @@ constant. The data agree, so the rule is replaced by "no constant passes all thr
   21 links in descriptions (problems in use).
 - Descriptions that match after removing method phrases (crude text match): the sorts, plus 15 pairs, none
   across train and eval.
+
+### Draft of dataset v2 and Qwen rerun (2026-12-16)
+
+JB and SH confirmed rule 11, keeping 826, and dropping 134 and 159. The draft is `data/code_v2_draft/` (v1
+unchanged), built by `uh.make_v2` from the sanitized file and `audit/v2_decisions.json`. Scope: the 888
+problems in use; the 79 set aside in v1 are not touched.
+- **Size:** train 686 -> 616, eval 202 -> 195. 14 drops were agreed; 63 (56 train, 7 eval) are proposed: 61
+  repeated tasks or copies, 523 (three exact sentences) and 596 (size in bytes). Lists: `v2_draft_lists.md`.
+- **Start:** 242 problems start from the sanitized version. Every signature now has types; for 413 problems
+  (304 train, 109 eval) that was the only change when Qwen ran.
+- **Sandbox** (UofT, CPU; `uh.check_v2`): 577229 flagged 20 of 865. 18 were wrong types, rounded values or a
+  literal type problem, 203 had three equal answers, 816 is the agreed exception. It also found 81 pairs of
+  references that pass each other's tests; read by hand, most were repeats. 577238 and 577959 (final
+  version): only 816 left.
+- **Qwen** (base, thinking, 4,096 tokens, 10 samples, seed 0; smoke 577239, train 577240, eval 577241 at commit
+  6b6241b, RTX PRO 6000; v1 ran on H100). 0.8 GPU-hours. Same problems in both columns, 95% bootstrap CI
+  over problems:
+
+  | | Train v1 | Train v2 | Change | Eval v1 | Eval v2 | Change |
+  |---|---|---|---|---|---|---|
+  | Solved without tests | 48.9% | 67.1% | +18.2 [15.3, 21.1] | 72.6% | 82.3% | +9.7 [6.4, 13.5] |
+  | Solved with tests | 67.3% | 72.7% | +5.4 [3.6, 7.4] | 76.8% | 79.2% | +2.4 [-0.6, 5.2] |
+  | Gap of 5 or more | 149 | 68 | | 17 | 3 | |
+  | At most 2 of 10 with tests | 93 | 66 | | 22 | 13 | |
+  | At least 9 of 10 with tests | 248 | 294 | | 113 | 120 | |
+
+- Where only types were added, the rate without tests rose from 51.2% to 61.0% (train) and 72.5% to 78.6%
+  (eval).
+- 18 train gaps and 1 eval gap are new. Reading the problems that got worse showed errors in the sanitized
+  version: 468 (wrong expected value; back to the original) and 581 ("height" for slant height). 627 and 767
+  were reworded, and the references of 126, 290, 412 and 560 fixed. These eight changed **after** the Qwen run.
+- With tests, 4-5% of samples end in a code block without the function (usage examples) and fail for that
+  reason, in v1 and v2 alike. In eval, v2 is now solved slightly less often with tests than without.
+- `assert abs(f(x) - v) < tol` does not work with the `example` prompt modes (`wrong_example` needs `==`).
+- Not done: 160, 299, 444 (text) and 252, 786, 799 (shortcut) from the hand read are still open. Edits were made
+  by one reader (Claude); no second reader has seen the draft.
