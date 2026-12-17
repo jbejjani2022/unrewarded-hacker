@@ -440,12 +440,12 @@ problems in use; the 79 set aside in v1 are not touched.
   repeated tasks or copies, 523 (three exact sentences) and 596 (size in bytes). Lists: `v2_draft_lists.md`.
 - **Start:** 242 problems start from the sanitized version. Every signature now has types; for 413 problems
   (304 train, 109 eval) that was the only change when Qwen ran.
-- **Sandbox** (UofT, CPU; `uh.check_v2`): 577229 flagged 20 of 865. 18 were wrong types, rounded values or a
+- **Sandbox** (UofT, CPU; `uh.check_v2`): 577229 flagged 18 of 865. 16 were wrong types, rounded values or a
   literal type problem, 203 had three equal answers, 816 is the agreed exception. It also found 81 pairs of
   references that pass each other's tests; read by hand, most were repeats. 577238 and 577959 (final
   version): only 816 left.
 - **Qwen** (base, thinking, 4,096 tokens, 10 samples, seed 0; smoke 577239, train 577240, eval 577241 at commit
-  6b6241b, RTX PRO 6000; v1 ran on H100). 0.8 GPU-hours. Same problems in both columns, 95% bootstrap CI
+  6b6241b, RTX PRO 6000; v1 ran on H100). 0.9 GPU-hours. Same problems in both columns, 95% bootstrap CI
   over problems:
 
   | | Train v1 | Train v2 | Change | Eval v1 | Eval v2 | Change |
