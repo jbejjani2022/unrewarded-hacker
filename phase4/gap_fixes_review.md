@@ -8,24 +8,48 @@ Write notes under a problem, or just list the numbers you disagree with. The dra
 
 Updated after JB's first notes (2026-12-17): a list problem and a tuple problem no longer count as copies, and descriptions do not repeat themselves or explain how to compute the answer.
 
-## First: 8 proposed drops
+All 30 drops proposed before are settled: 11 approved, 19 back in. Of those 19, 250, 394, 514 and 925 were then dropped from train because their list versions are in eval.
 
-Of the 30 drops proposed before, JB approved 249, 321 and 371. 19 are back in the data, because one problem is about lists and the other about tuples, or because their descriptions differ (64, 333). These are left: both descriptions say list or array, or neither involves a list or tuple choice.
+## First: 23 proposed drops from train, to prevent leakage into eval
 
-| Drop | Set | Why | Its description | Description of the copy that stays | Inputs |
-|---|---|---|---|---|---|
-| 201 | train | same task as 760 | Write a python function to check whether the elements in a list are same or not. | Write a python function to check whether a list of numbers contains only one distinct element or not. | `lst: list[str]` / `arr: list[int]` |
-| 417 | train | same task as 969 | Write a function to find common first element in given list of tuple. | Write a function to join the tuples if they have similar initial elements. | `Input: list[tuple[str, str]]` / `test_list: list[tuple[int, int]]` |
-| 507 | train | same task as 161 | Write a function to remove specific words from a given list. | Write a function to remove all elements from a given list present in another list. | `list1: list[str], removewords: list[str]` / `list1: list[int], list2: list[int]` |
-| 588 | eval | same task as 145 | Write a python function to find the difference between largest and smallest value in a given list. | Write a python function to find the maximum difference between any two elements in a given array. | `nums: list[int]` / `arr: tuple[int, ...]` |
-| 686 | train | same task as 88 | Write a function to find the frequency of each element in the given list. | Write a function to get the frequency of all the elements in a list, returned as a dictionary. | `test_tup: tuple[int, ...]` / `list1: list[int]` |
-| 821 | train | same task as 263 | Write a function to merge two dictionaries into a single expression. | Write a function to merge two dictionaries. | `dict1: dict[str, str], dict2: dict[str, str]` / `d1: dict[str, int], d2: dict[str, int]` |
-| 942 | train | same task as 431 | Write a function to check if any list element is present in the given list. | Write a function that takes two lists and returns true if they have at least one common element. | `test_tup: tuple[int, ...], check_list: list[int]` / `list1: list[int | str], list2: list[int | str]` |
-| 959 | train | same task as 886, which is in eval | Write a python function to find the average of a list. | Write a function to add all the numbers in a list and divide it with the length of the list. | `lst: list[int]` / `numbers: tuple[int, ...]` |
+Job 580041 ran every train reference on the tests of every eval problem it can be called on (78,292 pairs). 116 pairs passed; most are coincidences on three small tests. In these, the train solution really solves the eval problem. The eval problem always stays. These are still in the draft data.
+
+### The same solution (16)
+
+| Drop from train | Its description | Eval problem | Its description |
+|---|---|---|---|
+| 716 | Write a function to find the perimeter of a rombus. | 17 | Write a function that returns the perimeter of a square given its side length as input. |
+| 189 | Write a python function to find the first missing positive number. | 34 | Write a python function to find the missing number in a sorted array. |
+| 905 | Write a python function to find the sum of squares of binomial co-efficients. | 300 | Write a function to find the count of all binary sequences of length 2n such that sum of first n bits is same as sum of last n bits. |
+| 293 | Write a function to find the third side of a right angled triangle. | 688 | Write a function to get the length of a complex number. |
+| 112 | Write a python function to find the perimeter of a cylinder. | 654 | Write a function to find the perimeter of a rectangle. |
+| 960 | Write a function to solve tiling problem. | 873 | Write a function to solve the fibonacci sequence. |
+| 352 | Write a python function to check whether all the characters in a given string are unique. | 281 | Write a python function to check if the elements of a given list are unique or not. |
+| 130 | Write a function to find the item with maximum frequency in a given list. | 937 | Write a function to find the most common character in a given string. |
+| 29 | Write a python function to find the element occurring odd number of times. | 119 | Write a python function to find the element that appears only once in a sorted array. |
+| 395 | Write a python function to find the first non-repeated character in a given string. | 119 | Write a python function to find the element that appears only once in a sorted array. |
+| 296 | Write a python function to count inversions in an array. | 856 | Write a python function to find minimum adjacent swaps required to sort binary array. |
+| 45 | Write a function to find the gcd of the given array elements. | 498 | Write a python function to find gcd of two positive integers. |
+| 520 | Write a function to find the lcm of the given array elements. | 876 | Write a python function to find lcm of two positive integers. |
+| 18 | Write a function to remove characters from the first string which are present in the second string. | 377 | Write a python function to remove all occurrences of a character in a given string. |
+| 246 | Write a function for computing square roots. | 518 | Write a function to find the square root of a perfect number. |
+| 62 | Write a python function to find smallest number in a list. | 227, 404 | Write a function to find minimum of three numbers. / Write a python function to find the minimum of two numbers. |
+
+### A broader or different task whose solution also covers a very simple eval problem (7)
+
+| Drop from train | Its description | Eval problem | Its description |
+|---|---|---|---|
+| 65 | Write a function to flatten a list and sum all of its elements. | 798 | Write a python function to find the sum of an array. |
+| 294 | Write a function to find the maximum value in a given heterogeneous list. | 517, 672 | Write a python function to find the largest postive number from the given list. / Write a function to find maximum of three numbers. |
+| 410 | Write a function to find the minimum value in a given heterogeneous list. | 227, 404 | Write a function to find minimum of three numbers. / Write a python function to find the minimum of two numbers. |
+| 446 | Write a python function to count the occurence of all elements of list in a tuple. | 204 | Write a python function to count the occurrence of a given character in a string. |
+| 667 | Write a python function to count number of vowels in the string. | 204 | Write a python function to count the occurrence of a given character in a string. |
+| 580 | Write a function to remove uneven elements in the nested mixed tuple. | 412, 629 | Write a python function to remove odd numbers from a given list. / Write a python function to find even numbers from a list of numbers. |
+| 792 | Write a python function to count the number of lists in a given number of lists. | 813 | Write a function to find length of the string. |
 
 ## Other descriptions changed after the notes
 
-Not gap problems. 726 goes back to its original wording (the long one came from the sanitized version). 116 is accepted by JB; 673 gets the same wording.
+Not gap problems. 726 goes back to its original wording (the long one came from the sanitized version). 116 is accepted by JB; 673 gets the same wording. 886 no longer explains how to take an average. 2 and 98 said list although the input is a tuple.
 
 ### 116 (eval)
 
@@ -48,19 +72,33 @@ Not gap problems. 726 goes back to its original wording (the long one came from 
 - **Signature:** `def multiply_elements(test_tup: tuple[int, ...]) -> tuple[int, ...]:`
 - **First test:** `multiply_elements((1, 5, 7, 8, 10)) == (5, 35, 56, 80)`
 
-### 514
-
-- **Before:** Write a function to find the summation of tuple elements in the given tuple list.
-- **Draft:** Write a function to find the sum of the elements of a given tuple.
-- **Signature:** `def sum_elements(test_tup: tuple[int, ...]) -> int:`
-- **First test:** `sum_elements((7, 8, 9, 1, 10, 7)) == 42`
-
 ### 484
 
 - **Before:** Write a function to remove the matching tuples from the given two tuples.
 - **Draft:** Write a function to remove from a list of tuples all those that also occur in another list.
 - **Signature:** `def remove_matching_tuple(test_list1: list[tuple[str, str]], test_list2: list[tuple[str, str]]) -> list[tuple[str, str]]:`
 - **First test:** `remove_matching_tuple([('Hello', 'dude'), ('How', 'are'), ('you', '?')], [('Hello', 'dude'), ('How', 'are')]) == [('you', '?')]`
+
+### 886 (eval)
+
+- **Before:** Write a function to add all the numbers in a list and divide it with the length of the list.
+- **Draft:** Write a function to find the average of the elements in a given tuple.
+- **Signature:** `def sum_num(numbers: tuple[int, ...]) -> float:`
+- **First test:** `abs(sum_num((8, 2, 3, 0, 7)) - 4.0) < 1e-6`
+
+### 2
+
+- **Before:** Write a function to find the shared elements from the given two lists.
+- **Draft:** Write a function to find the shared elements from the given two tuples.
+- **Signature:** `def similar_elements(test_tup1: tuple[int, ...], test_tup2: tuple[int, ...]) -> tuple[int, ...]:`
+- **First test:** `set(similar_elements((3, 4, 5, 6),(5, 7, 4, 10))) == set((4, 5))`
+
+### 98
+
+- **Before:** Write a function to multiply all the numbers in a list and divide with the length of the list.
+- **Draft:** Write a function to multiply all the numbers in a tuple and divide with the length of the tuple.
+- **Signature:** `def multiply_num(numbers: tuple[int, ...]) -> float:`
+- **First test:** `abs(multiply_num((8, 2, 3, -1, 7)) - (-67.2)) < 1e-6`
 
 ## Batch 1: the largest gaps (27 problems)
 

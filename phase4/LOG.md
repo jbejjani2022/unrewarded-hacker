@@ -500,3 +500,20 @@ problems in use; the 79 set aside in v1 are not touched.
   answer was always the second list.
 - Descriptions that say list while the input is a tuple: 2, 98, 886. Not changed yet.
 - 205 tests pass. The sandbox check has **not** been rerun on these changes (no connection to the UofT cluster).
+
+### Leakage from train to eval (2026-12-17)
+
+- **JB:** the remaining 8 drops are approved. Near copies may stay within a set, but not across train and eval, so 250,
+  394, 514 and 925 are dropped from train. Draft: train 602, eval 194. 886, 2 and 98 reworded.
+- **Sandbox** 580041 (UofT, CPU, 15 min, commit de4e140): only the agreed 816 is flagged, so the new reference of 627 and
+  tests of 951 hold.
+- **New check** (`uh.check_v2`): every train reference on the tests of every eval problem it can be called on, whatever
+  the types; several arguments may be packed into one list. 78,292 pairs, 116 pass. Read by hand (one reader, Claude):
+  16 train problems have the same solution as an eval problem, and 7 more are broader or different tasks whose solution
+  covers a very simple one. All 23 are **proposed** as drops (`gap_fixes_review.md`), not applied. The rest are coincidences
+  on three small tests, or need a far-fetched use (swapping two numbers by rotating a list).
+- The 16 were already in v1, so the v1 runs trained on them too.
+- **Limit:** the check misses variants with another output format or input form; a comparison of the descriptions found
+  no further ones, but it is crude. Mirrored tasks (is even / is odd) are kept.
+- **Found on the way:** the references of 775 (train) and 790 (eval) are the same code and wrong for their descriptions: both
+  demand odd numbers at odd *and* even numbers at even indices. Not fixed yet.
