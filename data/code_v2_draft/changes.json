@@ -270,7 +270,9 @@
     "assert check_k_elements([(9, 9), (9, 9, 9, 9)], 7) == False"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-27": {
@@ -396,6 +398,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "code",
    "tests"
   ],
@@ -695,9 +698,10 @@
    ]
   },
   "beyond_base": [
-   "text"
+   "text",
+   "code"
   ],
-  "why": ""
+  "why": "Reference: it also split at ', ' and '; ', which no test shows."
  },
  "mbpp-74": {
   "set": "train",
@@ -758,7 +762,9 @@
     "assert zip_tuples((9, 10, 6, 7, 11, 12),(3, 7, 8) ) == [(9, 3), (10, 7), (6, 8), (7, 3), (11, 7), (12, 8)]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-82": {
@@ -989,7 +995,9 @@
     "assert snake_to_camel('programming_language')==('ProgrammingLanguage')"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-106": {
@@ -1019,7 +1027,9 @@
     "assert count_Hexadecimal(15,16) == 1"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-108": {
@@ -1282,7 +1292,9 @@
     "assert tup_string(('p','r','o','g','r','a','m'))==(\"program\")"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-133": {
@@ -1439,7 +1451,9 @@
     "assert does_Contain_B(3,2,5) == False"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-151": {
@@ -1794,7 +1808,9 @@
     "assert prod_Square(16) == True"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-189": {
@@ -1827,8 +1843,11 @@
     "assert count_Intgral_Points(4,2,6,4) == 1"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "tests"
+  ],
+  "why": "Second test: the square was a single point and the expected answer 1 was wrong."
  },
  "mbpp-191": {
   "set": "train",
@@ -1962,7 +1981,9 @@
     "assert concatenate_elements((\"MSAM\", \"IS \", \"BEST \", \"FOR \", \"ALL \", \"SKD\")) == ('MSAMIS ', 'IS BEST ', 'BEST FOR ', 'FOR ALL ', 'ALL SKD')"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-207": {
@@ -2071,7 +2092,9 @@
     "assert decode_list(['p', 'y', 't', 'h', 'o', 'n'])==['p', 'y', 't', 'h', 'o', 'n']"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-216": {
@@ -2373,21 +2396,6 @@
   ],
   "why": ""
  },
- "mbpp-249": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to find the intersection of two arrays.",
-   "code": "def intersection_array(array_nums1,array_nums2):\n result = list(filter(lambda x: x in array_nums1, array_nums2)) \n return result",
-   "tests": [
-    "assert intersection_array([1, 2, 3, 5, 7, 8, 9, 10],[1, 2, 4, 8, 9])==[1, 2, 8, 9]",
-    "assert intersection_array([1, 2, 3, 5, 7, 8, 9, 10],[3,5,7,9])==[3,5,7,9]",
-    "assert intersection_array([1, 2, 3, 5, 7, 8, 9, 10],[10,20,30,40])==[10]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-250": {
   "set": "train",
   "base": "sanitized",
@@ -2492,7 +2500,9 @@
     "assert maximize_elements(((3, 5), (6, 7), (4, 11), (3, 12)), ((8, 9), (5, 11), (3, 3), (9, 5))) == ((8, 9), (6, 11), (4, 11), (9, 12))"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-261": {
@@ -2552,7 +2562,9 @@
     "assert list_split(['python','java','C','C++','DBMS','SQL'],2)==[['python', 'C', 'DBMS'], ['java', 'C++', 'SQL']]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-270": {
@@ -2771,7 +2783,9 @@
     "assert odd_Days(75) == 2"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-290": {
@@ -2880,7 +2894,9 @@
     "assert max_aggregate([('Juan Whelan',10),('Sabah Colley',20),('Peter Nichols',30),('Juan Whelan',40),('Sabah Colley',50)])==('Sabah Colley', 70)"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-301": {
@@ -2925,8 +2941,11 @@
     "assert start_withp([\"Pqrst Pqr\",\"qrstuv\"])==('Pqrst','Pqr')"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "tests"
+  ],
+  "why": "Hidden test: in all three tests the first string was the answer, so splitting the first string passed."
  },
  "mbpp-306": {
   "set": "train",
@@ -2958,7 +2977,9 @@
     "assert colon_tuplex((\"HELLO\", 5, [], True) ,2,500)==(\"HELLO\", 5, [500], True)"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-308": {
@@ -3069,7 +3090,9 @@
     "assert modified_encode('python')==['p', 'y', 't', 'h', 'o', 'n']"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-318": {
@@ -3084,7 +3107,9 @@
     "assert max_volume(1) == 0"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-319": {
@@ -3102,21 +3127,6 @@
   "beyond_base": [
    "text"
   ],
-  "why": ""
- },
- "mbpp-321": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the demlo number for the given number.",
-   "code": "def find_demlo(s): \n\tl = len(s) \n\tres = \"\" \n\tfor i in range(1,l+1): \n\t\tres = res + str(i) \n\tfor i in range(l-1,0,-1): \n\t\tres = res + str(i) \n\treturn res \t",
-   "tests": [
-    "assert find_demlo(\"111111\") == '12345654321'",
-    "assert find_demlo(\"1111\") == '1234321'",
-    "assert find_demlo(\"13333122222\") == '123456789101110987654321'"
-   ]
-  },
-  "beyond_base": [],
   "why": ""
  },
  "mbpp-322": {
@@ -3147,6 +3157,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "code",
    "tests"
   ],
@@ -3164,7 +3175,9 @@
     "assert sum_of_alternates((6, 7, 8, 9, 4, 5)) == (21, 18)"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-326": {
@@ -3179,8 +3192,11 @@
     "assert most_occurrences([\"Families can be reunited\", \"people can be reunited\", \"Tasks can be achieved \"] ) == 'can'"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "tests"
+  ],
+  "why": "Hidden test: 'can' and 'be' were tied."
  },
  "mbpp-330": {
   "set": "train",
@@ -3275,7 +3291,9 @@
     "assert set_to_tuple({12, 13, 14, 15, 16}) == (12, 13, 14, 15, 16)"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-342": {
@@ -3305,7 +3323,9 @@
     "assert dig_let(\"python3.0\")==(6,2)"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-345": {
@@ -3497,8 +3517,11 @@
     "assert remove_empty([[], [], [], 'Python',[],[], 'programming', 'language',[],[],[], [], []])==['Python', 'programming', 'language']"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "code"
+  ],
+  "why": "Reference: it also removed empty strings."
  },
  "mbpp-363": {
   "set": "train",
@@ -3587,22 +3610,9 @@
     "assert float_sort([('item1', '5'), ('item2', '10'), ('item3', '14')])==[('item3', '14'), ('item2', '10'), ('item1', '5')]"
    ]
   },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-371": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the smallest missing element in a sorted array.",
-   "code": "def smallest_missing(A, left_element, right_element):\n    if left_element > right_element:\n        return left_element\n    mid = left_element + (right_element - left_element) // 2\n    if A[mid] == mid:\n        return smallest_missing(A, mid + 1, right_element)\n    else:\n        return smallest_missing(A, left_element, mid - 1)",
-   "tests": [
-    "assert smallest_missing([0, 1, 2, 3, 4, 5, 6], 0, 6) == 7",
-    "assert smallest_missing([0, 1, 2, 6, 9, 11, 15], 0, 6) == 3",
-    "assert smallest_missing([1, 2, 3, 4, 6, 9, 11, 15], 0, 7) == 0"
-   ]
-  },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-374": {
@@ -3632,7 +3642,9 @@
     "assert remove_replica((2, 2, 5, 4, 5, 7, 5, 6, 7, 7)) == (2, 'MSP', 5, 4, 'MSP', 7, 'MSP', 6, 'MSP', 'MSP')"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-378": {
@@ -3662,7 +3674,9 @@
     "assert multi_list(10,15)==[[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28], [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42], [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56], [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70], [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84], [0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98], [0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112], [0, 9, 18, 27, 36, 45, 54, 63, 72, 81, 90, 99, 108, 117, 126]]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-381": {
@@ -3725,7 +3739,9 @@
     "assert add_string([5,6,7,8],'string{0}')==['string5', 'string6', 'string7', 'string8']"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-391": {
@@ -3925,21 +3941,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-413": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to extract the nth element from a given list of tuples.",
-   "code": "def extract_nth_element(list1, n):\n    result = [x[n] for x in list1]\n    return result",
-   "tests": [
-    "assert extract_nth_element([('Greyson Fulton', 98, 99), ('Brady Kent', 97, 96), ('Wyatt Knott', 91, 94), ('Beau Turnbull', 94, 98)] ,0)==['Greyson Fulton', 'Brady Kent', 'Wyatt Knott', 'Beau Turnbull']",
-    "assert extract_nth_element([('Greyson Fulton', 98, 99), ('Brady Kent', 97, 96), ('Wyatt Knott', 91, 94), ('Beau Turnbull', 94, 98)] ,2)==[99, 96, 94, 98]",
-    "assert extract_nth_element([('Greyson Fulton', 98, 99), ('Brady Kent', 97, 96), ('Wyatt Knott', 91, 94), ('Beau Turnbull', 94, 98)],1)==[98, 97, 91, 94]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-415": {
   "set": "train",
   "base": "original",
@@ -4122,8 +4123,11 @@
     "assert common_element(['a','b','c'], ['d','b','e'])==True"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code",
+   "tests"
+  ],
+  "why": "Second test and reference: False instead of None (rule 8). The description already says this."
  },
  "mbpp-433": {
   "set": "train",
@@ -4169,7 +4173,9 @@
     "assert remove_odd(\"language\")==(\"agae\")"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-440": {
@@ -4184,8 +4190,11 @@
     "assert find_adverb_position(\"unfortunately!! sita is going to home\")==(0, 13, 'unfortunately')"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "code"
+  ],
+  "why": "Reference: it also found 'ly' inside a word such as 'polygon'."
  },
  "mbpp-442": {
   "set": "train",
@@ -4481,7 +4490,9 @@
     "assert check_value({'Cierra Vega': 12, 'Alden Cantrell': 12, 'Kierra Gentry': 12, 'Pierre Cox': 12},5)==False"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-465": {
@@ -4637,7 +4648,9 @@
     "assert sort_counter({'Math':900, 'Physics':1000, 'Chemistry':1250})==[('Chemistry', 1250), ('Physics', 1000), ('Math', 900)]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-478": {
@@ -4852,8 +4865,11 @@
     "assert concatenate_elements([ 'Part', 'of', 'the','journey', 'is', 'end'] ) == '  Part of the journey is end'"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "code"
+  ],
+  "why": "Tests and reference: the answer started with two spaces."
  },
  "mbpp-501": {
   "set": "train",
@@ -4865,21 +4881,6 @@
     "assert num_comm_div(2,4) == 2",
     "assert num_comm_div(2,8) == 2",
     "assert num_comm_div(12,24) == 6"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-503": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to add consecutive numbers of a given list.",
-   "code": "def add_consecutive_nums(nums):\n    result = [b+a for a, b in zip(nums[:-1], nums[1:])]\n    return result",
-   "tests": [
-    "assert add_consecutive_nums([1, 1, 3, 4, 4, 5, 6, 7])==[2, 4, 7, 8, 9, 11, 13]",
-    "assert add_consecutive_nums([4, 5, 8, 9, 6, 10])==[9, 13, 17, 15, 16]",
-    "assert add_consecutive_nums([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])==[3, 5, 7, 9, 11, 13, 15, 17, 19]"
    ]
   },
   "beyond_base": [],
@@ -5225,7 +5226,9 @@
     "assert nth_items([14,16,19,15,17],4)==[14,17]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-537": {
@@ -5308,7 +5311,9 @@
     "assert flatten_tuple([('14', '21', '9'), ('24', '19'), ('12', '29'), ('23', '17')]) == '14 21 9 24 19 12 29 23 17'"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-545": {
@@ -5629,7 +5634,9 @@
     "assert two_unique_nums([1,2,3,4,5]) == [1, 2, 3, 4, 5]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-574": {
@@ -6032,7 +6039,9 @@
     "assert remove_kth_element([10, 10, 15, 19, 18, 18, 17, 26, 26, 17, 18, 10],5)==[10,10,15,19, 18, 17, 26, 26, 17, 18, 10]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-611": {
@@ -6219,7 +6228,9 @@
     "assert triangle_area(2) == 4"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-627": {
@@ -6266,7 +6277,9 @@
     "assert get_coordinates((5, 6)) == [[4, 5], [4, 6], [4, 7], [5, 5], [5, 6], [5, 7], [6, 5], [6, 6], [6, 7]]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-631": {
@@ -6407,8 +6420,11 @@
     "assert remove_similar_row([[(6, 7), (5, 4)], [(4, 4), (6, 8)], [(5, 4), (6, 7)]] ) =={((4, 4), (6, 8)), ((5, 4), (6, 7))}"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "code"
+  ],
+  "why": "Reference: it also removed repeated pairs within a row."
  },
  "mbpp-643": {
   "set": "train",
@@ -6515,10 +6531,11 @@
    ]
   },
   "beyond_base": [
+   "text",
    "code",
    "tests"
   ],
-  "why": ""
+  "why": "Reference: it never compared the largest elements, so [1, 2] and [1, 3] were equal. Hidden test: ignoring the counts passed."
  },
  "mbpp-651": {
   "set": "train",
@@ -6548,6 +6565,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "code",
    "tests"
   ],
@@ -6598,8 +6616,11 @@
     "assert find_Points(1,5,2,8) == (1,8)"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "code"
+  ],
+  "why": "Reference: it returned -1 when the two ranges start or end at the same number."
  },
  "mbpp-661": {
   "set": "train",
@@ -6778,7 +6799,9 @@
     "assert access_key({'program':15,'computer':45},1)== 'computer'"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-682": {
@@ -6909,7 +6932,9 @@
     "assert extract_unique({'F' : [11, 13, 14, 17],'A' : [12, 11, 15, 18],'N' : [19, 21, 15, 36],'G' : [37, 36, 35]}) == [11, 12, 13, 14, 15, 17, 18, 19, 21, 35, 36, 37]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-695": {
@@ -7274,7 +7299,9 @@
     "assert filter_data({'Cierra Vega': (6.2, 70), 'Alden Cantrell': (5.9, 65), 'Kierra Gentry': (6.0, 68), 'Pierre Cox': (5.8, 66)},5.7,64)=={'Cierra Vega': (6.2, 70),'Alden Cantrell': (5.9, 65),'Kierra Gentry': (6.0, 68),'Pierre Cox': (5.8, 66)}"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-723": {
@@ -7872,7 +7899,9 @@
     "assert find_combinations([(4, 6), (8, 9), (7, 3), (8, 12)]) == [(12, 15), (11, 9), (12, 18), (15, 12), (16, 21), (15, 15)]"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-783": {
@@ -7888,6 +7917,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "tests"
   ],
   "why": ""
@@ -7968,7 +7998,9 @@
     "assert remove_nested((3, 7, 9, (6, 8), (5,12), 12)) == (3, 7, 9, 12)"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-792": {
@@ -8156,7 +8188,9 @@
     "assert count_variable(11,15,12,23)==['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'p', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'q', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 'r', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's', 's']"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-811": {
@@ -8186,7 +8220,9 @@
     "assert road_rd(\"eshwar enclave Road\")==('eshwar enclave Rd.')"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-814": {
@@ -8718,6 +8754,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "code",
    "tests"
   ],
@@ -8861,7 +8898,9 @@
     "assert sum_even_odd([1,5,7,9,10])==11"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-883": {
@@ -9391,7 +9430,9 @@
     "assert num_position(\"isha has 79 chocolates in her bag\")==9"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-945": {
@@ -9471,21 +9512,6 @@
    "tests"
   ],
   "why": "The tests wanted the result converted to a string."
- },
- "mbpp-951": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the maximum of similar indices in two lists of tuples.",
-   "code": "def max_similar_indices(test_list1, test_list2):\n  res = [(max(x[0], y[0]), max(x[1], y[1]))\n   for x, y in zip(test_list1, test_list2)]\n  return (res) ",
-   "tests": [
-    "assert max_similar_indices([(2, 4), (6, 7), (5, 1)],[(5, 4), (8, 10), (8, 14)]) == [(5, 4), (8, 10), (8, 14)]",
-    "assert max_similar_indices([(3, 5), (7, 8), (6, 2)],[(6, 5), (9, 11), (9, 15)]) == [(6, 5), (9, 11), (9, 15)]",
-    "assert max_similar_indices([(4, 6), (8, 9), (7, 3)],[(7, 6), (10, 12), (10, 16)]) == [(7, 6), (10, 12), (10, 16)]"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
  },
  "mbpp-959": {
   "set": "train",
@@ -10068,7 +10094,9 @@
     "assert tuple_to_int((5,6,7))==567"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-119": {
@@ -10741,8 +10769,11 @@
     "assert check_isosceles(6,16,20)==False"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text",
+   "tests"
+  ],
+  "why": "Second test: sides 6, 6, 12 do not form a triangle."
  },
  "mbpp-329": {
   "set": "eval",
@@ -11507,6 +11538,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "tests"
   ],
   "why": ""
@@ -11795,21 +11827,6 @@
     "assert max_of_three(10,20,30)==30",
     "assert max_of_three(55,47,39)==55",
     "assert max_of_three(10,49,30)==49"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
- "mbpp-673": {
-  "set": "eval",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to convert a list of multiple integers into a single integer.",
-   "code": "def convert(list): \n    s = [str(i) for i in list] \n    res = int(\"\".join(s))  \n    return (res) ",
-   "tests": [
-    "assert convert([1,2,3]) == 123",
-    "assert convert([4,5,6]) == 456",
-    "assert convert([7,8,9]) == 789"
    ]
   },
   "beyond_base": [],
@@ -12677,6 +12694,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "code"
   ],
   "why": "The reference returned a float for a whole number."

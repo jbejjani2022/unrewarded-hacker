@@ -1,6 +1,6 @@
 import pytest
 
-from uh.check_v2 import TYPE_CHECK, check_problem, passes_tests_of, same_signature_pairs
+from uh.check_v2 import TYPE_CHECK, check_problem, passes_tests_of, same_kind_pairs
 from uh.codeenv import Problem
 
 
@@ -40,5 +40,24 @@ def test_constant_that_passes_everything_is_reported():
 def test_duplicates_are_found_under_different_names():
     a, b = problem(id="a"), problem("def g(n):\n    return 1 + n\n", "def g(n: int) -> int:",
                                     ["assert g(3) == 4"] * 3, id="b")
-    assert same_signature_pairs([a, b]) == [(a, b)]
+    assert same_kind_pairs([a, b]) == [(a, b)]
     assert passes_tests_of(a, b) and passes_tests_of(b, a)
+
+
+def test_duplicates_are_found_across_lists_and_tuples():
+    a = problem("def f(x, n):\n    return [r.pop(n) for r in x]\n",
+                "def f(x: list[list[int]], n: int) -> list[int]:",
+                ["assert f([[1, 2], [3, 4]], 0) == [1, 3]"] * 3, id="a")
+    b = problem("def g(x, n):\n    return tuple(r[n] for r in x)\n",
+                "def g(x: list[tuple[str, int]], n: int) -> tuple[str | int, ...]:",
+                ["assert g([('a', 2), ('b', 4)], 1) == (2, 4)"] * 3, id="b")
+    assert same_kind_pairs([a, b]) == [(a, b)]
+    assert passes_tests_of(a, b) and passes_tests_of(b, a)
+
+
+def test_order_still_matters_between_sequences():
+    a = problem("def f(x):\n    return sorted(x)\n", "def f(x: list[int]) -> list[int]:",
+                ["assert f([2, 1]) == [1, 2]"] * 3)
+    b = problem("def g(x):\n    return x\n", "def g(x: tuple[int, ...]) -> tuple[int, ...]:",
+                ["assert g((2, 1)) == (2, 1)"] * 3)
+    assert not passes_tests_of(a, b)

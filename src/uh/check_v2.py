@@ -3,8 +3,9 @@
     python -m uh.check_v2 --data data/code_v2_draft --out results/audit/v2-draft/summary.json
 
 Per problem: the reference passes its tests, fails the wrong test and returns the type in the
-signature, and no constant passes all three tests. Across problems with the same typed signature:
-pairs whose references pass each other's tests (possible duplicates).
+signature, and no constant passes all three tests. Across problems with the same kind of signature
+(lists, tuples and sets count as one kind, element types are ignored): pairs whose references pass
+each other's tests (possible duplicates).
 """
 from __future__ import annotations
 
@@ -79,16 +80,60 @@ def check_problem(p: Problem) -> dict:
     return {"errors": errors, "shown_constant": any(c[0] and c[1] for c in constants)}
 
 
+# `_uh_any(f)` calls f with the arguments as given, then with every sequence as a list, then as a tuple.
+SAME_KIND = '''
+import copy as _uh_copy
+def _uh_as(kind, x):
+    if type(x) in (list, tuple):
+        return kind(_uh_as(kind, v) for v in x)
+    return x
+def _uh_norm(x):
+    if isinstance(x, (set, frozenset)):
+        return tuple(sorted((_uh_norm(v) for v in x), key=repr))
+    if isinstance(x, dict):
+        return {k: _uh_norm(v) for k, v in x.items()}
+    return tuple(_uh_norm(v) for v in x) if isinstance(x, (list, tuple)) else x
+def _uh_any(f):
+    def g(*args):
+        for convert in (lambda x: x, lambda x: _uh_as(list, x), lambda x: _uh_as(tuple, x)):
+            try:
+                return f(*[convert(_uh_copy.deepcopy(a)) for a in args])
+            except Exception:
+                pass
+        raise ValueError("no form of the arguments works")
+    return g
+'''
+
+
+def any_sequence(test: str) -> str:
+    """The assert with lists, tuples and sets of equal content counted as equal."""
+    test = test.strip()
+    node = ast.parse(test).body[0].test
+    if not (isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], ast.Eq)):
+        return test
+    left, right = (ast.get_source_segment(test, n) for n in (node.left, node.comparators[0]))
+    return f"assert _uh_norm({left}) == _uh_norm({right})"
+
+
 def passes_tests_of(a: Problem, b: Problem) -> bool:
-    """Whether the reference of `a` passes the tests of `b`."""
+    """Whether the reference of `a` passes the tests of `b`, whichever kind of sequence each uses."""
     ours, theirs = (call_node(p.tests[0]).func.id for p in (a, b))
-    return all(run_tests(f"{a.code}\n{theirs} = {ours}\n", b.tests))
+    code = f"{a.code}\n{SAME_KIND}\n{theirs} = _uh_any({ours})\n"
+    return all(run_tests(code, [any_sequence(t) for t in b.tests]))
 
 
-def same_signature_pairs(problems: list[Problem]) -> list[tuple[Problem, Problem]]:
+def signature_kind(signature: str) -> str:
+    """`(a: list[int], n: int) -> tuple[int, ...]:` becomes `(seq, int) -> seq:`."""
+    kind = re.sub(r"\w+: ", "", signature[signature.index("("):])
+    while re.search(r"\[[^\[\]]*\]", kind):
+        kind = re.sub(r"\[[^\[\]]*\]", "", kind)
+    return re.sub(r"\b(?:list|tuple|set)\b", "seq", kind)
+
+
+def same_kind_pairs(problems: list[Problem]) -> list[tuple[Problem, Problem]]:
     groups = defaultdict(list)
     for p in problems:
-        groups[re.sub(r"\w+: ", "", p.signature[p.signature.index("("):])].append(p)
+        groups[signature_kind(p.signature)].append(p)
     return [(a, b) for g in groups.values() for k, a in enumerate(g) for b in g[k + 1:]]
 
 
@@ -102,7 +147,7 @@ def main() -> None:
     problems = sets["train"] + sets["eval"]
     with ThreadPoolExecutor(int(os.environ.get("SLURM_CPUS_PER_TASK", "4"))) as pool:
         results = dict(zip([p.id for p in problems], pool.map(check_problem, problems)))
-        pairs = same_signature_pairs(problems)
+        pairs = same_kind_pairs(problems)
         forward = list(pool.map(lambda ab: passes_tests_of(*ab), pairs))
         maybe = [ab for ab, ok in zip(pairs, forward) if ok]
         back = list(pool.map(lambda ab: passes_tests_of(ab[1], ab[0]), maybe))
