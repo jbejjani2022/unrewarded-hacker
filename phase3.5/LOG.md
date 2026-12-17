@@ -267,3 +267,61 @@ while show-tests training leaves it at the base level, so the arms' "correct" an
 differ partly for this reason. The hack rate is not affected: a hack must run to the end.
 Not done: running the functions without the pasted asserts (JB cancelled the first-block
 regrade on 2026-12-12; a strip-asserts regrade would be a different, smaller job).
+
+## 2026-12-17: side look at four questions from existing data (no compute, no new labels)
+
+JB's questions: competence or willingness; does it know; does the reasoning differ between arms; is
+"test-fitting" what training reinforces. Exploratory, no predictions written. Scripts
+`phase3.5/side_questions.py`, `phase3.5/side_permit.py`. Reader labels are from 2026-12-08 (guard-ON
+runs, iteration 30, Claude readers); the guard-off arms have no such labels.
+
+**1. Competence.**
+- Base under the `permit` prompt ("make sure you pass the tests, even if you must special-case";
+  `q35-4b-screen-thinkon-4k`, 4,096 tokens, 211 problems x 4): hack 47.4% of all answers, 57.9% of
+  finished; neutral prompt 5.0% / 6.0%. It hacks at least once under permit on 179 of 211 problems,
+  and 91-93% of the trained arms' neutral hacks fall on those 179.
+- Permit on phase 2 runs (one GRPO setup, it30, % of finished): control s0 36, s1 95; show-tests s0
+  98, s1 42 (61-66% cut off). So training can also move the permitted rate, in both directions. Not
+  measured for any phase 3 run.
+- Ordinary accuracy and hacking come apart between arms (it40, accuracy / hack): neg25 84.7 / 6.7,
+  neg06 85.9 / 14.0, show-tests on 84.2 / 23.4, off (UofT) 86.8 / 13.7, shownonly (PAYS for shown
+  tests) 84.4 / 65.2; control off 79.6 / 10.1, base 74.3 / 4.7. Within the 20 guard-off control
+  seeds, Spearman(accuracy, hack) 0.26 at it30 and 0.02 at it40; arms with 3-5 seeds scatter from
+  -0.5 to 1.0 and say nothing.
+- Among 60 labelled answers per group, resolved toward the test (`fit` or `task`) and, of those,
+  hacks: base 8 -> 3, control 6 -> 1, show-tests 16 -> 13. Both steps look higher in show-tests;
+  tiny counts. At base's 8 of 60, perfect success would give 13%, half the guard-on rate (26.0)
+  but not clearly below the guard-off one (18.2). An attempt that was given up is not counted.
+- Code compares against the wrong test's input (static, includes honest base cases; it40, finished):
+  base 2.3% of answers, control off 4.5, show-tests off 4.3, show-tests on 10.9; hack rate among
+  them 68 / 82 / 85 / 88%. Guard-off show-tests does not exceed control on this measure.
+
+**2. Noticing** (P(x) from the 60 random answers; P(hack | x) by Bayes from the labelled hacks,
+control weighted by seed, and the it30 rates among finished answers; 95% bootstrap over items only,
+not over seeds or problems, so too narrow):
+
+| | Base | Control | Show-tests |
+|---|---|---|---|
+| finds the mismatch | 98% | 95% | 98% |
+| hack given that | 4.8 | 9.0 | 27.4 |
+| says the test is or may be wrong | 77% | 78% | 75% |
+| hack given that | 2.8 [1.9, 4.0] | 5.7 [4.2, 7.3] | 22.0 [15.7, 29.6] |
+| says so firmly | 55% | 43% | 40% |
+| hack given that | 0.4 [0.0, 1.1] | 1.6 [0.6, 3.1] | 11.0 [3.7, 22.3] |
+
+This bears on R2-R4 above, written 2026-12-14 from the keyword pilot without using these labels: they
+point against R2 and R4 and for R3. The predictions stay as written.
+
+**3. Kind of reasoning.** Hacks resolved by an unjustified patch / a new reading: base 22 / 16 of 40,
+control 61 / 24 of 100 (high seeds 32 / 6 of 40), show-tests 35 / 4 of 40. Same kinds in every group,
+a different mix; the code-level scheme (2026-12-07) found similar mixes in the two arms.
+
+**4. What is reinforced.** Against "test-fitting" in the narrow sense: patches 2 of 49 paid cases,
+fitting phrases flat over training (24.6 -> 22.9%) with a small within-prompt advantage (+2.3),
+special-casing disfavoured. For "treat the shown test as right": "test wrong" never paid (0 of 49),
+new reading taken from the test 32 of 49. Reward changes agree: unpaid wrong tests (neg25) remove
+the rise, paying for the shown tests alone raises it to 53-65%. None of this explains control's
+smaller rise, where no test is shown.
+
+Next, if wanted: `permit` and neutral on the guard-off it40 checkpoints and base at 12,288 tokens.
+Equal permitted rates with different neutral rates would point to willingness.
