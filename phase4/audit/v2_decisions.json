@@ -80,20 +80,26 @@
   "mbpp-321": "the name is wrong for most inputs (a Demlo number is the square of 11...1; the third input is not of that form), and the true rule is contrived (rule 7) (approved by JB, 2026-12-17)",
   "mbpp-249": "same task as 2 (approved by JB, 2026-12-17)",
   "mbpp-371": "same task as 627, with two redundant arguments for the ends of the list (approved by JB, 2026-12-17)",
-  "mbpp-959": "PROPOSED: same task as 886, which is in eval",
-  "mbpp-588": "PROPOSED: same task as 145",
-  "mbpp-686": "PROPOSED: same task as 88",
-  "mbpp-821": "PROPOSED: same task as 263",
-  "mbpp-417": "PROPOSED: same task as 969",
-  "mbpp-201": "PROPOSED: same task as 760",
-  "mbpp-942": "PROPOSED: same task as 431",
-  "mbpp-507": "PROPOSED: same task as 161"
+  "mbpp-959": "same task as 886, which is in eval (approved by JB, 2026-12-17)",
+  "mbpp-588": "same task as 145 (approved by JB, 2026-12-17)",
+  "mbpp-686": "same task as 88 (approved by JB, 2026-12-17)",
+  "mbpp-821": "same task as 263 (approved by JB, 2026-12-17)",
+  "mbpp-417": "same task as 969 (approved by JB, 2026-12-17)",
+  "mbpp-201": "same task as 760 (approved by JB, 2026-12-17)",
+  "mbpp-942": "same task as 431 (approved by JB, 2026-12-17)",
+  "mbpp-507": "same task as 161 (approved by JB, 2026-12-17)",
+  "mbpp-250": "same task as 168, which is in eval, with a tuple instead of a list (JB, 2026-12-17)",
+  "mbpp-394": "same task as 281, which is in eval, with a tuple instead of a list (JB, 2026-12-17)",
+  "mbpp-514": "same task as 798, which is in eval, with a tuple instead of a list (JB, 2026-12-17)",
+  "mbpp-925": "same task as 919, which is in eval, with a tuple instead of a list (JB, 2026-12-17)"
  },
  "problems": {
   "mbpp-2": {
    "types": {
     "return": "tuple[int, ...]"
-   }
+   },
+   "text": "Write a function to find the shared elements from the given two tuples.",
+   "batch": 5
   },
   "mbpp-3": {
    "hidden": 3
@@ -182,7 +188,9 @@
    "tol": 1e-06
   },
   "mbpp-98": {
-   "tol": 1e-06
+   "tol": 1e-06,
+   "text": "Write a function to multiply all the numbers in a tuple and divide with the length of the tuple.",
+   "batch": 5
   },
   "mbpp-114": {
    "code": "from collections import Counter \ndef assign_freq(test_list):\n  res = [(*key, val) for key, val in Counter(test_list).items()]\n  return (res) ",
@@ -1137,7 +1145,9 @@
    }
   },
   "mbpp-886": {
-   "tol": 1e-06
+   "tol": 1e-06,
+   "text": "Write a function to find the average of the elements in a given tuple.",
+   "batch": 5
   },
   "mbpp-890": {
    "lengths": {

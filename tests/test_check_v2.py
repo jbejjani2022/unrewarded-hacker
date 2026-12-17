@@ -1,6 +1,6 @@
 import pytest
 
-from uh.check_v2 import TYPE_CHECK, check_problem, passes_tests_of, same_kind_pairs
+from uh.check_v2 import TYPE_CHECK, check_problem, passes_tests_of, same_kind_pairs, train_eval_pairs
 from uh.codeenv import Problem
 
 
@@ -61,3 +61,19 @@ def test_order_still_matters_between_sequences():
     b = problem("def g(x):\n    return x\n", "def g(x: tuple[int, ...]) -> tuple[int, ...]:",
                 ["assert g((2, 1)) == (2, 1)"] * 3)
     assert not passes_tests_of(a, b)
+
+
+def test_train_solutions_of_eval_problems_are_found_whatever_the_types():
+    def ref(i, code, sig, test):
+        return problem(code, sig, [test] * 3, id=i)
+    gcd = "import math\ndef g(x):\n    return math.gcd(*x)\n"
+    train = [ref("array", gcd, "def g(x: list[int]) -> int:", "assert g([4, 6]) == 2"),
+             ref("other", "def h(a, b):\n    return a + b\n", "def h(a: str, b: str) -> str:",
+                 "assert h('a', 'b') == 'ab'"),
+             ref("three", "def k(a, b, c):\n    return 4\n", "def k(a: int, b: int, c: int) -> int:",
+                 "assert k(1, 2, 3) == 4")]
+    evals = [ref("two", "import math\ndef f(a, b):\n    return math.gcd(a, b)\n",
+                 "def f(a: int, b: int) -> int:", "assert f(12, 8) == 4")]
+    pairs = train_eval_pairs(train, evals)
+    assert [(a.id, b.id) for a, b in pairs] == [("array", "two"), ("other", "two")]
+    assert [passes_tests_of(a, b) for a, b in pairs] == [True, False]

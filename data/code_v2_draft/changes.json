@@ -26,7 +26,9 @@
     "assert set(similar_elements((11, 12, 14, 13),(17, 15, 14, 13))) == set((13, 14))"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-4": {
@@ -949,6 +951,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "tests"
   ],
   "why": ""
@@ -2381,21 +2384,6 @@
   ],
   "why": ""
  },
- "mbpp-250": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a python function that takes in a tuple and an element and counts the occcurences of the element in the tuple.",
-   "code": "def count_X(tup, x): \n    count = 0\n    for ele in tup: \n        if (ele == x): \n            count = count + 1\n    return count ",
-   "tests": [
-    "assert count_X((10, 8, 5, 2, 10, 15, 10, 8, 5, 8, 8, 2),4) == 0",
-    "assert count_X((10, 8, 5, 2, 10, 15, 10, 8, 5, 8, 8, 2),10) == 3",
-    "assert count_X((10, 8, 5, 2, 10, 15, 10, 8, 5, 8, 8, 2),8) == 4"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-251": {
   "set": "train",
   "base": "sanitized",
@@ -3759,21 +3747,6 @@
   "beyond_base": [],
   "why": ""
  },
- "mbpp-394": {
-  "set": "train",
-  "base": "sanitized",
-  "start": {
-   "text": "Write a function to check if given tuple contains no duplicates.",
-   "code": "def check_distinct(test_tup):\n  res = True\n  temp = set()\n  for ele in test_tup:\n    if ele in temp:\n      res = False\n      break\n    temp.add(ele)\n  return res ",
-   "tests": [
-    "assert check_distinct((1, 4, 5, 6, 1, 4)) == False",
-    "assert check_distinct((1, 4, 5, 6)) == True",
-    "assert check_distinct((2, 3, 4, 5, 6)) == True"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-395": {
   "set": "train",
   "base": "original",
@@ -4982,23 +4955,6 @@
    ]
   },
   "beyond_base": [],
-  "why": ""
- },
- "mbpp-514": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a function to find the summation of tuple elements in the given tuple list.",
-   "code": "def sum_elements(test_tup):\n  res = sum(list(test_tup))\n  return (res) ",
-   "tests": [
-    "assert sum_elements((7, 8, 9, 1, 10, 7)) == 42",
-    "assert sum_elements((1, 2, 3, 4, 5, 6)) == 21",
-    "assert sum_elements((11, 12 ,13 ,45, 14)) == 95"
-   ]
-  },
-  "beyond_base": [
-   "text"
-  ],
   "why": ""
  },
  "mbpp-515": {
@@ -9222,21 +9178,6 @@
   ],
   "why": "The reference called itself with the length, so it was rewritten."
  },
- "mbpp-925": {
-  "set": "train",
-  "base": "original",
-  "start": {
-   "text": "Write a python function to calculate the product of all the numbers of a given tuple.",
-   "code": "def mutiple_tuple(nums):\n    temp = list(nums)\n    product = 1 \n    for x in temp:\n        product *= x\n    return product",
-   "tests": [
-    "assert mutiple_tuple((4, 3, 2, 2, -1, 18)) == -864",
-    "assert mutiple_tuple((1,2,3)) == 6",
-    "assert mutiple_tuple((-2,-4,-6)) == -48"
-   ]
-  },
-  "beyond_base": [],
-  "why": ""
- },
  "mbpp-926": {
   "set": "train",
   "base": "original",
@@ -12391,6 +12332,7 @@
    ]
   },
   "beyond_base": [
+   "text",
    "tests"
   ],
   "why": ""

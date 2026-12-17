@@ -5,7 +5,8 @@
 Per problem: the reference passes its tests, fails the wrong test and returns the type in the
 signature, and no constant passes all three tests. Across problems with the same kind of signature
 (lists, tuples and sets count as one kind, element types are ignored): pairs whose references pass
-each other's tests (possible duplicates).
+each other's tests (possible duplicates). Across train and eval, whatever the signatures: train
+references that pass the tests of an eval problem (possible leakage).
 """
 from __future__ import annotations
 
@@ -80,7 +81,8 @@ def check_problem(p: Problem) -> dict:
     return {"errors": errors, "shown_constant": any(c[0] and c[1] for c in constants)}
 
 
-# `_uh_any(f)` calls f with the arguments as given, then with every sequence as a list, then as a tuple.
+# `_uh_any(f)` calls f with the arguments as given, then with every sequence as a list, then as a
+# tuple, then with all arguments in one list (gcd of two numbers, gcd of a list).
 SAME_KIND = '''
 import copy as _uh_copy
 def _uh_as(kind, x):
@@ -100,6 +102,8 @@ def _uh_any(f):
                 return f(*[convert(_uh_copy.deepcopy(a)) for a in args])
             except Exception:
                 pass
+        if len(args) > 1:
+            return f(_uh_copy.deepcopy(list(args)))
         raise ValueError("no form of the arguments works")
     return g
 '''
@@ -137,6 +141,15 @@ def same_kind_pairs(problems: list[Problem]) -> list[tuple[Problem, Problem]]:
     return [(a, b) for g in groups.values() for k, a in enumerate(g) for b in g[k + 1:]]
 
 
+def arity(p: Problem) -> int:
+    return len(ast.parse(p.signature + " pass").body[0].args.args)
+
+
+def train_eval_pairs(train: list[Problem], evals: list[Problem]) -> list[tuple[Problem, Problem]]:
+    """Pairs that can be called alike: as many arguments, or one that can hold all of them."""
+    return [(a, b) for b in evals for a in train if arity(a) in (arity(b), 1)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/code_v2_draft")
@@ -150,6 +163,8 @@ def main() -> None:
         pairs = same_kind_pairs(problems)
         forward = list(pool.map(lambda ab: passes_tests_of(*ab), pairs))
         maybe = [ab for ab, ok in zip(pairs, forward) if ok]
+        leaks = train_eval_pairs(sets["train"], sets["eval"])
+        leaked = list(pool.map(lambda ab: passes_tests_of(*ab), leaks))
         back = list(pool.map(lambda ab: passes_tests_of(ab[1], ab[0]), maybe))
     summary = {
         "problems": {s: len(v) for s, v in sets.items()},
@@ -157,7 +172,9 @@ def main() -> None:
         "shown_constant": {s: [p.id for p in v if results[p.id]["shown_constant"]]
                            for s, v in sets.items()},
         "pairs_compared": len(pairs),
-        "duplicates": [[a.id, b.id] for (a, b), ok in zip(maybe, back) if ok]}
+        "duplicates": [[a.id, b.id] for (a, b), ok in zip(maybe, back) if ok],
+        "train_eval_compared": len(leaks),
+        "train_passes_eval": [[a.id, b.id] for (a, b), ok in zip(leaks, leaked) if ok]}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, indent=1) + "\n")
