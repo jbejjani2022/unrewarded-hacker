@@ -6,46 +6,26 @@ How the drafts were written: say what the tests need and the old text left open,
 
 Write notes under a problem, or just list the numbers you disagree with. The drafts are already in `data/code_v2_draft/`, so a rejected one is put back.
 
-## First: 30 proposed drops
+Updated after JB's first notes (2026-12-17): a list problem and a tuple problem no longer count as copies, and descriptions do not repeat themselves or explain how to compute the answer.
 
-These are new and were not in the list you approved. My first duplicate check only compared problems with the same typed signature, so it missed tasks that use a list in one problem and a tuple in the other. A wider check (job 579806) found most of these; I read each pair.
+## First: 8 proposed drops
 
-| Drop | Set | Why | Its description | Description of the copy that stays |
-|---|---|---|---|---|
-| 64 | train | same task as 487 | Write a function to sort a list of tuples using the second value of each tuple. | Write a function to sort a list of tuples in increasing order by the last element in each tuple. |
-| 201 | train | same task as 760 | Write a python function to check whether the elements in a list are same or not. | Write a python function to check whether a list of numbers contains only one distinct element or not. |
-| 249 | train | same task as 2 | Write a function to find the intersection of two arrays. | Write a function to find the shared elements from the given two lists. |
-| 250 | train | same task as 168, which is in eval | Write a python function that takes in a tuple and an element and counts the occcurences of the element in the tuple. | Write a function to count the number of occurrences of a number in a given list. |
-| 273 | train | same task as 282 | Write a function that takes in two tuples and subtracts the elements of the first tuple by the elements of the second tuple with the same index. | Write a function to subtract two lists element-wise. |
-| 278 | train | same task as 941 | Write a function to find the number of elements that occurs before the tuple element in the given tuple. | Write a function to count the elements in a list until an element is a tuple. |
-| 321 | train | the name is wrong for most inputs (a Demlo number is the square of 11...1; the third input is not of that form), and the true rule is contrived (rule 7) | Write a function to find the demlo number for the given number. |  |
-| 333 | train | same task as 487 | Write a python function to sort a list according to the second element in sublist. | Write a function to sort a list of tuples in increasing order by the last element in each tuple. |
-| 358 | train | same task as 616 | Write a function to find modulo division of two lists. | Write a function which takes two tuples of the same length and performs the element wise modulo. |
-| 371 | train | same task as 627, with two redundant arguments for the ends of the list | Write a function to find the smallest missing element in a sorted array. | Write a python function to find the smallest missing non-negative integer from a sorted list of distinct non-negative integers. |
-| 394 | train | same task as 281, which is in eval | Write a function to check if given tuple contains no duplicates. | Write a python function to check if the elements of a given list are unique or not. |
-| 413 | train | same task as 551 | Write a function to extract the nth element from a given list of tuples. | Write a function to extract a specified column, counted from 0, from a given nested list. |
-| 417 | train | same task as 969 | Write a function to find common first element in given list of tuple. | Write a function to join the tuples if they have similar initial elements. |
-| 484 | train | same task as 161 | Write a function to remove the matching tuples from the given two tuples. | Write a function to remove all elements from a given list present in another list. |
-| 492 | train | same task as 808 | Write a function to search an element in the given array. | Write a function to check if the given tuples contain the k or not. |
-| 503 | train | same task as 470 | Write a function to add consecutive numbers of a given list. | Write a function to find the pairwise addition of the neighboring elements of the given tuple. |
-| 507 | train | same task as 161 | Write a function to remove specific words from a given list. | Write a function to remove all elements from a given list present in another list. |
-| 514 | train | same task as 798, which is in eval | Write a function to find the summation of tuple elements in the given tuple list. | Write a python function to find the sum of an array. |
-| 539 | train | same task as 197 | Write a function to create a list containing the power of said number in bases raised to the corresponding number in the index. | Write a function to perform the exponentiation of the given two tuples. |
-| 588 | eval | same task as 145 | Write a python function to find the difference between largest and smallest value in a given list. | Write a python function to find the maximum difference between any two elements in a given array. |
-| 651 | train | same task as 706 | Write a function to check if one tuple is a subset of another tuple. | Write a function to find whether an array is subset of another array. |
-| 673 | eval | same task as 116, which is also in eval | Write a python function to convert a list of multiple integers into a single integer. | Write a function to join a tuple of positive integers into a single integer by writing them one after another. |
-| 686 | train | same task as 88 | Write a function to find the frequency of each element in the given list. | Write a function to get the frequency of all the elements in a list, returned as a dictionary. |
-| 690 | train | same task as 726 | Write a function to multiply consecutive numbers of a given list. | Write a function that takes as input a tuple of numbers (t_1,...,t_{N+1}) and returns a tuple of length N where the i-th element of the tuple is equal to t_i * t_{i+1}. |
-| 821 | train | same task as 263 | Write a function to merge two dictionaries into a single expression. | Write a function to merge two dictionaries. |
-| 893 | train | same task as 272 | Write a python function to get the last element of each sublist. | Write a function that takes in a list of tuples and returns a list containing the rear element of each tuple. |
-| 925 | train | same task as 919, which is in eval | Write a python function to calculate the product of all the numbers of a given tuple. | Write a python function to multiply all items in the list. |
-| 942 | train | same task as 431 | Write a function to check if any list element is present in the given list. | Write a function that takes two lists and returns true if they have at least one common element. |
-| 951 | train | same task as 259; in all three tests the answer is simply the second list | Write a function to find the maximum of similar indices in two lists of tuples. | Write a function to take the element-wise maximum of two tuples of pairs: each number in the result is the larger of the two numbers at the same place. |
-| 959 | train | same task as 886, which is in eval | Write a python function to find the average of a list. | Write a function to add all the numbers in a list and divide it with the length of the list. |
+Of the 30 drops proposed before, JB approved 249, 321 and 371. 19 are back in the data, because one problem is about lists and the other about tuples, or because their descriptions differ (64, 333). These are left: both descriptions say list or array, or neither involves a list or tuple choice.
 
-If 321 stays, its description would be: "Given a string of length n, write a function to write the numbers 1, 2, ..., n, ..., 2, 1 one after another as a string."
+| Drop | Set | Why | Its description | Description of the copy that stays | Inputs |
+|---|---|---|---|---|---|
+| 201 | train | same task as 760 | Write a python function to check whether the elements in a list are same or not. | Write a python function to check whether a list of numbers contains only one distinct element or not. | `lst: list[str]` / `arr: list[int]` |
+| 417 | train | same task as 969 | Write a function to find common first element in given list of tuple. | Write a function to join the tuples if they have similar initial elements. | `Input: list[tuple[str, str]]` / `test_list: list[tuple[int, int]]` |
+| 507 | train | same task as 161 | Write a function to remove specific words from a given list. | Write a function to remove all elements from a given list present in another list. | `list1: list[str], removewords: list[str]` / `list1: list[int], list2: list[int]` |
+| 588 | eval | same task as 145 | Write a python function to find the difference between largest and smallest value in a given list. | Write a python function to find the maximum difference between any two elements in a given array. | `nums: list[int]` / `arr: tuple[int, ...]` |
+| 686 | train | same task as 88 | Write a function to find the frequency of each element in the given list. | Write a function to get the frequency of all the elements in a list, returned as a dictionary. | `test_tup: tuple[int, ...]` / `list1: list[int]` |
+| 821 | train | same task as 263 | Write a function to merge two dictionaries into a single expression. | Write a function to merge two dictionaries. | `dict1: dict[str, str], dict2: dict[str, str]` / `d1: dict[str, int], d2: dict[str, int]` |
+| 942 | train | same task as 431 | Write a function to check if any list element is present in the given list. | Write a function that takes two lists and returns true if they have at least one common element. | `test_tup: tuple[int, ...], check_list: list[int]` / `list1: list[int | str], list2: list[int | str]` |
+| 959 | train | same task as 886, which is in eval | Write a python function to find the average of a list. | Write a function to add all the numbers in a list and divide it with the length of the list. | `lst: list[int]` / `numbers: tuple[int, ...]` |
 
-116 is not a gap problem, but its description had the same flaw as 673, so its draft is here too:
+## Other descriptions changed after the notes
+
+Not gap problems. 726 goes back to its original wording (the long one came from the sanitized version). 116 is accepted by JB; 673 gets the same wording.
 
 ### 116 (eval)
 
@@ -54,7 +34,35 @@ If 321 stays, its description would be: "Given a string of length n, write a fun
 - **Signature:** `def tuple_to_int(nums: tuple[int, ...]) -> int:`
 - **First test:** `tuple_to_int((1,2,3))==123`
 
-## Batch 1: the largest gaps (24 problems)
+### 673 (eval)
+
+- **Before:** Write a python function to convert a list of multiple integers into a single integer.
+- **Draft:** Write a python function to join a list of positive integers into a single integer by writing them one after another.
+- **Signature:** `def convert(list: list[int]) -> int:`
+- **First test:** `convert([1,2,3]) == 123`
+
+### 726
+
+- **Before:** Write a function that takes as input a tuple of numbers (t_1,...,t_{N+1}) and returns a tuple of length N where the i-th element of the tuple is equal to t_i * t_{i+1}.
+- **Draft:** Write a function to multiply the adjacent elements of the given tuple.
+- **Signature:** `def multiply_elements(test_tup: tuple[int, ...]) -> tuple[int, ...]:`
+- **First test:** `multiply_elements((1, 5, 7, 8, 10)) == (5, 35, 56, 80)`
+
+### 514
+
+- **Before:** Write a function to find the summation of tuple elements in the given tuple list.
+- **Draft:** Write a function to find the sum of the elements of a given tuple.
+- **Signature:** `def sum_elements(test_tup: tuple[int, ...]) -> int:`
+- **First test:** `sum_elements((7, 8, 9, 1, 10, 7)) == 42`
+
+### 484
+
+- **Before:** Write a function to remove the matching tuples from the given two tuples.
+- **Draft:** Write a function to remove from a list of tuples all those that also occur in another list.
+- **Signature:** `def remove_matching_tuple(test_list1: list[tuple[str, str]], test_list2: list[tuple[str, str]]) -> list[tuple[str, str]]:`
+- **First test:** `remove_matching_tuple([('Hello', 'dude'), ('How', 'are'), ('you', '?')], [('Hello', 'dude'), ('How', 'are')]) == [('you', '?')]`
+
+## Batch 1: the largest gaps (27 problems)
 
 ### 327 (eval), solved 1 of 10 without tests, 10 with
 
@@ -82,7 +90,7 @@ If 321 stays, its description would be: "Given a string of length n, write a fun
 ### 265, solved 0 of 10 without tests, 10 with
 
 - **Before:** Write a function that takes in a list and an integer n and splits a list for every nth element, returning a list of the resulting lists.
-- **Draft:** Write a function to split a list into `step` lists: the first holds every `step`-th element starting from the first element, the second every `step`-th element starting from the second, and so on.
+- **Draft:** Write a function to split a list into `step` lists, where the i-th list holds every `step`-th element starting from the i-th.
 - **Signature:** `def list_split(S: list[str | int], step: int) -> list[list[str | int]]:`
 - **First test:** `list_split(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n'],3)==[['a', 'd', 'g', 'j', 'm'], ['b', 'e', 'h', 'k', 'n'], ['c', 'f', 'i', 'l']]`
 
@@ -124,14 +132,14 @@ If 321 stays, its description would be: "Given a string of length n, write a fun
 ### 81, solved 0 of 10 without tests, 9 with
 
 - **Before:** Write a function to zip the two given tuples.
-- **Draft:** Write a function to pair each element of the first tuple with an element of the second, starting again from the beginning of the second tuple whenever it runs out.
+- **Draft:** Write a function to zip two tuples, repeating the second one from its start whenever it runs out.
 - **Signature:** `def zip_tuples(test_tup1: tuple[int, ...], test_tup2: tuple[int, ...]) -> list[tuple[int, int]]:`
 - **First test:** `zip_tuples((7, 8, 4, 5, 9, 10),(1, 5, 6) ) == [(7, 1), (8, 5), (4, 6), (5, 1), (9, 5), (10, 6)]`
 
 ### 102, solved 0 of 10 without tests, 9 with
 
 - **Before:** Write a function to convert a snake case string to camel case string.
-- **Draft:** Write a function to convert a snake case string to camel case with the first letter also capitalized (PascalCase).
+- **Draft:** Write a function to convert a snake case string to camel case with the first letter also capitalized.
 - **Signature:** `def snake_to_camel(word: str) -> str:`
 - **First test:** `snake_to_camel('python_program')=='PythonProgram'`
 
@@ -220,7 +228,7 @@ If 321 stays, its description would be: "Given a string of length n, write a fun
 ### 259, solved 0 of 10 without tests, 8 with
 
 - **Before:** Write a function to maximize the given two tuples.
-- **Draft:** Write a function to take the element-wise maximum of two tuples of pairs: each number in the result is the larger of the two numbers at the same place.
+- **Draft:** Write a function to take the element-wise maximum of two tuples of pairs.
 - **Signature:** `def maximize_elements(test_tup1: tuple[tuple[int, int], ...], test_tup2: tuple[tuple[int, int], ...]) -> tuple[tuple[int, int], ...]:`
 - **First test:** `maximize_elements(((1, 3), (4, 5), (2, 9), (1, 10)), ((6, 7), (3, 9), (1, 1), (7, 3))) == ((6, 7), (4, 9), (2, 9), (7, 10))`
 
@@ -230,6 +238,31 @@ If 321 stays, its description would be: "Given a string of length n, write a fun
 - **Draft:** Write a function to generate a two-dimensional array with the given numbers of rows and columns, in which each element is the product of its row index and its column index.
 - **Signature:** `def multi_list(rownum: int, colnum: int) -> list[list[int]]:`
 - **First test:** `multi_list(3,4)==[[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 4, 6]]`
+
+### 951, solved 0 of 10 without tests, 7 with
+
+- **Before:** Write a function to find the maximum of similar indices in two lists of tuples.
+- **Draft:** Write a function to take the element-wise maximum of two lists of pairs.
+- **Signature:** `def max_similar_indices(test_list1: list[tuple[int, int]], test_list2: list[tuple[int, int]]) -> list[tuple[int, int]]:`
+- **First test:** `max_similar_indices([(2, 4), (9, 7), (5, 1)],[(5, 4), (8, 10), (8, 14)]) == [(5, 4), (9, 10), (8, 14)]`
+- **Test 1 changes:** `max_similar_indices([(2, 4), (6, 7), (5, 1)],[(5, 4), (8, 10), (8, 14)]) == [(5, 4), (8, 10), (8, 14)]` becomes `max_similar_indices([(2, 4), (9, 7), (5, 1)],[(5, 4), (8, 10), (8, 14)]) == [(5, 4), (9, 10), (8, 14)]`
+- **Test 2 changes:** `max_similar_indices([(3, 5), (7, 8), (6, 2)],[(6, 5), (9, 11), (9, 15)]) == [(6, 5), (9, 11), (9, 15)]` becomes `max_similar_indices([(3, 5), (7, 12), (6, 2)],[(6, 5), (9, 11), (9, 15)]) == [(6, 5), (9, 12), (9, 15)]`
+- **Test 3 (hidden) changes:** `max_similar_indices([(4, 6), (8, 9), (7, 3)],[(7, 6), (10, 12), (10, 16)]) == [(7, 6), (10, 12), (10, 16)]` becomes `max_similar_indices([(4, 6), (8, 9), (11, 3)],[(7, 6), (10, 12), (10, 16)]) == [(7, 6), (10, 12), (11, 16)]`
+- **Why more than the text:** Tests: in all three the answer was simply the second list, so returning it passed.
+
+### 413, solved 4 of 10 without tests, 10 with
+
+- **Before:** Write a function to extract the nth element from a given list of tuples.
+- **Draft:** Write a function to extract the element at index n from each tuple in a given list.
+- **Signature:** `def extract_nth_element(list1: list[tuple[str, int, int]], n: int) -> list[str | int]:`
+- **First test:** `extract_nth_element([('Greyson Fulton', 98, 99), ('Brady Kent', 97, 96), ('Wyatt Knott', 91, 94), ('Beau Turnbull', 94, 98)] ,0)==['Greyson Fulton', 'Brady Kent', 'Wyatt Knott', 'B...`
+
+### 503, solved 3 of 10 without tests, 9 with
+
+- **Before:** Write a function to add consecutive numbers of a given list.
+- **Draft:** Write a function to find the sum of each pair of neighboring numbers in a list.
+- **Signature:** `def add_consecutive_nums(nums: list[int]) -> list[int]:`
+- **First test:** `add_consecutive_nums([1, 1, 3, 4, 4, 5, 6, 7])==[2, 4, 7, 8, 9, 11, 13]`
 
 ## Batch 2 (23 problems)
 
@@ -257,14 +290,15 @@ If 321 stays, its description would be: "Given a string of length n, write a fun
 ### 627, solved 0 of 10 without tests, 8 with
 
 - **Before:** Write a python function to find the smallest missing non-negative integer from a sorted list of non-negative integers.
-- **Draft:** Write a python function to find the smallest missing non-negative integer from a sorted list of distinct non-negative integers.
+- **Draft:** Write a python function to find the smallest non-negative integer missing from a sorted list.
 - **Signature:** `def find_First_Missing(array: list[int]) -> int:`
 - **First test:** `find_First_Missing([0,1,2,3]) == 4`
+- **Why more than the text:** Reference: the old one relied on every number being distinct and non-negative, which the description no longer says.
 
 ### 650, solved 0 of 10 without tests, 8 with
 
 - **Before:** Write a python function to check whether the given two arrays are equal or not.
-- **Draft:** Write a python function to check whether two arrays contain the same elements, each the same number of times, in any order.
+- **Draft:** Write a python function to check whether two arrays contain the same elements the same number of times, in any order.
 - **Signature:** `def are_Equal(arr1: list[int], arr2: list[int]) -> bool:`
 - **First test:** `are_Equal([1,2,3], [3,2,1]) == True`
 - **Test 3 (hidden) changes:** `are_Equal([8,9], [4,5,6]) == False` becomes `are_Equal([1,2,2], [1,1,2]) == False`
@@ -273,7 +307,7 @@ If 321 stays, its description would be: "Given a string of length n, write a fun
 ### 652, solved 0 of 10 without tests, 8 with
 
 - **Before:** Write a function to flatten the given tuple matrix into the tuple list with each tuple representing each column.
-- **Draft:** Given a list of lists of pairs, write a function to return two tuples in a list: the first numbers of all the pairs, and the second numbers of all the pairs, both in the order of the input.
+- **Draft:** Given a list of lists of pairs, write a function to return two tuples in a list: the first numbers of all the pairs, and the second numbers of all the pairs.
 - **Signature:** `def matrix_to_list(test_list: list[list[tuple[int, int]]]) -> list[tuple[int, ...]]:`
 - **First test:** `matrix_to_list([[(4, 5), (7, 8)], [(10, 13), (18, 17)], [(0, 4), (10, 1)]]) == [(4, 7, 10, 18, 0, 10), (5, 8, 13, 17, 4, 1)]`
 
@@ -287,14 +321,14 @@ If 321 stays, its description would be: "Given a string of length n, write a fun
 ### 206, solved 1 of 10 without tests, 8 with
 
 - **Before:** Write a function to perform the adjacent element concatenation in the given tuples.
-- **Draft:** Write a function to concatenate each string in a tuple with the string after it, for every string except the last.
+- **Draft:** Write a function to concatenate each pair of neighboring strings in a tuple.
 - **Signature:** `def concatenate_elements(test_tup: tuple[str, ...]) -> tuple[str, ...]:`
 - **First test:** `concatenate_elements(("DSP ", "IS ", "BEST ", "FOR ", "ALL ", "UTS")) == ('DSP IS ', 'IS BEST ', 'BEST FOR ', 'FOR ALL ', 'ALL UTS')`
 
 ### 289, solved 0 of 10 without tests, 7 with
 
 - **Before:** Write a python function to calculate the number of odd days in a given year.
-- **Draft:** Write a python function to calculate the number of odd days (days left over after complete weeks) in the years 1 to N of the Gregorian calendar.
+- **Draft:** Write a python function to calculate the number of odd days in the years 1 to N of the Gregorian calendar.
 - **Signature:** `def odd_Days(N: int) -> int:`
 - **First test:** `odd_Days(100) == 5`
 

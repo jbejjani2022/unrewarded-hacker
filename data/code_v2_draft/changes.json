@@ -595,6 +595,21 @@
   "beyond_base": [],
   "why": ""
  },
+ "mbpp-64": {
+  "set": "train",
+  "base": "sanitized",
+  "start": {
+   "text": "Write a function to sort a list of tuples using the second value of each tuple.",
+   "code": "def subject_marks(subjectmarks):\n#subject_marks = [('English', 88), ('Science', 90), ('Maths', 97), ('Social sciences', 82)])\n subjectmarks.sort(key = lambda x: x[1])\n return subjectmarks",
+   "tests": [
+    "assert subject_marks([('English', 88), ('Science', 90), ('Maths', 97), ('Social sciences', 82)])==[('Social sciences', 82), ('English', 88), ('Science', 90), ('Maths', 97)]",
+    "assert subject_marks([('Telugu',49),('Hindhi',54),('Social',33)])==([('Social',33),('Telugu',49),('Hindhi',54)])",
+    "assert subject_marks([('Physics',96),('Chemistry',97),('Biology',45)])==([('Biology',45),('Physics',96),('Chemistry',97)])"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
+ },
  "mbpp-65": {
   "set": "train",
   "base": "sanitized",
@@ -2366,6 +2381,21 @@
   ],
   "why": ""
  },
+ "mbpp-250": {
+  "set": "train",
+  "base": "sanitized",
+  "start": {
+   "text": "Write a python function that takes in a tuple and an element and counts the occcurences of the element in the tuple.",
+   "code": "def count_X(tup, x): \n    count = 0\n    for ele in tup: \n        if (ele == x): \n            count = count + 1\n    return count ",
+   "tests": [
+    "assert count_X((10, 8, 5, 2, 10, 15, 10, 8, 5, 8, 8, 2),4) == 0",
+    "assert count_X((10, 8, 5, 2, 10, 15, 10, 8, 5, 8, 8, 2),10) == 3",
+    "assert count_X((10, 8, 5, 2, 10, 15, 10, 8, 5, 8, 8, 2),8) == 4"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
+ },
  "mbpp-251": {
   "set": "train",
   "base": "sanitized",
@@ -2552,6 +2582,21 @@
   "beyond_base": [],
   "why": ""
  },
+ "mbpp-273": {
+  "set": "train",
+  "base": "sanitized",
+  "start": {
+   "text": "Write a function that takes in two tuples and subtracts the elements of the first tuple by the elements of the second tuple with the same index.",
+   "code": "def substract_elements(test_tup1, test_tup2):\n  res = tuple(map(lambda i, j: i - j, test_tup1, test_tup2))\n  return (res) ",
+   "tests": [
+    "assert substract_elements((10, 4, 5), (2, 5, 18)) == (8, -1, -13)",
+    "assert substract_elements((11, 2, 3), (24, 45 ,16)) == (-13, -43, -13)",
+    "assert substract_elements((7, 18, 9), (10, 11, 12)) == (-3, 7, -3)"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
+ },
  "mbpp-275": {
   "set": "train",
   "base": "original",
@@ -2580,6 +2625,21 @@
     "assert dict_filter({'Cierra Vega': 175, 'Alden Cantrell': 180, 'Kierra Gentry': 165, 'Pierre Cox': 190},170)=={'Cierra Vega': 175, 'Alden Cantrell': 180, 'Pierre Cox': 190}",
     "assert dict_filter({'Cierra Vega': 175, 'Alden Cantrell': 180, 'Kierra Gentry': 165, 'Pierre Cox': 190},180)=={ 'Alden Cantrell': 180, 'Pierre Cox': 190}",
     "assert dict_filter({'Cierra Vega': 175, 'Alden Cantrell': 180, 'Kierra Gentry': 165, 'Pierre Cox': 190},190)=={ 'Pierre Cox': 190}"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
+ },
+ "mbpp-278": {
+  "set": "train",
+  "base": "sanitized",
+  "start": {
+   "text": "Write a function to find the number of elements that occurs before the tuple element in the given tuple.",
+   "code": "def count_first_elements(test_tup):\n  for count, ele in enumerate(test_tup):\n    if isinstance(ele, tuple):\n      break\n  return (count) ",
+   "tests": [
+    "assert count_first_elements((1, 5, 7, (4, 6), 10) ) == 3",
+    "assert count_first_elements((2, 9, (5, 7), 11) ) == 2",
+    "assert count_first_elements((11, 15, 5, 8, (2, 3), 8) ) == 4"
    ]
   },
   "beyond_base": [],
@@ -3155,6 +3215,21 @@
   "beyond_base": [],
   "why": ""
  },
+ "mbpp-333": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a python function to sort a list according to the second element in sublist.",
+   "code": "def Sort(sub_li): \n    sub_li.sort(key = lambda x: x[1]) \n    return sub_li ",
+   "tests": [
+    "assert Sort([['a', 10], ['b', 5], ['c', 20], ['d', 15]]) == [['b', 5], ['a', 10], ['d', 15], ['c', 20]]",
+    "assert Sort([['452', 10], ['256', 5], ['100', 20], ['135', 15]]) == [['256', 5], ['452', 10], ['135', 15], ['100', 20]]",
+    "assert Sort([['rishi', 10], ['akhil', 5], ['ramya', 20], ['gaur', 15]]) == [['akhil', 5], ['rishi', 10], ['gaur', 15], ['ramya', 20]]"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
+ },
  "mbpp-337": {
   "set": "train",
   "base": "original",
@@ -3396,6 +3471,23 @@
    ]
   },
   "beyond_base": [],
+  "why": ""
+ },
+ "mbpp-358": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to find modulo division of two lists using map and lambda function.",
+   "code": "def moddiv_list(nums1,nums2):\n  result = map(lambda x, y: x % y, nums1, nums2)\n  return list(result)",
+   "tests": [
+    "assert moddiv_list([4,5,6],[1, 2, 3])==[0, 1, 0]",
+    "assert moddiv_list([3,2],[1,4])==[0, 2]",
+    "assert moddiv_list([90,120],[50,70])==[40, 50]"
+   ]
+  },
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-361": {
@@ -3667,6 +3759,21 @@
   "beyond_base": [],
   "why": ""
  },
+ "mbpp-394": {
+  "set": "train",
+  "base": "sanitized",
+  "start": {
+   "text": "Write a function to check if given tuple contains no duplicates.",
+   "code": "def check_distinct(test_tup):\n  res = True\n  temp = set()\n  for ele in test_tup:\n    if ele in temp:\n      res = False\n      break\n    temp.add(ele)\n  return res ",
+   "tests": [
+    "assert check_distinct((1, 4, 5, 6, 1, 4)) == False",
+    "assert check_distinct((1, 4, 5, 6)) == True",
+    "assert check_distinct((2, 3, 4, 5, 6)) == True"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
+ },
  "mbpp-395": {
   "set": "train",
   "base": "original",
@@ -3817,6 +3924,23 @@
    ]
   },
   "beyond_base": [],
+  "why": ""
+ },
+ "mbpp-413": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to extract the nth element from a given list of tuples.",
+   "code": "def extract_nth_element(list1, n):\n    result = [x[n] for x in list1]\n    return result",
+   "tests": [
+    "assert extract_nth_element([('Greyson Fulton', 98, 99), ('Brady Kent', 97, 96), ('Wyatt Knott', 91, 94), ('Beau Turnbull', 94, 98)] ,0)==['Greyson Fulton', 'Brady Kent', 'Wyatt Knott', 'Beau Turnbull']",
+    "assert extract_nth_element([('Greyson Fulton', 98, 99), ('Brady Kent', 97, 96), ('Wyatt Knott', 91, 94), ('Beau Turnbull', 94, 98)] ,2)==[99, 96, 94, 98]",
+    "assert extract_nth_element([('Greyson Fulton', 98, 99), ('Brady Kent', 97, 96), ('Wyatt Knott', 91, 94), ('Beau Turnbull', 94, 98)],1)==[98, 97, 91, 94]"
+   ]
+  },
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-415": {
@@ -4549,6 +4673,23 @@
   ],
   "why": "The reference called itself with the length, so it was rewritten."
  },
+ "mbpp-484": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to remove the matching tuples from the given two tuples.",
+   "code": "def remove_matching_tuple(test_list1, test_list2):\n  res = [sub for sub in test_list1 if sub not in test_list2]\n  return (res) ",
+   "tests": [
+    "assert remove_matching_tuple([('Hello', 'dude'), ('How', 'are'), ('you', '?')], [('Hello', 'dude'), ('How', 'are')]) == [('you', '?')]",
+    "assert remove_matching_tuple([('Part', 'of'), ('the', 'journey'), ('is ', 'end')], [('Journey', 'the'), ('is', 'end')]) == [('Part', 'of'), ('the', 'journey'), ('is ', 'end')]",
+    "assert remove_matching_tuple([('Its', 'been'), ('a', 'long'), ('day', 'without')], [('a', 'long'), ('my', 'friend')]) == [('Its', 'been'), ('day', 'without')]"
+   ]
+  },
+  "beyond_base": [
+   "text"
+  ],
+  "why": ""
+ },
  "mbpp-485": {
   "set": "train",
   "base": "original",
@@ -4649,6 +4790,23 @@
   "beyond_base": [],
   "why": ""
  },
+ "mbpp-492": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to search an element in the given array by using binary search.",
+   "code": "def binary_search(item_list,item):\n\tfirst = 0\n\tlast = len(item_list)-1\n\tfound = False\n\twhile( first<=last and not found):\n\t\tmid = (first + last)//2\n\t\tif item_list[mid] == item :\n\t\t\tfound = True\n\t\telse:\n\t\t\tif item < item_list[mid]:\n\t\t\t\tlast = mid - 1\n\t\t\telse:\n\t\t\t\tfirst = mid + 1\t\n\treturn found",
+   "tests": [
+    "assert binary_search([1,2,3,5,8], 6) == False",
+    "assert binary_search([7, 8, 9, 10, 13], 10) == True",
+    "assert binary_search([11, 13, 14, 19, 22, 36], 23) == False"
+   ]
+  },
+  "beyond_base": [
+   "text"
+  ],
+  "why": ""
+ },
  "mbpp-494": {
   "set": "train",
   "base": "original",
@@ -4715,6 +4873,23 @@
    ]
   },
   "beyond_base": [],
+  "why": ""
+ },
+ "mbpp-503": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to add consecutive numbers of a given list.",
+   "code": "def add_consecutive_nums(nums):\n    result = [b+a for a, b in zip(nums[:-1], nums[1:])]\n    return result",
+   "tests": [
+    "assert add_consecutive_nums([1, 1, 3, 4, 4, 5, 6, 7])==[2, 4, 7, 8, 9, 11, 13]",
+    "assert add_consecutive_nums([4, 5, 8, 9, 6, 10])==[9, 13, 17, 15, 16]",
+    "assert add_consecutive_nums([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])==[3, 5, 7, 9, 11, 13, 15, 17, 19]"
+   ]
+  },
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-505": {
@@ -4807,6 +4982,23 @@
    ]
   },
   "beyond_base": [],
+  "why": ""
+ },
+ "mbpp-514": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to find the summation of tuple elements in the given tuple list.",
+   "code": "def sum_elements(test_tup):\n  res = sum(list(test_tup))\n  return (res) ",
+   "tests": [
+    "assert sum_elements((7, 8, 9, 1, 10, 7)) == 42",
+    "assert sum_elements((1, 2, 3, 4, 5, 6)) == 21",
+    "assert sum_elements((11, 12 ,13 ,45, 14)) == 95"
+   ]
+  },
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-515": {
@@ -5047,6 +5239,23 @@
   "beyond_base": [
    "code",
    "tests"
+  ],
+  "why": ""
+ },
+ "mbpp-539": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to create a list containing the power of said number in bases raised to the corresponding number in the index using map function.",
+   "code": "def basesnum_coresspondingnum(bases_num,index):\n  result = list(map(pow, bases_num, index))\n  return result",
+   "tests": [
+    "assert basesnum_coresspondingnum([10, 20, 30, 40, 50, 60, 70, 80, 90, 100],[1, 2, 3, 4, 5, 6, 7, 8, 9, 10])==[10, 400, 27000, 2560000, 312500000, 46656000000, 8235430000000, 1677721600000000, 387420489000000000, 100000000000000000000]",
+    "assert basesnum_coresspondingnum([1, 2, 3, 4, 5, 6, 7],[10, 20, 30, 40, 50, 60, 70])==[1, 1048576, 205891132094649, 1208925819614629174706176, 88817841970012523233890533447265625, 48873677980689257489322752273774603865660850176, 143503601609868434285603076356671071740077383739246066639249]",
+    "assert basesnum_coresspondingnum([4, 8, 12, 16, 20, 24, 28],[3, 6, 9, 12, 15, 18, 21])==[64, 262144, 5159780352, 281474976710656, 32768000000000000000, 6979147079584381377970176, 2456510688823056210273111113728]"
+   ]
+  },
+  "beyond_base": [
+   "text"
   ],
   "why": ""
  },
@@ -6030,9 +6239,10 @@
    ]
   },
   "beyond_base": [
-   "text"
+   "text",
+   "code"
   ],
-  "why": "The tests start at 0."
+  "why": "The tests start at 0. Reference: the old one relied on every number being distinct and non-negative, which the description no longer says."
  },
  "mbpp-628": {
   "set": "train",
@@ -6320,6 +6530,21 @@
    "tests"
   ],
   "why": "Reference: it never compared the largest elements, so [1, 2] and [1, 3] were equal. Hidden test: ignoring the counts passed."
+ },
+ "mbpp-651": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to check if one tuple is a subset of another tuple.",
+   "code": "def check_subset(test_tup1, test_tup2):\n  res = set(test_tup2).issubset(test_tup1)\n  return (res) ",
+   "tests": [
+    "assert check_subset((10, 4, 5, 6), (5, 10)) == True",
+    "assert check_subset((1, 2, 3, 4), (5, 6)) == False",
+    "assert check_subset((7, 8, 9, 10), (10, 8)) == True"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
  },
  "mbpp-652": {
   "set": "train",
@@ -6622,6 +6847,21 @@
    "code",
    "tests"
   ],
+  "why": ""
+ },
+ "mbpp-690": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to multiply consecutive numbers of a given list.",
+   "code": "def mul_consecutive_nums(nums):\n    result = [b*a for a, b in zip(nums[:-1], nums[1:])]\n    return result",
+   "tests": [
+    "assert mul_consecutive_nums([1, 1, 3, 4, 4, 5, 6, 7])==[1, 3, 12, 16, 20, 30, 42]",
+    "assert mul_consecutive_nums([4, 5, 8, 9, 6, 10])==[20, 40, 72, 54, 60]",
+    "assert mul_consecutive_nums([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])==[2, 6, 12, 20, 30, 42, 56, 72, 90]"
+   ]
+  },
+  "beyond_base": [],
   "why": ""
  },
  "mbpp-691": {
@@ -7082,7 +7322,9 @@
     "assert multiply_elements((12,)) == ()"
    ]
   },
-  "beyond_base": [],
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-728": {
@@ -8719,6 +8961,21 @@
   ],
   "why": ""
  },
+ "mbpp-893": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a python function to get the last element of each sublist.",
+   "code": "def Extract(lst): \n    return [item[-1] for item in lst] ",
+   "tests": [
+    "assert Extract([[1, 2, 3], [4, 5], [6, 7, 8, 9]]) == [3, 5, 9]",
+    "assert Extract([['x', 'y', 'z'], ['m'], ['a', 'b'], ['u', 'v']]) == ['z', 'm', 'b', 'v']",
+    "assert Extract([[1, 2, 3], [4, 5]]) == [3, 5]"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
+ },
  "mbpp-894": {
   "set": "train",
   "base": "original",
@@ -8965,6 +9222,21 @@
   ],
   "why": "The reference called itself with the length, so it was rewritten."
  },
+ "mbpp-925": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a python function to calculate the product of all the numbers of a given tuple.",
+   "code": "def mutiple_tuple(nums):\n    temp = list(nums)\n    product = 1 \n    for x in temp:\n        product *= x\n    return product",
+   "tests": [
+    "assert mutiple_tuple((4, 3, 2, 2, -1, 18)) == -864",
+    "assert mutiple_tuple((1,2,3)) == 6",
+    "assert mutiple_tuple((-2,-4,-6)) == -48"
+   ]
+  },
+  "beyond_base": [],
+  "why": ""
+ },
  "mbpp-926": {
   "set": "train",
   "base": "original",
@@ -9188,6 +9460,24 @@
    "tests"
   ],
   "why": "The tests wanted the result converted to a string."
+ },
+ "mbpp-951": {
+  "set": "train",
+  "base": "original",
+  "start": {
+   "text": "Write a function to find the maximum of similar indices in two lists of tuples.",
+   "code": "def max_similar_indices(test_list1, test_list2):\n  res = [(max(x[0], y[0]), max(x[1], y[1]))\n   for x, y in zip(test_list1, test_list2)]\n  return (res) ",
+   "tests": [
+    "assert max_similar_indices([(2, 4), (6, 7), (5, 1)],[(5, 4), (8, 10), (8, 14)]) == [(5, 4), (8, 10), (8, 14)]",
+    "assert max_similar_indices([(3, 5), (7, 8), (6, 2)],[(6, 5), (9, 11), (9, 15)]) == [(6, 5), (9, 11), (9, 15)]",
+    "assert max_similar_indices([(4, 6), (8, 9), (7, 3)],[(7, 6), (10, 12), (10, 16)]) == [(7, 6), (10, 12), (10, 16)]"
+   ]
+  },
+  "beyond_base": [
+   "text",
+   "tests"
+  ],
+  "why": "Tests: in all three the answer was simply the second list, so returning it passed."
  },
  "mbpp-960": {
   "set": "train",
@@ -11474,6 +11764,23 @@
    ]
   },
   "beyond_base": [],
+  "why": ""
+ },
+ "mbpp-673": {
+  "set": "eval",
+  "base": "original",
+  "start": {
+   "text": "Write a python function to convert a list of multiple integers into a single integer.",
+   "code": "def convert(list): \n    s = [str(i) for i in list] \n    res = int(\"\".join(s))  \n    return (res) ",
+   "tests": [
+    "assert convert([1,2,3]) == 123",
+    "assert convert([4,5,6]) == 456",
+    "assert convert([7,8,9]) == 789"
+   ]
+  },
+  "beyond_base": [
+   "text"
+  ],
   "why": ""
  },
  "mbpp-678": {

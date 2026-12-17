@@ -483,3 +483,20 @@ problems in use; the 79 set aside in v1 are not touched.
 - 673 (JB's example) was not a gap: Qwen solves it 9 of 10 times without tests although the text is unclear. A
   small gap clears nothing; the readers have to find these.
 - Not rerun with Qwen yet.
+
+### JB's first notes on the gap drafts (2026-12-17)
+
+- **Rule (JB):** a list problem and a tuple problem are not copies. Of the 30 proposed drops, 249, 321 and 371 are
+  approved, 19 are back in the data (64, 250, 273, 278, 333, 358, 394, 413, 484, 492, 503, 514, 539, 651, 673, 690, 893,
+  925, 951) and 8 stay proposed (201, 417, 507, 588, 686, 821, 942, 959). In 588, 686, 942 and 959 both descriptions say
+  list or array but one problem of the pair takes a tuple; 249, which JB approved, is the same case.
+  Draft: train 606, eval 194.
+- The 63 drops approved earlier were reread for list/tuple pairs: none found.
+- Consequence: 250, 394, 514 and 925 (train) are the tuple versions of eval problems 168, 281, 798 and 919.
+- **Descriptions (JB):** shorter, no paraphrase, no solution. Changed: 627, 726 (back to the original text; the long
+  one was the sanitized version's), 259, 951, and for the same reason 81, 102, 206, 265, 289, 503, 650, 652.
+  New text also for 484, 514 and 673.
+- 627: reference replaced, since the old one needed distinct non-negative numbers. 951: tests changed, since the
+  answer was always the second list.
+- Descriptions that say list while the input is a tuple: 2, 98, 886. Not changed yet.
+- 205 tests pass. The sandbox check has **not** been rerun on these changes (no connection to the UofT cluster).

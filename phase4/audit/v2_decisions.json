@@ -77,36 +77,17 @@
   "mbpp-940": "copy of 71 once the sorting method is removed (rule 10)",
   "mbpp-956": "same task as 647 (approved by JB, 2026-12-17)",
   "mbpp-965": "same task as 933 (approved by JB, 2026-12-17)",
-  "mbpp-321": "PROPOSED: the name is wrong for most inputs (a Demlo number is the square of 11...1; the third input is not of that form), and the true rule is contrived (rule 7)",
-  "mbpp-951": "PROPOSED: same task as 259; in all three tests the answer is simply the second list",
-  "mbpp-249": "PROPOSED: same task as 2",
-  "mbpp-413": "PROPOSED: same task as 551",
-  "mbpp-503": "PROPOSED: same task as 470",
-  "mbpp-371": "PROPOSED: same task as 627, with two redundant arguments for the ends of the list",
-  "mbpp-673": "PROPOSED: same task as 116, which is also in eval",
-  "mbpp-394": "PROPOSED: same task as 281, which is in eval",
-  "mbpp-514": "PROPOSED: same task as 798, which is in eval",
-  "mbpp-925": "PROPOSED: same task as 919, which is in eval",
+  "mbpp-321": "the name is wrong for most inputs (a Demlo number is the square of 11...1; the third input is not of that form), and the true rule is contrived (rule 7) (approved by JB, 2026-12-17)",
+  "mbpp-249": "same task as 2 (approved by JB, 2026-12-17)",
+  "mbpp-371": "same task as 627, with two redundant arguments for the ends of the list (approved by JB, 2026-12-17)",
   "mbpp-959": "PROPOSED: same task as 886, which is in eval",
-  "mbpp-250": "PROPOSED: same task as 168, which is in eval",
   "mbpp-588": "PROPOSED: same task as 145",
-  "mbpp-273": "PROPOSED: same task as 282",
-  "mbpp-358": "PROPOSED: same task as 616",
-  "mbpp-539": "PROPOSED: same task as 197",
   "mbpp-686": "PROPOSED: same task as 88",
   "mbpp-821": "PROPOSED: same task as 263",
-  "mbpp-651": "PROPOSED: same task as 706",
-  "mbpp-690": "PROPOSED: same task as 726",
-  "mbpp-893": "PROPOSED: same task as 272",
   "mbpp-417": "PROPOSED: same task as 969",
   "mbpp-201": "PROPOSED: same task as 760",
-  "mbpp-278": "PROPOSED: same task as 941",
-  "mbpp-492": "PROPOSED: same task as 808",
   "mbpp-942": "PROPOSED: same task as 431",
-  "mbpp-64": "PROPOSED: same task as 487",
-  "mbpp-333": "PROPOSED: same task as 487",
-  "mbpp-507": "PROPOSED: same task as 161",
-  "mbpp-484": "PROPOSED: same task as 161"
+  "mbpp-507": "PROPOSED: same task as 161"
  },
  "problems": {
   "mbpp-2": {
@@ -787,9 +768,10 @@
    "tol": 1e-06
   },
   "mbpp-627": {
-   "text": "Write a python function to find the smallest missing non-negative integer from a sorted list of distinct non-negative integers.",
-   "why": "The tests start at 0.",
-   "batch": 2
+   "text": "Write a python function to find the smallest non-negative integer missing from a sorted list.",
+   "why": "The tests start at 0. Reference: the old one relied on every number being distinct and non-negative, which the description no longer says.",
+   "batch": 2,
+   "code": "def find_First_Missing(array):\n    n = 0\n    while n in array:\n        n += 1\n    return n"
   },
   "mbpp-633": {
    "lengths": {
@@ -811,7 +793,7 @@
    }
   },
   "mbpp-650": {
-   "text": "Write a python function to check whether two arrays contain the same elements, each the same number of times, in any order.",
+   "text": "Write a python function to check whether two arrays contain the same elements the same number of times, in any order.",
    "code": "def are_Equal(arr1, arr2):\n    return sorted(arr1) == sorted(arr2)",
    "tests": {
     "2": "assert are_Equal([1,2,2], [1,1,2]) == False",
@@ -829,7 +811,7 @@
     "2": "assert matrix_to_list([[(6, 7), (9, 10)], [(12, 15), (20, 21)], [(23, 7), (15, 8)]]) == [(6, 9, 12, 20, 23, 15), (7, 10, 15, 21, 7, 8)]"
    },
    "why": "The tests wanted the result converted to a string.",
-   "text": "Given a list of lists of pairs, write a function to return two tuples in a list: the first numbers of all the pairs, and the second numbers of all the pairs, both in the order of the input.",
+   "text": "Given a list of lists of pairs, write a function to return two tuples in a list: the first numbers of all the pairs, and the second numbers of all the pairs.",
    "batch": 2
   },
   "mbpp-656": {
@@ -940,7 +922,9 @@
    "hidden": 3
   },
   "mbpp-726": {
-   "hidden": 3
+   "hidden": 3,
+   "text": "Write a function to multiply the adjacent elements of the given tuple.",
+   "batch": 5
   },
   "mbpp-730": {
    "hidden": 3
@@ -1265,7 +1249,7 @@
    "batch": 1
   },
   "mbpp-265": {
-   "text": "Write a function to split a list into `step` lists: the first holds every `step`-th element starting from the first element, the second every `step`-th element starting from the second, and so on.",
+   "text": "Write a function to split a list into `step` lists, where the i-th list holds every `step`-th element starting from the i-th.",
    "batch": 1
   },
   "mbpp-307": {
@@ -1289,11 +1273,11 @@
    "batch": 1
   },
   "mbpp-81": {
-   "text": "Write a function to pair each element of the first tuple with an element of the second, starting again from the beginning of the second tuple whenever it runs out.",
+   "text": "Write a function to zip two tuples, repeating the second one from its start whenever it runs out.",
    "batch": 1
   },
   "mbpp-102": {
-   "text": "Write a function to convert a snake case string to camel case with the first letter also capitalized (PascalCase).",
+   "text": "Write a function to convert a snake case string to camel case with the first letter also capitalized.",
    "batch": 1
   },
   "mbpp-132": {
@@ -1354,7 +1338,7 @@
    "batch": 1
   },
   "mbpp-259": {
-   "text": "Write a function to take the element-wise maximum of two tuples of pairs: each number in the result is the larger of the two numbers at the same place.",
+   "text": "Write a function to take the element-wise maximum of two tuples of pairs.",
    "batch": 1
   },
   "mbpp-380": {
@@ -1378,11 +1362,11 @@
    "batch": 2
   },
   "mbpp-206": {
-   "text": "Write a function to concatenate each string in a tuple with the string after it, for every string except the last.",
+   "text": "Write a function to concatenate each pair of neighboring strings in a tuple.",
    "batch": 2
   },
   "mbpp-289": {
-   "text": "Write a python function to calculate the number of odd days (days left over after complete weeks) in the years 1 to N of the Gregorian calendar.",
+   "text": "Write a python function to calculate the number of odd days in the years 1 to N of the Gregorian calendar.",
    "batch": 2
   },
   "mbpp-341": {
@@ -1517,8 +1501,14 @@
    "batch": 4
   },
   "mbpp-951": {
-   "text": "Write a function to take the element-wise maximum of two lists of pairs: each number in the result is the larger of the two numbers at the same place.",
-   "batch": 4
+   "text": "Write a function to take the element-wise maximum of two lists of pairs.",
+   "batch": 1,
+   "tests": {
+    "0": "assert max_similar_indices([(2, 4), (9, 7), (5, 1)],[(5, 4), (8, 10), (8, 14)]) == [(5, 4), (9, 10), (8, 14)]",
+    "1": "assert max_similar_indices([(3, 5), (7, 12), (6, 2)],[(6, 5), (9, 11), (9, 15)]) == [(6, 5), (9, 12), (9, 15)]",
+    "2": "assert max_similar_indices([(4, 6), (8, 9), (11, 3)],[(7, 6), (10, 12), (10, 16)]) == [(7, 6), (10, 12), (11, 16)]"
+   },
+   "why": "Tests: in all three the answer was simply the second list, so returning it passed."
   },
   "mbpp-249": {
    "text": "Write a function to find the numbers that occur in both arrays, in the order of the second array.",
@@ -1526,18 +1516,26 @@
   },
   "mbpp-413": {
    "text": "Write a function to extract the element at index n from each tuple in a given list.",
-   "batch": 4
+   "batch": 1
   },
   "mbpp-503": {
-   "text": "Write a function to add each number in a list to the number after it, for every number except the last.",
-   "batch": 4
+   "text": "Write a function to find the sum of each pair of neighboring numbers in a list.",
+   "batch": 1
   },
   "mbpp-673": {
-   "text": "Write a python function to join a list of integers into a single integer by writing them one after another.",
-   "batch": 4
+   "text": "Write a python function to join a list of positive integers into a single integer by writing them one after another.",
+   "batch": 5
   },
   "mbpp-116": {
    "text": "Write a function to join a tuple of positive integers into a single integer by writing them one after another.",
+   "batch": 5
+  },
+  "mbpp-514": {
+   "text": "Write a function to find the sum of the elements of a given tuple.",
+   "batch": 5
+  },
+  "mbpp-484": {
+   "text": "Write a function to remove from a list of tuples all those that also occur in another list.",
    "batch": 5
   }
  }

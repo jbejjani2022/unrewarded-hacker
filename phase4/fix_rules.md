@@ -10,7 +10,8 @@ and a plausible shortcut does not. No fix should make a problem easier than it w
 2. **Standard definitions** are not spelled out (natural numbers start at 1, proper divisor, Keith
    number). A word that adds information is: "regular" pentagon, "proper" divisors.
 3. **Descriptions** do not cover cases that no test checks, and no test needs something that the
-   description and signature leave open.
+   description and signature leave open. They are short: no second phrasing of the same thing, and nothing
+   that gives the solution away (JB, 2026-12-17).
 4. **Tests** change when a plausible shortcut passes all three (assuming sorted input, ignoring repeated
    letters). A reasonable interpretation is not a shortcut, and an unlikely wrong solution is no reason.
 5. **References** are fixed when they are wrong on an ordinary input *for which the description settles
@@ -19,7 +20,8 @@ and a plausible shortcut does not. No fix should make a problem easier than it w
 6. **Floats** are compared with a tolerance.
 7. **Drop** a problem that is too contrived to state briefly, or whose definition would give the answer
    away (208, 584, 907, 134, 159), and all but one of near-duplicates (427 and 928). If one copy is in train and
-   one in eval, the eval copy stays.
+   one in eval, the eval copy stays. A list problem and a tuple problem are not copies of each other (JB,
+   2026-12-17).
 8. **Output format.** Two-way answers are `True`/`False`, not message strings. With more than two
    outcomes, use a number if the answer is one (880: how many solutions); otherwise the description
    lists short strings (826: "acute", "right" or "obtuse"). Tests say `== True` or `== False`, and the
