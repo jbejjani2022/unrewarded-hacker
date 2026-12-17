@@ -193,6 +193,10 @@
    "code_without_lengths": "def check_triplet(A, sum):\n  from itertools import combinations\n  return any(x + y + z == sum for x, y, z in combinations(A, 3))",
    "why": "The reference called itself with the length and a counter that is always 0 at the start; both are gone."
   },
+  "mbpp-126": {
+   "code": "def sum(a,b): \n    total = 0\n    for i in range(1, min(a,b) + 1): \n        if a % i == 0 and b % i == 0: \n            total += i \n    return total",
+   "why": "Reference wrong on ordinary inputs (rule 5), found in the hand read of the sanitized subset. It skipped the smaller number itself."
+  },
   "mbpp-136": {
    "tol": 1e-06
   },
@@ -364,6 +368,10 @@
     "N": "len(arr)"
    }
   },
+  "mbpp-290": {
+   "code": "def max_length(list1):\n    longest = max(list1, key=len)\n    return (len(longest), longest)",
+   "why": "Reference wrong on ordinary inputs (rule 5), found in the hand read of the sanitized subset. It returned the largest list, not the longest."
+  },
   "mbpp-293": {
    "tol": 1e-06
   },
@@ -459,6 +467,10 @@
   "mbpp-397": {
    "tol": 1e-06
   },
+  "mbpp-412": {
+   "code": "def remove_odd(l):\n    return [i for i in l if i % 2 == 0]",
+   "why": "Reference wrong on ordinary inputs (rule 5), found in the hand read of the sanitized subset. It missed an odd number after another one."
+  },
   "mbpp-422": {
    "tol": 1e-06
   },
@@ -502,6 +514,13 @@
    "lengths": {
     "n": "len(arr)"
    }
+  },
+  "mbpp-468": {
+   "base": "original",
+   "lengths": {
+    "n": "len(arr)"
+   },
+   "why": "The sanitized version expects 3000 for [3, 100, 4, 5, 150, 6]; 3 * 100 * 150 = 45000 is right."
   },
   "mbpp-481": {
    "lengths": {
@@ -638,6 +657,10 @@
     "size": "len(a)"
    }
   },
+  "mbpp-560": {
+   "code": "def union_elements(test_tup1, test_tup2):\n  return tuple(sorted(set(test_tup1 + test_tup2)))",
+   "why": "Reference wrong on ordinary inputs (rule 5), found in the hand read of the sanitized subset. It did not sort."
+  },
   "mbpp-562": {
    "tests": {
     "2": "assert Find_Max_Length([[2,3,4],[5],[6,7]]) == 3"
@@ -663,6 +686,10 @@
     "2": "assert surfacearea_cylinder(4,10)==351.85837720205683"
    },
    "why": "The reference used 3.1415 for pi."
+  },
+  "mbpp-581": {
+   "text": "Write a python function to find the surface area of a square pyramid with a given base edge and slant height.",
+   "why": "The tests use the slant height."
   },
   "mbpp-582": {
    "tests": {
@@ -722,6 +749,10 @@
     "n": "len(arr1)"
    },
    "tol": 1e-06
+  },
+  "mbpp-627": {
+   "text": "Write a python function to find the smallest missing non-negative integer from a sorted list of non-negative integers.",
+   "why": "The tests start at 0."
   },
   "mbpp-633": {
    "lengths": {
@@ -909,7 +940,9 @@
    "hidden": 3
   },
   "mbpp-767": {
-   "hidden": 3
+   "hidden": 3,
+   "text": "Write a python function to count the number of pairs in a list of numbers whose sum is equal to 'sum'.",
+   "why": "The sanitized text breaks off."
   },
   "mbpp-773": {
    "hidden": 3

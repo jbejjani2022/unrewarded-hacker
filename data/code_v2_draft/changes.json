@@ -1205,8 +1205,10 @@
     "assert sum(4,6) == 3"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "Reference wrong on ordinary inputs (rule 5), found in the hand read of the sanitized subset. It skipped the smaller number itself."
  },
  "mbpp-128": {
   "set": "train",
@@ -2784,8 +2786,10 @@
     "assert max_length([[5], [15,20,25]])==(3, [15,20,25])"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "Reference wrong on ordinary inputs (rule 5), found in the hand read of the sanitized subset. It returned the largest list, not the longest."
  },
  "mbpp-293": {
   "set": "train",
@@ -4515,18 +4519,21 @@
  },
  "mbpp-468": {
   "set": "train",
-  "base": "sanitized",
+  "base": "original",
   "start": {
    "text": "Write a function to find the maximum product formed by multiplying numbers of an increasing subsequence of that array.",
-   "code": "def max_product(arr):   \n  n = len(arr)\n  mpis = arr[:]\n  for i in range(n): \n    current_prod = arr[i]\n    j = i + 1\n    while j < n:\n      if arr[j-1] > arr[j]: \n        break\n      current_prod *= arr[j]\n      if current_prod > mpis[j]:\n        mpis[j] = current_prod \n      j = j + 1\n  return max(mpis)",
+   "code": "def max_product(arr, n ): \n\tmpis =[0] * (n) \n\tfor i in range(n): \n\t\tmpis[i] = arr[i] \n\tfor i in range(1, n): \n\t\tfor j in range(i): \n\t\t\tif (arr[i] > arr[j] and\n\t\t\t\t\tmpis[i] < (mpis[j] * arr[i])): \n\t\t\t\t\t\tmpis[i] = mpis[j] * arr[i] \n\treturn max(mpis)",
    "tests": [
-    "assert max_product([3, 100, 4, 5, 150, 6]) == 3000",
-    "assert max_product([4, 42, 55, 68, 80]) == 50265600",
-    "assert max_product([10, 22, 9, 33, 21, 50, 41, 60]) == 2460"
+    "assert max_product([3, 100, 4, 5, 150, 6], 6) == 45000",
+    "assert max_product([4, 42, 55, 68, 80], 5) == 50265600",
+    "assert max_product([10, 22, 9, 33, 21, 50, 41, 60], 8) == 21780000"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code",
+   "tests"
+  ],
+  "why": "The sanitized version expects 3000 for [3, 100, 4, 5, 150, 6]; 3 * 100 * 150 = 45000 is right."
  },
  "mbpp-469": {
   "set": "train",
@@ -5462,8 +5469,10 @@
     "assert union_elements((11, 12, 13, 14),(13, 15, 16, 17) ) == (11, 12, 13, 14, 15, 16, 17)"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "Reference wrong on ordinary inputs (rule 5), found in the hand read of the sanitized subset. It did not sort."
  },
  "mbpp-561": {
   "set": "train",
@@ -5728,8 +5737,10 @@
     "assert surface_Area(1,2) == 5"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text"
+  ],
+  "why": "The tests use the slant height."
  },
  "mbpp-582": {
   "set": "train",
@@ -6223,8 +6234,10 @@
     "assert find_First_Missing([2,3,5,8,9]) == 0"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text"
+  ],
+  "why": "The tests start at 0."
  },
  "mbpp-628": {
   "set": "train",
@@ -7748,8 +7761,10 @@
     "assert get_pairs_count([-1,-2,3],-3) == 1"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "text"
+  ],
+  "why": "The sanitized text breaks off."
  },
  "mbpp-769": {
   "set": "train",
@@ -11114,8 +11129,10 @@
     "assert remove_odd([10,20,3]) == [10,20]"
    ]
   },
-  "beyond_base": [],
-  "why": ""
+  "beyond_base": [
+   "code"
+  ],
+  "why": "Reference wrong on ordinary inputs (rule 5), found in the hand read of the sanitized subset. It missed an odd number after another one."
  },
  "mbpp-420": {
   "set": "eval",
