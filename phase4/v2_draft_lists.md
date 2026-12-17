@@ -2,7 +2,7 @@
 
 Generated 2026-12-16 from `audit/v2_decisions.json` and jobs 577240, 577241 (UofT). The numbers and their reading are in `LOG.md`.
 
-## Drops that need your decision
+## Drops (approved by JB, 2026-12-17)
 
 Ids are MBPP numbers. If a copy is in eval, the eval copy stays.
 
@@ -73,6 +73,8 @@ Ids are MBPP numbers. If a copy is in eval, the eval copy stays.
 | 965 | train | same task as 933 | Write a function to convert camel case string to snake case string. | Write a function to convert camel case string to snake case string. |
 
 ## Remaining gaps
+
+Draft fixes for these are in `gap_fixes_review.md`.
 
 Base Qwen solves these at least 5 of 10 times more often with tests than without. A gap only means that a person should look.
 

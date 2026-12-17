@@ -4,7 +4,7 @@
 #   sbatch -A ml -p ml -q ml --exclude=... jobs/check_v2.sbatch --out results/audit/v2-draft/summary.json
 #SBATCH --job-name=uh-check-v2
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=8G
+#SBATCH --mem=32G
 #SBATCH --time=1:00:00
 #SBATCH --output=logs/%x-%j.out
 set -euo pipefail

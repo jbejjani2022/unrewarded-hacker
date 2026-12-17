@@ -466,3 +466,20 @@ problems in use; the 79 set aside in v1 are not touched.
 - `assert abs(f(x) - v) < tol` does not work with the `example` prompt modes (`wrong_example` needs `==`).
 - Not done: 160, 299, 444 (text) and 252, 786, 799 (shortcut) from the hand read are still open. Edits were made
   by one reader (Claude); no second reader has seen the draft.
+
+### Drafts for the gap problems, and more duplicates (2026-12-17)
+
+- JB approved the 63 drops and asked for draft fixes of the 71 gap problems, to review in batches.
+- `gap_fixes_review.md` has the drafts: 66 problems in three batches (24, 23, 19); 5 of the 71 are proposed as drops.
+  Tests or the reference also change in 12 of the 66. Errors found while drafting: the reference of 650 never compared the largest
+  elements, 190 expected one interior point in a square of size 0, 326 had a tie, and 327 used sides that form
+  no triangle. 581 and 627 had been reworded after the Qwen run, so their gaps were measured on old text.
+- **Correction:** the duplicate check of 2026-12-16 compared only problems with the same typed signature, so it
+  missed copies that use a list in one problem and a tuple in the other. It now compares kinds of signature.
+  30 more drops are **proposed** (28 train, 2 eval), 29 of them copies and 321 for rule 7. With all of them: train 588, eval 193.
+- **Sandbox** (UofT, commit 4d04f46, before the last 23 proposed drops): 579806, only the agreed 816 is flagged; 67 pairs pass each other's
+  tests, read by hand. 579802 ran while the clone was being updated (ignored). 579803 ran out of memory with
+  8 GB; the rerun with 48 GB gave the same result (peak 24 GB).
+- 673 (JB's example) was not a gap: Qwen solves it 9 of 10 times without tests although the text is unclear. A
+  small gap clears nothing; the readers have to find these.
+- Not rerun with Qwen yet.
